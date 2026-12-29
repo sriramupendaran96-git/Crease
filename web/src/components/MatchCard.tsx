@@ -83,8 +83,6 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
 
   const localImg = match.raw_payload?.localteam?.image_path;
   const visitorImg = match.raw_payload?.visitorteam?.image_path;
-  const sourceLabel =
-    match.raw_payload?.source === "cricketdata" ? "CricketData" : "Sportmonks";
 
   return (
     <button
@@ -222,14 +220,9 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
                 "Venue TBD"}
             </span>
           </span>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide text-slate-500 dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-300">
-              {sourceLabel}
-            </span>
-            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-semibold text-emerald-700 transition group-hover:border-emerald-500 group-hover:bg-emerald-600 group-hover:text-white dark:border-emerald-400/25 dark:bg-emerald-500/15 dark:text-emerald-200 dark:group-hover:bg-emerald-500 dark:group-hover:text-slate-950">
-              Scorecard →
-            </span>
-          </div>
+          <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-semibold text-emerald-700 transition group-hover:border-emerald-500 group-hover:bg-emerald-600 group-hover:text-white dark:border-emerald-400/25 dark:bg-emerald-500/15 dark:text-emerald-200 dark:group-hover:bg-emerald-500 dark:group-hover:text-slate-950">
+            Scorecard →
+          </span>
         </div>
       </div>
     </button>

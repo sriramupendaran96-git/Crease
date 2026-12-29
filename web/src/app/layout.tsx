@@ -13,9 +13,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Crease — Live Cricket Center",
-  description:
-    "Real-time cricket scores, recent results, and upcoming fixtures powered by Sportmonks, CricketData, Supabase, and Vercel.",
+  title: "Crease Pulse — Live Cricket",
+  description: "Every ball. Every innings. Live.",
 };
 
 const themeInitScript = `

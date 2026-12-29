@@ -1,35 +1,26 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
-  Activity,
   AlertTriangle,
   Database,
-  Pause,
-  Play,
   RefreshCw,
   Search,
   Trophy,
   X,
 } from "lucide-react";
-import { createBrowserSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
+import { createBrowserSupabaseClient } from "@/lib/supabase";
 import { MatchRecord } from "@/lib/types";
+import { CreaseLogo } from "./CreaseLogo";
 import { isLiveMatch, MatchCard } from "./MatchCard";
 import { MatchDetailModal } from "./MatchDetailModal";
 import { ThemeToggle } from "./ThemeToggle";
 
 type TabKey = "all" | "live" | "recent" | "upcoming";
-type SourceKey = "all" | "sportmonks" | "cricketdata";
-
-const POLL_INTERVAL_SECONDS = 60;
 
 interface ScoreboardProps {
   initialMatches: MatchRecord[];
   initialError?: string | null;
-}
-
-function getSource(match: MatchRecord): "sportmonks" | "cricketdata" {
-  return match.raw_payload?.source === "cricketdata" ? "cricketdata" : "sportmonks";
 }
 
 export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
@@ -37,20 +28,15 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
   const [error, setError] = useState<string | null>(initialError ?? null);
   const [activeTab, setActiveTab] = useState<TabKey>("all");
   const [leagueFilter, setLeagueFilter] = useState<string>("All");
-  const [sourceFilter, setSourceFilter] = useState<SourceKey>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedMatch, setSelectedMatch] = useState<MatchRecord | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [autoRefresh, setAutoRefresh] = useState(true);
-  const [secondsLeft, setSecondsLeft] = useState(POLL_INTERVAL_SECONDS);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
   const refreshMatches = useCallback(async () => {
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
-      setError(
-        "Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY."
-      );
+      setError("Live feed connection is not configured yet.");
       return;
     }
 
@@ -68,34 +54,17 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
         setMatches((data as MatchRecord[]) || []);
         setError(null);
         setLastUpdated(new Date());
-        setSecondsLeft(POLL_INTERVAL_SECONDS);
       }
     } finally {
       setIsRefreshing(false);
     }
   }, []);
 
-  useEffect(() => {
-    if (!isSupabaseConfigured || !autoRefresh) return;
-    const id = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          void refreshMatches();
-          return POLL_INTERVAL_SECONDS;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(id);
-  }, [autoRefresh, refreshMatches]);
-
   const counts = useMemo(() => {
     const live = matches.filter((m) => isLiveMatch(m.status)).length;
     const recent = matches.filter((m) => m.status === "Finished").length;
     const upcoming = matches.filter((m) => m.status === "NS").length;
-    const sportmonks = matches.filter((m) => getSource(m) === "sportmonks").length;
-    const cricketdata = matches.filter((m) => getSource(m) === "cricketdata").length;
-    return { all: matches.length, live, recent, upcoming, sportmonks, cricketdata };
+    return { all: matches.length, live, recent, upcoming };
   }, [matches]);
 
   const tickerItems = useMemo(() => {
@@ -113,10 +82,6 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
 
   const filteredMatches = useMemo(() => {
     let list = matches;
-
-    if (sourceFilter !== "all") {
-      list = list.filter((m) => getSource(m) === sourceFilter);
-    }
 
     if (activeTab === "live") {
       list = list.filter((m) => isLiveMatch(m.status));
@@ -164,7 +129,7 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
     }
 
     return list;
-  }, [matches, sourceFilter, activeTab, leagueFilter, searchQuery]);
+  }, [matches, activeTab, leagueFilter, searchQuery]);
 
   const tabs: { key: TabKey; label: string; count: number }[] = [
     { key: "all", label: "All Matches", count: counts.all },
@@ -183,7 +148,7 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
   }[] = [
     {
       key: "all",
-      label: "Total Synced",
+      label: "All Fixtures",
       value: counts.all,
       tone: "border-slate-200/90 bg-white/95 dark:border-white/10 dark:bg-[#0d1824]/85",
       valueTone: "text-slate-900 dark:text-white",
@@ -215,49 +180,28 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
     },
   ];
 
-  const progressPct = ((POLL_INTERVAL_SECONDS - secondsLeft) / POLL_INTERVAL_SECONDS) * 100;
-
   return (
     <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8">
       {/* Top Broadcast Hero Header */}
       <header className="sheen-card mb-5 rounded-3xl border border-slate-200/90 bg-white/88 p-6 shadow-[0_18px_46px_-26px_rgba(15,23,42,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0d1824]/82">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="key-pill mb-2.5 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-200">
-              <Activity className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-300" />
-              Sportmonks + CricketData × Supabase
+          <div className="flex items-center gap-4">
+            <CreaseLogo className="h-14 w-14 shrink-0 drop-shadow-[0_8px_18px_rgba(5,150,105,0.32)] transition duration-200 hover:scale-105" />
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+                Crease{" "}
+                <span className="bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-500 bg-clip-text text-transparent dark:from-emerald-300 dark:via-teal-300 dark:to-amber-300">
+                  Pulse
+                </span>
+              </h1>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300/80">
+                Every ball. Every innings. Live.
+              </p>
             </div>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
-              Crease{" "}
-              <span className="bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-500 bg-clip-text text-transparent dark:from-emerald-300 dark:via-teal-300 dark:to-amber-300">
-                Match Center
-              </span>
-            </h1>
-            <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300/80">
-              Broadcast-grade cricket scores, results, and upcoming fixtures with live
-              countdown sync and multi-API feeds.
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <ThemeToggle />
-            <button
-              type="button"
-              onClick={() => setAutoRefresh((v) => !v)}
-              className="key-pill inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 dark:border-white/15 dark:bg-slate-900/80 dark:text-slate-200"
-            >
-              {autoRefresh ? (
-                <>
-                  <Pause className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                  <span>Live ({secondsLeft}s)</span>
-                </>
-              ) : (
-                <>
-                  <Play className="h-3.5 w-3.5 text-amber-500" />
-                  <span>Paused</span>
-                </>
-              )}
-            </button>
             <button
               type="button"
               onClick={() => void refreshMatches()}
@@ -272,30 +216,10 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
           </div>
         </div>
 
-        {/* Live countdown bar */}
-        <div className="mt-5">
-          <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            <span className="flex items-center gap-2">
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  autoRefresh
-                    ? "animate-pulse bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.85)]"
-                    : "bg-slate-400"
-                }`}
-              />
-              {autoRefresh
-                ? `Auto-syncing from Supabase in ${secondsLeft}s`
-                : "Auto-sync paused"}
-            </span>
-            <span>Last updated {lastUpdated.toLocaleTimeString()}</span>
-          </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800/90">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 transition-all duration-1000 ease-linear"
-              style={{ width: `${autoRefresh ? progressPct : 0}%` }}
-            />
-          </div>
-        </div>
+        <p className="mt-4 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+          Updated {lastUpdated.toLocaleTimeString()} • Click Refresh anytime for the
+          latest scores
+        </p>
       </header>
 
       {/* Dynamic Scrolling Match Ticker */}
@@ -356,20 +280,20 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
         })}
       </section>
 
-      {/* Error / RLS Notice */}
+      {/* Error Notice */}
       {error && (
         <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 shadow-sm dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-100">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" />
           <div>
-            <p className="font-semibold">Unable to load matches from Supabase</p>
+            <p className="font-semibold">Unable to load live matches right now</p>
             <p className="mt-1 text-xs opacity-90">{error}</p>
           </div>
         </div>
       )}
 
-      {/* Search + Source Filter Bar */}
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 sm:max-w-md">
+      {/* Search Bar */}
+      <div className="mb-4">
+        <div className="relative max-w-md">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
@@ -388,32 +312,6 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
               <X className="h-3.5 w-3.5" />
             </button>
           )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          {(
-            [
-              { key: "all", label: `All Feeds (${counts.all})` },
-              { key: "sportmonks", label: `Sportmonks (${counts.sportmonks})` },
-              { key: "cricketdata", label: `CricketData (${counts.cricketdata})` },
-            ] as { key: SourceKey; label: string }[]
-          ).map((src) => {
-            const active = sourceFilter === src.key;
-            return (
-              <button
-                key={src.key}
-                type="button"
-                onClick={() => setSourceFilter(src.key)}
-                className={`key-pill rounded-full px-3 py-1.5 text-[11px] font-semibold ${
-                  active
-                    ? "border border-emerald-400 bg-emerald-50 text-emerald-900 dark:border-emerald-400/50 dark:bg-emerald-500/20 dark:text-emerald-100"
-                    : "border border-slate-200 bg-white/90 text-slate-600 hover:border-slate-300 hover:bg-white dark:border-white/10 dark:bg-slate-900/65 dark:text-slate-300"
-                }`}
-              >
-                {src.label}
-              </button>
-            );
-          })}
         </div>
       </div>
 
@@ -478,9 +376,9 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
           </p>
           <p className="mt-1.5 max-w-md text-xs text-slate-500 dark:text-slate-400">
             {searchQuery
-              ? "Try clearing your search or switching source/league filters."
+              ? "Try clearing your search or switching league filters."
               : activeTab === "live"
-                ? "There are no live fixtures synced right now. Run sync_cricket.py --provider all --mode livescores once a match begins."
+                ? "No matches are currently in play. Check Upcoming or Recent Results."
                 : "Try switching tabs or clicking Refresh."}
           </p>
         </div>
@@ -488,7 +386,7 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredMatches.map((match, idx) => (
             <MatchCard
-              key={`${activeTab}-${sourceFilter}-${leagueFilter}-${match.match_id}`}
+              key={`${activeTab}-${leagueFilter}-${match.match_id}`}
               match={match}
               index={idx}
               onSelect={setSelectedMatch}

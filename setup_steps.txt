@@ -126,6 +126,20 @@ STEP 7: SECOND CRICKET API - CRICKETDATA.ORG (CRICAPI) v1
 - Verified total database count: 30 matches in public.matches
   (20 Sportmonks + 10 CricketData).
 
+STEP 8: DYNAMIC BROADCAST REDESIGN, LOGO & AUTO-SYNC
+- Replaced Light Lavender theme with Outfield Emerald + Championship Amber-Gold palette
+  (crisp Day Match porcelain light mode + floodlit Obsidian Navy dark mode).
+- Removed all technical backend/API labels from the public UI (Sportmonks/CricketData/Supabase
+  badges & source filter pills) for a clean, production-ready consumer experience.
+- Final brand name & tagline: Crease Pulse — "Every ball. Every innings. Live."
+- Created custom Crease SVG brand logo (CreaseLogo.tsx) & matching favicon (app/icon.svg):
+  stadium crest with stumps, gold bails, crease arc, and flying cricket ball.
+- Added dynamic features: drifting floodlight glow, scrolling match ticker (pauses on hover),
+  manual Refresh button (auto-refresh countdown removed per user preference), real-time
+  search bar, and force-dynamic SSR fetching on page.tsx.
+- Added continuous local watch mode (`--watch <seconds>`) to sync_cricket.py and created
+  .github/workflows/sync-cricket.yml for automated 15-minute GitHub Actions syncing.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
