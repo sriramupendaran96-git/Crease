@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 DEFAULT_SPORTMONKS_URL = "https://cricket.sportmonks.com/api/v2.0"
-DEFAULT_SPORTMONKS_INCLUDES = "localteam,visitorteam,runs,league,venue"
+DEFAULT_SPORTMONKS_INCLUDES = "localteam,visitorteam,runs,league,venue,batting,bowling,lineup"
 DEFAULT_CRICKETDATA_URL = "https://api.cricapi.com/v1"
 
 
@@ -70,9 +70,110 @@ def fetch_sportmonks(endpoint: str, extra_params: dict | None = None) -> list[di
     if extra_params:
         params.update(extra_params)
 
-    response = requests.get(f"{base_url}/{endpoint.lstrip('/')}", params=params, timeout=20)
+    response = requests.get(f"{base_url}/{endpoint.lstrip('/')}", params=params, timeout=25)
     response.raise_for_status()
     return response.json().get("data", [])
+
+
+def _build_sportmonks_scorecard(item: dict) -> list[dict]:
+    """Build normalized innings batting & bowling scorecards from Sportmonks payload."""
+    local = item.get("localteam") or {}
+    visitor = item.get("visitorteam") or {}
+    team_names = {
+        item.get("localteam_id"): local.get("name") or local.get("code") or "Home",
+        item.get("visitorteam_id"): visitor.get("name") or visitor.get("code") or "Away",
+    }
+
+    lineup = item.get("lineup") or []
+    player_names = {
+        p.get("id"): p.get("fullname")
+        or f"{p.get('firstname') or ''} {p.get('lastname') or ''}".strip()
+        or f"Player {p.get('id')}"
+        for p in lineup
+        if p.get("id") is not None
+    }
+
+    batting_raw = sorted(item.get("batting") or [], key=lambda b: b.get("sort") or 0)
+    bowling_raw = sorted(item.get("bowling") or [], key=lambda b: b.get("sort") or 0)
+    runs_raw = sorted(item.get("runs") or [], key=lambda r: r.get("inning") or 0)
+
+    if not batting_raw and not bowling_raw:
+        return []
+
+    scoreboards = sorted(
+        {
+            *(b.get("scoreboard") for b in batting_raw if b.get("scoreboard")),
+            *(b.get("scoreboard") for b in bowling_raw if b.get("scoreboard")),
+        }
+    )
+
+    scorecards: list[dict] = []
+    for idx, sb_key in enumerate(scoreboards, start=1):
+        sb_bat = [b for b in batting_raw if b.get("scoreboard") == sb_key]
+        sb_bowl = [b for b in bowling_raw if b.get("scoreboard") == sb_key]
+
+        bat_team_id = sb_bat[0].get("team_id") if sb_bat else None
+        run_info = next((r for r in runs_raw if r.get("inning") == idx), None)
+        if not run_info and bat_team_id is not None:
+            run_info = next((r for r in runs_raw if r.get("team_id") == bat_team_id), None)
+
+        title_team = team_names.get(bat_team_id) or (
+            team_names.get(run_info.get("team_id")) if run_info else None
+        ) or f"Innings {idx}"
+
+        batting_rows = []
+        for b in sb_bat:
+            dismissed = b.get("wicket_id") is not None or b.get("batsmanout_id") is not None
+            bowler_name = player_names.get(b.get("bowling_player_id"))
+            if dismissed and bowler_name:
+                dismissal = f"b {bowler_name}"
+            elif dismissed:
+                dismissal = "out"
+            elif b.get("active"):
+                dismissal = "batting"
+            else:
+                dismissal = "not out"
+
+            batting_rows.append(
+                {
+                    "name": player_names.get(b.get("player_id"), f"Player {b.get('player_id')}"),
+                    "dismissal": dismissal,
+                    "runs": b.get("score") or 0,
+                    "balls": b.get("ball") or 0,
+                    "fours": b.get("four_x") or 0,
+                    "sixes": b.get("six_x") or 0,
+                    "sr": round(float(b.get("rate") or 0), 2),
+                }
+            )
+
+        bowling_rows = [
+            {
+                "name": player_names.get(bw.get("player_id"), f"Player {bw.get('player_id')}"),
+                "overs": bw.get("overs") or 0,
+                "maidens": bw.get("medians") or 0,
+                "runs": bw.get("runs") or 0,
+                "wickets": bw.get("wickets") or 0,
+                "wides": bw.get("wide") or 0,
+                "noballs": bw.get("noball") or 0,
+                "economy": round(float(bw.get("rate") or 0), 2),
+            }
+            for bw in sb_bowl
+        ]
+
+        scorecards.append(
+            {
+                "inning": idx,
+                "title": f"{title_team} Innings",
+                "team_id": bat_team_id,
+                "score": run_info.get("score") if run_info else None,
+                "wickets": run_info.get("wickets") if run_info else None,
+                "overs": run_info.get("overs") if run_info else None,
+                "batting": batting_rows,
+                "bowling": bowling_rows,
+            }
+        )
+
+    return scorecards
 
 
 def normalize_sportmonks(item: dict) -> dict:
@@ -81,6 +182,35 @@ def normalize_sportmonks(item: dict) -> dict:
     visitor = item.get("visitorteam") or {}
     league = item.get("league") or {}
     venue = item.get("venue") or {}
+    scorecard = _build_sportmonks_scorecard(item)
+
+    # Keep raw_payload compact by storing normalized scorecard instead of bulky raw arrays
+    compact_meta = {
+        "source": "sportmonks",
+        "localteam": {
+            "id": local.get("id"),
+            "name": local.get("name"),
+            "code": local.get("code"),
+            "image_path": local.get("image_path"),
+        },
+        "visitorteam": {
+            "id": visitor.get("id"),
+            "name": visitor.get("name"),
+            "code": visitor.get("code"),
+            "image_path": visitor.get("image_path"),
+        },
+        "league": {
+            "id": league.get("id"),
+            "name": league.get("name"),
+            "code": league.get("code"),
+            "image_path": league.get("image_path"),
+        },
+        "venue": {
+            "capacity": venue.get("capacity"),
+            "floodlight": venue.get("floodlight"),
+        },
+        "scorecard": scorecard,
+    }
 
     return {
         "match_id": item["id"],
@@ -101,7 +231,7 @@ def normalize_sportmonks(item: dict) -> dict:
         "venue_name": venue.get("name"),
         "venue_city": venue.get("city"),
         "runs": item.get("runs") or [],
-        "raw_payload": {**item, "source": "sportmonks"},
+        "raw_payload": compact_meta,
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -136,11 +266,71 @@ def fetch_cricketdata(endpoint: str = "currentMatches") -> list[dict]:
     return payload.get("data", [])
 
 
+def fetch_cricketdata_scorecard(match_uuid: str) -> list[dict]:
+    """Fetch and normalize full batting/bowling scorecard for one CricketData match."""
+    base_url = os.getenv("CRICKETDATA_BASE_URL", DEFAULT_CRICKETDATA_URL).rstrip("/")
+    api_key = os.getenv("CRICKETDATA_API_KEY")
+    if not api_key:
+        return []
+
+    response = requests.get(
+        f"{base_url}/match_scorecard",
+        params={"apikey": api_key, "id": match_uuid},
+        timeout=20,
+    )
+    response.raise_for_status()
+    payload = response.json()
+    if payload.get("status") != "success":
+        return []
+
+    raw_cards = (payload.get("data") or {}).get("scorecard") or []
+    scorecards: list[dict] = []
+    for idx, sc in enumerate(raw_cards, start=1):
+        totals = sc.get("totals") or {}
+        batting_rows = [
+            {
+                "name": (b.get("batsman") or {}).get("name") or "Batter",
+                "dismissal": b.get("dismissal-text") or b.get("dismissal") or "not out",
+                "runs": b.get("r") or 0,
+                "balls": b.get("b") or 0,
+                "fours": b.get("4s") or 0,
+                "sixes": b.get("6s") or 0,
+                "sr": round(float(b.get("sr") or 0), 2),
+            }
+            for b in sc.get("batting") or []
+        ]
+        bowling_rows = [
+            {
+                "name": (bw.get("bowler") or {}).get("name") or "Bowler",
+                "overs": bw.get("o") or 0,
+                "maidens": bw.get("m") or 0,
+                "runs": bw.get("r") or 0,
+                "wickets": bw.get("w") or 0,
+                "wides": bw.get("wd") or 0,
+                "noballs": bw.get("nb") or 0,
+                "economy": round(float(bw.get("eco") or 0), 2),
+            }
+            for bw in sc.get("bowling") or []
+        ]
+        scorecards.append(
+            {
+                "inning": idx,
+                "title": sc.get("inning") or f"Innings {idx}",
+                "team_id": None,
+                "score": totals.get("R"),
+                "wickets": totals.get("W"),
+                "overs": totals.get("O"),
+                "batting": batting_rows,
+                "bowling": bowling_rows,
+            }
+        )
+    return scorecards
+
+
 def _match_cricketdata_team_id(inning_label: str, home_name: str, away_name: str) -> int:
     label = (inning_label or "").lower()
     home = home_name.lower()
     away = away_name.lower()
-    # If both team names appear (CricAPI sometimes concatenates them), prefer the first mentioned.
     home_pos = label.find(home) if home else -1
     away_pos = label.find(away) if away else -1
     if home_pos != -1 and (away_pos == -1 or home_pos < away_pos):
@@ -150,7 +340,7 @@ def _match_cricketdata_team_id(inning_label: str, home_name: str, away_name: str
     return 1
 
 
-def normalize_cricketdata(item: dict) -> dict:
+def normalize_cricketdata(item: dict, scorecard: list[dict] | None = None) -> dict:
     """Map a CricketData.org match object to the public.matches schema."""
     teams = item.get("teams") or []
     home_name = teams[0] if len(teams) > 0 else "Home Team"
@@ -236,7 +426,7 @@ def normalize_cricketdata(item: dict) -> dict:
                 "code": away_code,
                 "image_path": away_info.get("img"),
             },
-            "original": item,
+            "scorecard": scorecard or [],
         },
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -277,6 +467,12 @@ def main() -> None:
         help="Max number of records to upsert per provider (default: 10).",
     )
     parser.add_argument(
+        "--cd-scorecards",
+        type=int,
+        default=3,
+        help="Max CricketData full scorecards to fetch per run to stay under free-tier quota (default: 3).",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Fetch and print normalized matches without writing to Supabase.",
@@ -307,7 +503,10 @@ def main() -> None:
                         {"filter[status]": "NS", "sort": "starting_at"},
                     )[: args.limit]
                 sm_rows = [normalize_sportmonks(item) for item in raw_sm]
-                print(f"Fetched {len(sm_rows)} match(es) from Sportmonks ({args.mode}).")
+                with_sc = sum(1 for r in sm_rows if (r["raw_payload"].get("scorecard") or []))
+                print(
+                    f"Fetched {len(sm_rows)} match(es) from Sportmonks ({args.mode}, {with_sc} with full scorecards)."
+                )
                 rows.extend(sm_rows)
             except Exception as exc:
                 print(f"Sportmonks sync warning: {exc}", file=sys.stderr)
@@ -317,8 +516,23 @@ def main() -> None:
         if args.provider in ("cricketdata", "all"):
             try:
                 raw_cd = fetch_cricketdata("currentMatches")[: args.limit]
-                cd_rows = [normalize_cricketdata(item) for item in raw_cd]
-                print(f"Fetched {len(cd_rows)} match(es) from CricketData (currentMatches).")
+                cd_rows = []
+                sc_fetched = 0
+                for item in raw_cd:
+                    sc: list[dict] = []
+                    if (
+                        sc_fetched < args.cd_scorecards
+                        and (item.get("matchStarted") or item.get("matchEnded"))
+                    ):
+                        try:
+                            sc = fetch_cricketdata_scorecard(item["id"])
+                            sc_fetched += 1
+                        except Exception as sc_exc:
+                            print(f"CricketData scorecard warning ({item.get('id')}): {sc_exc}", file=sys.stderr)
+                    cd_rows.append(normalize_cricketdata(item, scorecard=sc))
+                print(
+                    f"Fetched {len(cd_rows)} match(es) from CricketData (currentMatches, {sc_fetched} with full scorecards)."
+                )
                 rows.extend(cd_rows)
             except Exception as exc:
                 print(f"CricketData sync warning: {exc}", file=sys.stderr)
@@ -328,9 +542,10 @@ def main() -> None:
         if args.dry_run:
             for row in rows[:10]:
                 src = (row.get("raw_payload") or {}).get("source", "unknown")
+                sc_count = len((row.get("raw_payload") or {}).get("scorecard") or [])
                 print(
                     f"- [{src}] [{row['match_id']}] {row['localteam_code']} vs {row['visitorteam_code']} "
-                    f"({row['league_name']}) | {row['status']} | {row['note'] or row['starting_at']}"
+                    f"| {row['status']} | {sc_count} scorecard inn | {row['note'] or row['starting_at']}"
                 )
             return
 

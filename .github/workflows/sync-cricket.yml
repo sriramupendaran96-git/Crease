@@ -48,5 +48,6 @@ jobs:
           SPORTMONKS_API_TOKEN: ${{ secrets.SPORTMONKS_API_TOKEN }}
           CRICKETDATA_API_KEY: ${{ secrets.CRICKETDATA_API_KEY }}
         run: |
-          python sync_cricket.py --provider all --mode recent --limit 10
+          python sync_cricket.py --provider all --mode recent --limit 10 --cd-scorecards 3
+          python sync_cricket.py --provider sportmonks --mode upcoming --limit 15
           python sync_cricket.py --provider sportmonks --mode livescores

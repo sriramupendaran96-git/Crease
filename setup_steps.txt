@@ -146,6 +146,21 @@ STEP 8: DYNAMIC BROADCAST REDESIGN, LOGO & AUTO-SYNC
   (`0 */2 * * *` — only 12/100 daily hits on CricketData free tier) with secret-name checks
   and per-provider error isolation.
 
+STEP 9: FULL BATTING & BOWLING SCORECARDS + UPCOMING & LOCAL TOURNAMENTS
+- Verified both APIs return full scorecards on the free tier:
+  - Sportmonks: include=batting,bowling,lineup (0 extra API hits per match).
+  - CricketData: /v1/match_scorecard (1 API hit per match; capped with --cd-scorecards 3).
+- Updated sync_cricket.py to save normalized batting & bowling arrays inside
+  raw_payload.scorecard (zero SQL schema migration or RLS changes required).
+- Upgraded MatchDetailModal.tsx with Summary, Batting, and Bowling tabs showing player
+  names, dismissals, runs, balls, 4s, 6s, strike rate, overs, maidens, wickets, economy,
+  and run rate.
+- Updated sync-cricket.yml to also run `--mode upcoming --limit 15` automatically.
+- Local/custom tournaments NOT covered by Sportmonks (free tier: T20I, BBL, CSA T20) or
+  CricketData can be added directly into Supabase Table Editor -> matches using a unique
+  match_id (e.g., 9900001), status = 'NS' (upcoming), and raw_payload = {"source": "custom"}.
+  A browser "+ Add Match" form can be added next if needed.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

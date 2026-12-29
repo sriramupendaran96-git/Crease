@@ -11,6 +11,38 @@ export interface RunEntry {
   pp3?: string | null;
 }
 
+export interface BattingRow {
+  name: string;
+  dismissal: string;
+  runs: number;
+  balls: number;
+  fours: number;
+  sixes: number;
+  sr: number;
+}
+
+export interface BowlingRow {
+  name: string;
+  overs: number;
+  maidens: number;
+  runs: number;
+  wickets: number;
+  wides: number;
+  noballs: number;
+  economy: number;
+}
+
+export interface ScorecardInning {
+  inning: number;
+  title: string;
+  team_id?: number | null;
+  score?: number | null;
+  wickets?: number | null;
+  overs?: number | null;
+  batting: BattingRow[];
+  bowling: BowlingRow[];
+}
+
 export interface TeamPayload {
   id?: number;
   name?: string;
@@ -44,6 +76,7 @@ export interface MatchRecord {
     visitorteam?: TeamPayload;
     league?: { image_path?: string | null; code?: string | null };
     venue?: { capacity?: number | null; floodlight?: boolean };
+    scorecard?: ScorecardInning[];
   } | null;
   updated_at: string | null;
 }
