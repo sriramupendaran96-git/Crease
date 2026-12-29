@@ -161,6 +161,20 @@ STEP 9: FULL BATTING & BOWLING SCORECARDS + UPCOMING & LOCAL TOURNAMENTS
   match_id (e.g., 9900001), status = 'NS' (upcoming), and raw_payload = {"source": "custom"}.
   A browser "+ Add Match" form can be added next if needed.
 
+STEP 10: INNINGS-BY-INNINGS PAIRED SCORECARDS & LIVE SCORE REFRESH FIX
+- Upgraded MatchDetailModal.tsx from separate Batting/Bowling tabs to true ESPNcricinfo-style
+  Innings tabs (e.g., Summary | Brisbane Heat 198/8 | Adelaide Strikers 195/6).
+  Clicking any team's innings tab now shows that team's full Batting table on top AND the
+  opposing team's full Bowling table right underneath it.
+- Defaulted the modal to open straight on the 1st Innings tab when scorecard data exists.
+- Updated sync-cricket.yml to pass `--limit 25` to CricketData currentMatches (same 1 API hit!)
+  so active/live matches transitioning to Finished stay updated and don't go stale in Supabase.
+- Live score refresh options:
+  - Automatic: GitHub Actions runs every 2 hours (0 */2 * * *).
+  - On-demand (cloud): GitHub -> Actions -> Sync Cricket Data -> Run workflow.
+  - On-demand (local): .\.venv\Scripts\python.exe sync_cricket.py --provider cricketdata --limit 25 --cd-scorecards 3
+  - Then click Refresh on https://crease-ruddy.vercel.app.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
