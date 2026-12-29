@@ -1,5 +1,6 @@
 .env
 API token.txt
+Cricketdata_API_Key.txt
 Supabase_Credentials.txt
 .venv/
 __pycache__/

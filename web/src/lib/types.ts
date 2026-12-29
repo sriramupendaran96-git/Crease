@@ -38,6 +38,8 @@ export interface MatchRecord {
   venue_city: string | null;
   runs: RunEntry[] | null;
   raw_payload: {
+    source?: string;
+    external_id?: string;
     localteam?: TeamPayload;
     visitorteam?: TeamPayload;
     league?: { image_path?: string | null; code?: string | null };

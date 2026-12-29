@@ -15,7 +15,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Crease — Live Cricket Center",
   description:
-    "Real-time cricket scores, recent results, and upcoming fixtures powered by Sportmonks, Supabase, and Vercel.",
+    "Real-time cricket scores, recent results, and upcoming fixtures powered by Sportmonks, CricketData, Supabase, and Vercel.",
 };
 
 const themeInitScript = `
@@ -45,7 +45,10 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="font-sans antialiased selection:bg-violet-300/50 selection:text-violet-950 dark:selection:bg-violet-500/40 dark:selection:text-white">
+      <body className="relative font-sans antialiased selection:bg-emerald-300/45 selection:text-emerald-950 dark:selection:bg-emerald-500/35 dark:selection:text-white">
+        <div aria-hidden="true" className="ambient-orb ambient-orb-1" />
+        <div aria-hidden="true" className="ambient-orb ambient-orb-2" />
+        <div aria-hidden="true" className="ambient-orb ambient-orb-3" />
         {children}
       </body>
     </html>

@@ -2,7 +2,7 @@ import { Scoreboard } from "@/components/Scoreboard";
 import { createBrowserSupabaseClient } from "@/lib/supabase";
 import { MatchRecord } from "@/lib/types";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const supabase = createBrowserSupabaseClient();
@@ -20,7 +20,7 @@ export default async function HomePage() {
     .from("matches")
     .select("*")
     .order("starting_at", { ascending: false })
-    .limit(50);
+    .limit(100);
 
   return (
     <Scoreboard
