@@ -1,0 +1,47 @@
+export interface RunEntry {
+  id?: number;
+  fixture_id?: number;
+  team_id?: number;
+  inning?: number;
+  score?: number;
+  wickets?: number;
+  overs?: number;
+  pp1?: string | null;
+  pp2?: string | null;
+  pp3?: string | null;
+}
+
+export interface TeamPayload {
+  id?: number;
+  name?: string;
+  code?: string;
+  image_path?: string | null;
+}
+
+export interface MatchRecord {
+  match_id: number;
+  league_id: number | null;
+  league_name: string | null;
+  season_id: number | null;
+  round: string | null;
+  match_type: string | null;
+  status: string | null;
+  note: string | null;
+  starting_at: string | null;
+  localteam_id: number | null;
+  localteam_name: string | null;
+  localteam_code: string | null;
+  visitorteam_id: number | null;
+  visitorteam_name: string | null;
+  visitorteam_code: string | null;
+  venue_name: string | null;
+  venue_city: string | null;
+  runs: RunEntry[] | null;
+  raw_payload: {
+    localteam?: TeamPayload;
+    visitorteam?: TeamPayload;
+    league?: { image_path?: string | null; code?: string | null };
+    venue?: { capacity?: number | null; floodlight?: boolean };
+  } | null;
+  updated_at: string | null;
+}

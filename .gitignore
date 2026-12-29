@@ -1,0 +1,6 @@
+.env
+API token.txt
+Supabase_Credentials.txt
+.venv/
+__pycache__/
+*.pyc

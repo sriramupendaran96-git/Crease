@@ -1,0 +1,60 @@
+CREASE - CRICKET PLATFORM SETUP LOG
+====================================
+Date: 2026-12-29
+Workspace: D:\Crease
+
+STEP 1: ENVIRONMENT INSPECTION & PROJECT SCAFFOLD
+- Checked D:\Crease and found existing "API token.txt" (60-char API token).
+- Verified Python 3.12.7 is installed.
+- Created starter files:
+  - .gitignore (ignores .env, API token.txt, Supabase_Credentials.txt, .venv/, __pycache__/, *.pyc)
+  - requirements.txt (supabase>=2.0.0, requests>=2.31.0, python-dotenv>=1.0.0)
+  - .env.example (template for Supabase and Sportmonks credentials)
+  - sync_cricket.py (Python ingestion script)
+
+STEP 2: VERIFIED SPORTMONKS CRICKET API v2.0
+- Confirmed the token in "API token.txt" belongs to Sportmonks Cricket API v2.0
+  (base URL: https://cricket.sportmonks.com/api/v2.0).
+- Verified HTTP 200 responses on /livescores, /leagues, and /fixtures.
+- Free-tier leagues available:
+  - ID 3: Twenty20 International
+  - ID 5: Big Bash League
+  - ID 10: CSA T20 Challenge
+- Ran a dry-run fetch against recent finished fixtures to confirm payload structure
+  (including localteam, visitorteam, runs, league, venue).
+
+STEP 3: CONFIGURED ENVIRONMENT & SUPABASE SCHEMA
+- Created .env with SPORTMONKS_API_TOKEN pre-filled from "API token.txt".
+- Loaded SUPABASE_URL from Supabase_Credentials.txt (https://jgccilnkiqofvgawdbwo.supabase.co).
+- Created schema.sql defining public.matches (match_id PK, league, teams, venue, status,
+  note, starting_at, runs JSONB, raw_payload JSONB, updated_at) plus indexes on status
+  and starting_at.
+- Ran schema.sql in Supabase Dashboard -> SQL Editor to create public.matches.
+
+STEP 4: PYTHON VIRTUAL ENVIRONMENT & FIRST LIVE SYNC
+- Created virtual environment (.venv) and installed dependencies from requirements.txt.
+- First sync attempt using the publishable key (sb_publishable_...) returned RLS error 42501
+  ("new row violates row-level security policy for table matches"), confirming RLS is active.
+- Updated SUPABASE_KEY in .env to the Supabase Secret key (sb_secret_...).
+- Re-ran: .\.venv\Scripts\python.exe sync_cricket.py --mode recent --limit 10
+- Result: Upserted 10 finished match records into public.matches and verified them.
+- Also ran: .\.venv\Scripts\python.exe sync_cricket.py --mode upcoming --limit 10
+- Result: 20 total match records now stored in public.matches (10 Finished + 10 Upcoming).
+
+STEP 5: VERCEL FRONTEND (NEXT.JS + TAILWIND + SUPABASE)
+- Created rls_read_policy.sql to enable safe public SELECT access for the frontend.
+- Scaffolded Next.js App Router + TypeScript + Tailwind CSS app inside web/.
+- Configured web/.env.local using ONLY NEXT_PUBLIC_SUPABASE_URL and
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (never sb_secret_... or SPORTMONKS_API_TOKEN).
+- Built UI components: ThemeToggle (sliding Light/Dark switch), MatchCard, MatchDetailModal,
+  Scoreboard (Light Lavender & White palette + matching Dark Lavender mode, tactile elevated
+  keys/pills, sheen hover cards, interactive KPI filter cards, 60s auto-refresh).
+- Production build verified cleanly with `npm.cmd run build` (Next.js 15.5.31, zero errors).
+- Pending user action: run rls_read_policy.sql in Supabase SQL Editor so the frontend
+  publishable key can read all 20 rows.
+
+USEFUL COMMANDS
+- Activate venv: .\.venv\Scripts\Activate.ps1
+- Sync recent:   .\.venv\Scripts\python.exe sync_cricket.py --mode recent --limit 10
+- Sync upcoming: .\.venv\Scripts\python.exe sync_cricket.py --mode upcoming --limit 10
+- Sync live:     .\.venv\Scripts\python.exe sync_cricket.py --mode livescores

@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 8% 0%, rgba(167, 139, 250, 0.34), transparent 40%),
+    radial-gradient(circle at 92% 6%, rgba(196, 181, 253, 0.42), transparent 36%),
+    radial-gradient(circle at 50% 100%, rgba(221, 214, 254, 0.55), transparent 42%),
+    linear-gradient(180deg, #fbf9ff 0%, #f1ebfe 52%, #ffffff 100%);
+  color: #1e1535;
+  transition: background-color 260ms ease, color 260ms ease;
+}
+
+.dark body {
+  background:
+    radial-gradient(circle at 10% 0%, rgba(139, 92, 246, 0.28), transparent 38%),
+    radial-gradient(circle at 90% 10%, rgba(192, 132, 252, 0.18), transparent 34%),
+    radial-gradient(circle at 50% 100%, rgba(91, 33, 182, 0.16), transparent 45%),
+    linear-gradient(180deg, #0d0818 0%, #150d26 55%, #0c0716 100%);
+  color: #f5f3ff;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile key / label surface with realistic top highlight & press depth */
+.key-pill {
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 0 rgba(139, 92, 246, 0.18),
+    0 6px 14px -8px rgba(109, 40, 217, 0.28);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.key-pill:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 3px 0 rgba(124, 58, 237, 0.26),
+    0 10px 20px -10px rgba(109, 40, 217, 0.38);
+}
+
+.key-pill:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 2px rgba(91, 33, 182, 0.15),
+    0 1px 0 rgba(124, 58, 237, 0.16);
+}
+
+.dark .key-pill {
+  box-shadow:
+    inset 0 1px 0 rgba(221, 214, 254, 0.18),
+    0 2px 0 rgba(0, 0, 0, 0.55),
+    0 8px 18px -10px rgba(0, 0, 0, 0.8);
+}
+
+.dark .key-pill:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(221, 214, 254, 0.28),
+    0 3px 0 rgba(0, 0, 0, 0.65),
+    0 12px 24px -10px rgba(139, 92, 246, 0.45);
+}
+
+.key-pill-active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 3px 0 rgba(91, 33, 182, 0.55),
+    0 10px 22px -8px rgba(124, 58, 237, 0.65);
+}
+
+.key-pill-active:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 3px rgba(46, 16, 101, 0.35),
+    0 1px 0 rgba(91, 33, 182, 0.5);
+}
+
+/* Soft glass sheen sweep on hover */
+.sheen-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.sheen-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.48) 48%,
+    rgba(221, 214, 254, 0.28) 52%,
+    transparent 70%
+  );
+  transform: translateX(-125%);
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.dark .sheen-card::after {
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(196, 181, 253, 0.14) 50%,
+    transparent 70%
+  );
+}
+
+.sheen-card:hover::after {
+  transform: translateX(125%);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-card-in {
+  animation: card-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
