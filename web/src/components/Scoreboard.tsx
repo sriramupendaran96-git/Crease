@@ -150,15 +150,15 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
       key: "all",
       label: "All Fixtures",
       value: counts.all,
-      tone: "border-slate-200/90 bg-white/95 dark:border-white/10 dark:bg-[#0d1824]/85",
-      valueTone: "text-slate-900 dark:text-white",
-      ringTone: "ring-2 ring-emerald-500/60",
+      tone: "border-white/80 bg-white/85 dark:border-blue-300/15 dark:bg-[#0b1834]/78",
+      valueTone: "text-blue-950 dark:text-white",
+      ringTone: "ring-2 ring-blue-600/60",
     },
     {
       key: "live",
       label: "Live Now",
       value: counts.live,
-      tone: "border-rose-200/90 bg-white/95 dark:border-rose-400/25 dark:bg-rose-500/10",
+      tone: "border-rose-200/90 bg-white/85 dark:border-rose-400/25 dark:bg-rose-500/12",
       valueTone: "text-rose-600 dark:text-rose-300",
       ringTone: "ring-2 ring-rose-400/70",
     },
@@ -166,35 +166,35 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
       key: "recent",
       label: "Finished",
       value: counts.recent,
-      tone: "border-emerald-200/90 bg-emerald-50/75 dark:border-emerald-400/25 dark:bg-emerald-500/10",
-      valueTone: "text-emerald-700 dark:text-emerald-300",
-      ringTone: "ring-2 ring-emerald-500/70",
+      tone: "border-blue-200/90 bg-blue-50/80 dark:border-blue-400/25 dark:bg-blue-500/15",
+      valueTone: "text-blue-800 dark:text-blue-200",
+      ringTone: "ring-2 ring-blue-500/70",
     },
     {
       key: "upcoming",
       label: "Upcoming",
       value: counts.upcoming,
-      tone: "border-amber-200/90 bg-amber-50/60 dark:border-amber-400/25 dark:bg-amber-500/10",
+      tone: "border-amber-200/90 bg-amber-50/80 dark:border-amber-400/30 dark:bg-amber-500/12",
       valueTone: "text-amber-700 dark:text-amber-300",
-      ringTone: "ring-2 ring-amber-400/70",
+      ringTone: "ring-2 ring-amber-400/75",
     },
   ];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8">
       {/* Top Broadcast Hero Header */}
-      <header className="sheen-card mb-5 rounded-3xl border border-white/70 bg-white/80 p-6 shadow-[0_18px_46px_-26px_rgba(15,23,42,0.34),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl dark:border-white/15 dark:bg-[#0d1824]/72">
+      <header className="sheen-card mb-5 rounded-3xl border border-white/75 bg-white/80 p-6 shadow-[0_18px_46px_-26px_rgba(15,23,42,0.38),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl dark:border-blue-300/20 dark:bg-[#0b1834]/74">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <CreaseLogo className="h-14 w-14 shrink-0 drop-shadow-[0_8px_18px_rgba(5,150,105,0.32)] transition duration-200 hover:scale-105" />
+            <CreaseLogo className="h-14 w-14 shrink-0 drop-shadow-[0_8px_18px_rgba(30,58,138,0.4)] transition duration-200 hover:scale-105" />
             <div>
-              <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+              <h1 className="text-3xl font-bold tracking-tight text-blue-950 sm:text-4xl dark:text-white">
                 Crease{" "}
-                <span className="bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-500 bg-clip-text text-transparent dark:from-emerald-300 dark:via-teal-300 dark:to-amber-300">
+                <span className="bg-gradient-to-r from-blue-800 via-blue-600 to-amber-500 bg-clip-text text-transparent dark:from-blue-300 dark:via-sky-300 dark:to-amber-300">
                   Pulse
                 </span>
               </h1>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300/80">
+              <p className="mt-1 text-sm text-slate-600 dark:text-blue-100/80">
                 Every ball. Every innings. Live.
               </p>
             </div>
@@ -206,7 +206,7 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
               type="button"
               onClick={() => void refreshMatches()}
               disabled={isRefreshing}
-              className="key-pill key-pill-active inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-emerald-500 to-emerald-700 px-4 py-2 text-xs font-semibold text-white transition hover:from-emerald-400 hover:to-emerald-600 disabled:opacity-60"
+              className="key-pill key-pill-active inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-blue-600 to-blue-900 px-4 py-2 text-xs font-semibold text-white transition hover:from-blue-500 hover:to-blue-800 disabled:opacity-60 dark:from-amber-400 dark:to-amber-600 dark:text-blue-950 dark:hover:from-amber-300 dark:hover:to-amber-500"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
@@ -216,7 +216,7 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
           </div>
         </div>
 
-        <p className="mt-4 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+        <p className="mt-4 text-[11px] font-medium text-slate-500 dark:text-blue-200/70">
           Updated {lastUpdated.toLocaleTimeString()} • Click Refresh anytime for the
           latest scores
         </p>
@@ -224,20 +224,20 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
 
       {/* Dynamic Scrolling Match Ticker */}
       {tickerItems.length > 0 && (
-        <div className="ticker-wrap mb-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-white/80 py-2.5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#0b1520]/85">
+        <div className="ticker-wrap mb-6 overflow-hidden rounded-2xl border border-white/75 bg-white/78 py-2.5 shadow-sm backdrop-blur-xl dark:border-blue-300/15 dark:bg-[#09142c]/78">
           <div className="ticker-track items-center gap-3 px-3">
             {tickerItems.map((m, i) => (
               <button
                 key={`${m.match_id}-${i}`}
                 type="button"
                 onClick={() => setSelectedMatch(m)}
-                className="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200/90 bg-slate-50/90 px-3 py-1 text-[11px] font-medium text-slate-700 transition hover:border-emerald-400 hover:bg-emerald-50 dark:border-white/10 dark:bg-slate-900/75 dark:text-slate-200 dark:hover:border-emerald-400/50 dark:hover:bg-emerald-500/10"
+                className="inline-flex shrink-0 items-center gap-2 rounded-full border border-blue-200/80 bg-white/90 px-3 py-1 text-[11px] font-medium text-slate-700 transition hover:border-amber-400 hover:bg-amber-50 dark:border-blue-300/15 dark:bg-[#102248]/80 dark:text-blue-100 dark:hover:border-amber-400/55 dark:hover:bg-amber-400/15"
               >
                 <Trophy className="h-3 w-3 text-amber-500" />
-                <span className="font-bold text-slate-900 dark:text-white">
+                <span className="font-bold text-blue-950 dark:text-white">
                   {m.localteam_code} vs {m.visitorteam_code}
                 </span>
-                <span className="max-w-[180px] truncate text-slate-500 dark:text-slate-400">
+                <span className="max-w-[180px] truncate text-slate-500 dark:text-blue-200/70">
                   {m.note || (m.status === "NS" ? "Upcoming" : m.status)}
                 </span>
               </button>
@@ -255,12 +255,12 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
               key={card.key}
               type="button"
               onClick={() => setActiveTab(card.key)}
-              className={`key-pill rounded-2xl border p-4 text-left ${card.tone} ${
+              className={`key-pill rounded-2xl border p-4 text-left backdrop-blur-lg ${card.tone} ${
                 isActive ? card.ringTone : ""
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <p className="text-xs font-semibold text-slate-600 dark:text-blue-100/80">
                   {card.label}
                 </p>
                 {card.key === "live" && card.value > 0 && (
@@ -294,20 +294,20 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
       {/* Search Bar */}
       <div className="mb-4">
         <div className="relative max-w-md">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-400" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search team, venue, league, or result..."
-            className="w-full rounded-full border border-slate-200/90 bg-white/95 py-2.5 pl-10 pr-9 text-xs font-medium text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-300/40 dark:border-white/10 dark:bg-[#0d1824]/90 dark:text-white dark:placeholder:text-slate-400/70 dark:focus:border-emerald-400/60"
+            className="w-full rounded-full border border-white/80 bg-white/88 py-2.5 pl-10 pr-9 text-xs font-medium text-blue-950 shadow-sm backdrop-blur-md outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-amber-300/50 dark:border-blue-300/15 dark:bg-[#0b1834]/85 dark:text-white dark:placeholder:text-blue-200/50 dark:focus:border-amber-400/60"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Clear search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-slate-400 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-900"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -327,16 +327,16 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
                 onClick={() => setActiveTab(tab.key)}
                 className={`key-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold ${
                   active
-                    ? "key-pill-active bg-gradient-to-b from-emerald-500 to-emerald-700 text-white"
-                    : "border border-slate-200/90 bg-white text-slate-700 hover:border-emerald-400 dark:border-white/10 dark:bg-[#0d1824]/90 dark:text-slate-200 dark:hover:border-emerald-400/45"
+                    ? "key-pill-active bg-gradient-to-b from-blue-600 to-blue-900 text-white dark:from-amber-400 dark:to-amber-600 dark:text-blue-950"
+                    : "border border-white/80 bg-white/88 text-blue-950 hover:border-blue-400 dark:border-blue-300/15 dark:bg-[#0b1834]/85 dark:text-blue-100 dark:hover:border-amber-400/50"
                 }`}
               >
                 {tab.label}
                 <span
                   className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
                     active
-                      ? "bg-white/25 text-white"
-                      : "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-200"
+                      ? "bg-white/25 text-white dark:bg-blue-950/20 dark:text-blue-950"
+                      : "bg-blue-100 text-blue-800 dark:bg-blue-500/25 dark:text-blue-100"
                   }`}
                 >
                   {tab.count}
@@ -356,8 +356,8 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
                 onClick={() => setLeagueFilter(league)}
                 className={`key-pill rounded-full px-3 py-1.5 text-[11px] font-semibold ${
                   selected
-                    ? "border border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-400/50 dark:bg-amber-500/20 dark:text-amber-100"
-                    : "border border-slate-200/80 bg-white/85 text-slate-600 hover:border-slate-300 hover:bg-white dark:border-white/10 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:text-white"
+                    ? "border border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-400/60 dark:bg-amber-400/20 dark:text-amber-200"
+                    : "border border-white/75 bg-white/82 text-slate-700 hover:border-blue-300 hover:bg-white dark:border-blue-300/15 dark:bg-[#0b1834]/75 dark:text-blue-200 dark:hover:text-white"
                 }`}
               >
                 {league}
@@ -369,12 +369,12 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
 
       {/* Matches Grid */}
       {filteredMatches.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white/80 px-6 py-16 text-center shadow-sm dark:border-white/15 dark:bg-[#0d1824]/60">
-          <Database className="mb-3 h-8 w-8 text-emerald-500" />
-          <p className="text-sm font-semibold text-slate-900 dark:text-white">
+        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-blue-300 bg-white/78 px-6 py-16 text-center shadow-sm backdrop-blur-lg dark:border-blue-300/20 dark:bg-[#0b1834]/65">
+          <Database className="mb-3 h-8 w-8 text-blue-600 dark:text-amber-400" />
+          <p className="text-sm font-semibold text-blue-950 dark:text-white">
             No matching fixtures found
           </p>
-          <p className="mt-1.5 max-w-md text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1.5 max-w-md text-xs text-slate-600 dark:text-blue-200/75">
             {searchQuery
               ? "Try clearing your search or switching league filters."
               : activeTab === "live"

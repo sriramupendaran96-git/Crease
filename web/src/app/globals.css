@@ -9,14 +9,14 @@
 
 body {
   min-height: 100vh;
-  background-color: #edf5f1;
-  color: #0f172a;
+  background-color: #eef3fb;
+  color: #0b1630;
   overflow-x: hidden;
   transition: background-color 300ms ease, color 300ms ease;
 }
 
 .dark body {
-  background-color: #060c13;
+  background-color: #050b1a;
   color: #f8fafc;
 }
 
@@ -24,7 +24,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Stylized Cricket Stadium Backdrop (swaps smoothly between Day & Night!) */
+/* Stylized Cricket Stadium Backdrop with Deep Sapphire & Championship Gold glass grading */
 .stadium-backdrop {
   position: fixed;
   inset: 0;
@@ -32,38 +32,40 @@ body {
   z-index: -3;
   background-image:
     linear-gradient(
-      180deg,
-      rgba(248, 250, 252, 0.42) 0%,
-      rgba(248, 250, 252, 0.22) 48%,
-      rgba(240, 249, 245, 0.5) 100%
+      135deg,
+      rgba(239, 246, 255, 0.72) 0%,
+      rgba(219, 234, 254, 0.42) 48%,
+      rgba(254, 243, 199, 0.45) 100%
     ),
     url("/stadium-day.jpg");
   background-size: cover;
   background-position: center bottom;
   background-repeat: no-repeat;
-  transition: background-image 360ms ease;
+  filter: saturate(0.88) hue-rotate(8deg);
+  transition: background-image 360ms ease, filter 360ms ease;
 }
 
 .dark .stadium-backdrop {
   background-image:
     linear-gradient(
-      180deg,
-      rgba(6, 12, 19, 0.52) 0%,
-      rgba(6, 12, 19, 0.26) 46%,
-      rgba(6, 12, 19, 0.58) 100%
+      140deg,
+      rgba(7, 17, 42, 0.78) 0%,
+      rgba(15, 34, 78, 0.56) 52%,
+      rgba(42, 28, 12, 0.48) 100%
     ),
     url("/stadium-night.jpg");
+  filter: saturate(0.95) hue-rotate(28deg);
 }
 
-/* Slow prism / floodlight reflection beam sweeping gently across the stadium */
+/* Slow sapphire & gold floodlight reflection beam sweeping across the stadium */
 @keyframes light-sweep {
   0%, 100% {
     transform: translate3d(-22%, -6%, 0) rotate(-18deg);
-    opacity: 0.35;
+    opacity: 0.42;
   }
   50% {
     transform: translate3d(20%, 4%, 0) rotate(-12deg);
-    opacity: 0.62;
+    opacity: 0.68;
   }
 }
 
@@ -76,8 +78,9 @@ body {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.36) 48%,
-    rgba(245, 158, 11, 0.08) 54%,
+    rgba(59, 130, 246, 0.16) 44%,
+    rgba(255, 255, 255, 0.4) 50%,
+    rgba(245, 158, 11, 0.16) 58%,
     transparent 100%
   );
   filter: blur(50px);
@@ -90,9 +93,9 @@ body {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(52, 211, 153, 0.1) 44%,
-    rgba(255, 255, 255, 0.07) 52%,
-    rgba(245, 158, 11, 0.09) 60%,
+    rgba(59, 130, 246, 0.18) 42%,
+    rgba(255, 255, 255, 0.08) 52%,
+    rgba(245, 158, 11, 0.14) 60%,
     transparent 100%
   );
 }
@@ -122,9 +125,9 @@ body {
   position: relative;
   overflow: hidden;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 2px 0 rgba(15, 23, 42, 0.08),
-    0 6px 14px -8px rgba(15, 23, 42, 0.18);
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 2px 0 rgba(30, 58, 138, 0.12),
+    0 6px 14px -8px rgba(15, 23, 42, 0.2);
   transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 180ms ease,
     border-color 180ms ease,
@@ -135,43 +138,43 @@ body {
   transform: translateY(-1px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    0 3px 0 rgba(5, 150, 105, 0.22),
-    0 10px 20px -10px rgba(15, 23, 42, 0.26);
+    0 3px 0 rgba(29, 78, 216, 0.26),
+    0 10px 20px -10px rgba(30, 58, 138, 0.28);
 }
 
 .key-pill:active {
   transform: translateY(1px);
   box-shadow:
-    inset 0 1px 2px rgba(15, 23, 42, 0.14),
-    0 1px 0 rgba(15, 23, 42, 0.08);
+    inset 0 1px 2px rgba(15, 23, 42, 0.16),
+    0 1px 0 rgba(30, 58, 138, 0.1);
 }
 
 .dark .key-pill {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 2px 0 rgba(0, 0, 0, 0.55),
-    0 8px 18px -10px rgba(0, 0, 0, 0.8);
+    inset 0 1px 0 rgba(147, 197, 253, 0.14),
+    0 2px 0 rgba(0, 0, 0, 0.6),
+    0 8px 18px -10px rgba(0, 0, 0, 0.85);
 }
 
 .dark .key-pill:hover {
   box-shadow:
-    inset 0 1px 0 rgba(16, 185, 129, 0.26),
-    0 3px 0 rgba(0, 0, 0, 0.65),
-    0 12px 24px -10px rgba(16, 185, 129, 0.34);
+    inset 0 1px 0 rgba(251, 191, 36, 0.26),
+    0 3px 0 rgba(0, 0, 0, 0.7),
+    0 12px 24px -10px rgba(37, 99, 235, 0.42);
 }
 
 .key-pill-active {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 3px 0 rgba(4, 120, 87, 0.68),
-    0 10px 22px -8px rgba(5, 150, 105, 0.6);
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 3px 0 rgba(23, 37, 84, 0.75),
+    0 10px 22px -8px rgba(37, 99, 235, 0.62);
 }
 
 .key-pill-active:active {
   transform: translateY(2px);
   box-shadow:
-    inset 0 1px 3px rgba(2, 44, 34, 0.42),
-    0 1px 0 rgba(4, 120, 87, 0.6);
+    inset 0 1px 3px rgba(15, 23, 42, 0.45),
+    0 1px 0 rgba(23, 37, 84, 0.65);
 }
 
 /* Soft glass sheen sweep on hover */
@@ -188,7 +191,7 @@ body {
     115deg,
     transparent 30%,
     rgba(255, 255, 255, 0.5) 48%,
-    rgba(16, 185, 129, 0.12) 52%,
+    rgba(251, 191, 36, 0.16) 53%,
     transparent 70%
   );
   transform: translateX(-125%);
@@ -200,7 +203,8 @@ body {
   background: linear-gradient(
     115deg,
     transparent 30%,
-    rgba(52, 211, 153, 0.12) 50%,
+    rgba(96, 165, 250, 0.14) 48%,
+    rgba(251, 191, 36, 0.12) 54%,
     transparent 70%
   );
 }

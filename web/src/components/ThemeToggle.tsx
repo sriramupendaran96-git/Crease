@@ -38,8 +38,8 @@ export function ThemeToggle() {
       <span
         className={`flex h-7 w-7 items-center justify-center rounded-full shadow-md transition-all duration-300 ease-out ${
           darkActive
-            ? "translate-x-8 bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 shadow-emerald-500/40"
-            : "translate-x-0 bg-white text-amber-500 shadow-slate-300/80"
+            ? "translate-x-8 bg-gradient-to-br from-blue-500 to-blue-900 text-amber-300 shadow-blue-500/45"
+            : "translate-x-0 bg-white text-amber-500 shadow-blue-200/80"
         }`}
       >
         {darkActive ? (

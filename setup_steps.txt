@@ -127,8 +127,9 @@ STEP 7: SECOND CRICKET API - CRICKETDATA.ORG (CRICAPI) v1
   (20 Sportmonks + 10 CricketData).
 
 STEP 8: DYNAMIC BROADCAST REDESIGN, LOGO & AUTO-SYNC
-- Replaced Light Lavender theme with Outfield Emerald + Championship Amber-Gold palette
-  (crisp Day Match porcelain light mode + floodlit Obsidian Navy dark mode).
+- Replaced Emerald palette with Deep Sapphire + Championship Gold palette across UI,
+  CreaseLogo.tsx, icon.svg, buttons, tabs, badges, ticker, modals, and stadium grading
+  (swaps between sunlit Day stadium and floodlit Night stadium with sweeping reflection).
 - Removed all technical backend/API labels from the public UI (Sportmonks/CricketData/Supabase
   badges & source filter pills) for a clean, production-ready consumer experience.
 - Final brand name & tagline: Crease Pulse — "Every ball. Every innings. Live."

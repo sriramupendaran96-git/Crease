@@ -64,12 +64,12 @@ function TeamBadge({
       <img
         src={imagePath}
         alt={name || initials}
-        className="h-10 w-10 rounded-full border border-slate-200 bg-white object-cover shadow-sm transition duration-200 group-hover:scale-105 group-hover:border-emerald-400 dark:border-white/15 dark:bg-slate-900"
+        className="h-10 w-10 rounded-full border border-blue-200 bg-white object-cover shadow-sm transition duration-200 group-hover:scale-105 group-hover:border-amber-400 dark:border-blue-400/25 dark:bg-slate-900"
       />
     );
   }
   return (
-    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white text-xs font-bold tracking-wide text-emerald-800 shadow-sm transition duration-200 group-hover:scale-105 dark:border-emerald-400/30 dark:from-emerald-500/20 dark:to-slate-900 dark:text-emerald-200">
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-blue-200 bg-gradient-to-br from-blue-50 to-white text-xs font-bold tracking-wide text-blue-900 shadow-sm transition duration-200 group-hover:scale-105 dark:border-blue-400/30 dark:from-blue-500/25 dark:to-slate-950 dark:text-amber-200">
       {initials}
     </div>
   );
@@ -89,16 +89,16 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
       type="button"
       onClick={() => onSelect(match)}
       style={{ animationDelay: `${Math.min(index * 40, 320)}ms` }}
-      className="sheen-card animate-card-in group relative flex w-full flex-col rounded-3xl border border-white/75 bg-white/84 p-5 text-left shadow-[0_12px_32px_-20px_rgba(15,23,42,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl transition duration-200 hover:-translate-y-1.5 hover:border-emerald-400/80 hover:bg-white/95 hover:shadow-[0_22px_44px_-18px_rgba(5,150,105,0.28)] active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-white/12 dark:bg-[#0d1824]/76 dark:shadow-[0_14px_38px_-18px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:border-emerald-400/55 dark:hover:bg-[#112030]/90"
+      className="sheen-card animate-card-in group relative flex w-full flex-col rounded-3xl border border-white/80 bg-white/82 p-5 text-left shadow-[0_12px_32px_-20px_rgba(15,23,42,0.3),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl transition duration-200 hover:-translate-y-1.5 hover:border-amber-400/80 hover:bg-white/95 hover:shadow-[0_22px_44px_-18px_rgba(29,78,216,0.32)] active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-blue-300/15 dark:bg-[#0b1834]/76 dark:shadow-[0_14px_38px_-18px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(191,219,254,0.08)] dark:hover:border-amber-400/55 dark:hover:bg-[#102248]/88"
     >
-      {/* Top broadcast accent bar */}
+      {/* Top Sapphire & Gold accent bar */}
       <span
         className={`absolute inset-x-0 top-0 h-1 ${
           live
-            ? "bg-gradient-to-r from-rose-500 via-orange-400 to-amber-400"
+            ? "bg-gradient-to-r from-rose-500 via-amber-400 to-blue-500"
             : finished
-              ? "bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400"
-              : "bg-gradient-to-r from-sky-400 via-cyan-400 to-emerald-400"
+              ? "bg-gradient-to-r from-blue-700 via-blue-500 to-amber-400"
+              : "bg-gradient-to-r from-sky-400 via-blue-500 to-amber-300"
         }`}
       />
 
@@ -106,13 +106,13 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
       <div className="mb-4 flex items-center justify-between gap-3 pt-1">
         <div className="flex min-w-0 items-center gap-2 text-xs">
           <Trophy className="h-3.5 w-3.5 shrink-0 text-amber-500 transition group-hover:rotate-6 dark:text-amber-400" />
-          <span className="truncate font-semibold text-slate-900 dark:text-slate-100">
+          <span className="truncate font-semibold text-blue-950 dark:text-slate-100">
             {match.league_name || "Cricket"}
           </span>
           {match.round && (
             <>
-              <span className="text-slate-300 dark:text-slate-600">•</span>
-              <span className="truncate text-slate-500 dark:text-slate-400">
+              <span className="text-blue-200 dark:text-blue-700">•</span>
+              <span className="truncate text-slate-500 dark:text-blue-200/70">
                 {match.round}
               </span>
             </>
@@ -124,8 +124,8 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
             live
               ? "border border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-400/40 dark:bg-rose-500/20 dark:text-rose-200"
               : finished
-                ? "border border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-400/35 dark:bg-emerald-500/15 dark:text-emerald-200"
-                : "border border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-400/35 dark:bg-sky-500/15 dark:text-sky-200"
+                ? "border border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-400/35 dark:bg-blue-500/20 dark:text-blue-100"
+                : "border border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-200"
           }`}
         >
           {live && (
@@ -139,7 +139,7 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
       </div>
 
       {/* Teams & Scores */}
-      <div className="space-y-3 rounded-2xl border border-slate-100 bg-slate-50/85 p-3.5 transition group-hover:border-emerald-200/70 dark:border-white/10 dark:bg-[#08101a]/75 dark:group-hover:border-emerald-400/20">
+      <div className="space-y-3 rounded-2xl border border-blue-100/80 bg-blue-50/55 p-3.5 transition group-hover:border-amber-300/70 dark:border-blue-300/10 dark:bg-[#060f24]/75 dark:group-hover:border-amber-400/30">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <TeamBadge
@@ -148,27 +148,27 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
               imagePath={localImg}
             />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+              <p className="truncate text-sm font-semibold text-blue-950 dark:text-white">
                 {match.localteam_name || match.localteam_code || "Home Team"}
               </p>
-              <p className="text-[11px] font-medium tracking-wider text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] font-medium tracking-wider text-slate-500 dark:text-blue-200/65">
                 {match.localteam_code || "HOME"}
               </p>
             </div>
           </div>
           <div className="text-right tabular-nums">
-            <p className="font-mono text-base font-bold text-slate-900 dark:text-white">
+            <p className="font-mono text-base font-bold text-blue-950 dark:text-white">
               {formatScore(localRun)}
             </p>
             {localRun?.overs !== undefined && (
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-slate-500 dark:text-blue-200/65">
                 {localRun.overs} ov
               </p>
             )}
           </div>
         </div>
 
-        <div className="h-px bg-slate-200/75 dark:bg-white/10" />
+        <div className="h-px bg-blue-200/60 dark:bg-blue-400/15" />
 
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
@@ -178,20 +178,20 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
               imagePath={visitorImg}
             />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+              <p className="truncate text-sm font-semibold text-blue-950 dark:text-white">
                 {match.visitorteam_name || match.visitorteam_code || "Away Team"}
               </p>
-              <p className="text-[11px] font-medium tracking-wider text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] font-medium tracking-wider text-slate-500 dark:text-blue-200/65">
                 {match.visitorteam_code || "AWAY"}
               </p>
             </div>
           </div>
           <div className="text-right tabular-nums">
-            <p className="font-mono text-base font-bold text-slate-900 dark:text-white">
+            <p className="font-mono text-base font-bold text-blue-950 dark:text-white">
               {formatScore(visitorRun)}
             </p>
             {visitorRun?.overs !== undefined && (
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-slate-500 dark:text-blue-200/65">
                 {visitorRun.overs} ov
               </p>
             )}
@@ -202,25 +202,25 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
       {/* Footer note & venue */}
       <div className="mt-4 pt-1">
         {match.note ? (
-          <p className="line-clamp-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+          <p className="line-clamp-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
             {match.note}
           </p>
         ) : (
-          <p className="flex items-center gap-1.5 text-xs font-medium text-sky-700 dark:text-sky-300">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-blue-700 dark:text-blue-300">
             <Calendar className="h-3.5 w-3.5" />
             {formatDate(match.starting_at)}
           </p>
         )}
 
-        <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+        <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-blue-200/65">
           <span className="flex min-w-0 items-center gap-1 truncate">
-            <MapPin className="h-3 w-3 shrink-0 text-slate-400" />
+            <MapPin className="h-3 w-3 shrink-0 text-amber-500/80" />
             <span className="truncate">
               {[match.venue_name, match.venue_city].filter(Boolean).join(", ") ||
                 "Venue TBD"}
             </span>
           </span>
-          <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-semibold text-emerald-700 transition group-hover:border-emerald-500 group-hover:bg-emerald-600 group-hover:text-white dark:border-emerald-400/25 dark:bg-emerald-500/15 dark:text-emerald-200 dark:group-hover:bg-emerald-500 dark:group-hover:text-slate-950">
+          <span className="shrink-0 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[10.5px] font-semibold text-blue-800 transition group-hover:border-amber-400 group-hover:bg-gradient-to-r group-hover:from-blue-800 group-hover:to-blue-600 group-hover:text-amber-200 dark:border-blue-400/25 dark:bg-blue-500/15 dark:text-blue-200 dark:group-hover:border-amber-400/60 dark:group-hover:bg-amber-400 dark:group-hover:text-blue-950">
             Scorecard →
           </span>
         </div>

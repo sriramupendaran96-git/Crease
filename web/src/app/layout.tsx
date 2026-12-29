@@ -44,7 +44,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="relative font-sans antialiased selection:bg-emerald-300/45 selection:text-emerald-950 dark:selection:bg-emerald-500/35 dark:selection:text-white">
+      <body className="relative font-sans antialiased selection:bg-amber-300/45 selection:text-blue-950 dark:selection:bg-blue-500/40 dark:selection:text-white">
         <div aria-hidden="true" className="stadium-backdrop" />
         <div aria-hidden="true" className="reflection-beam" />
         {children}

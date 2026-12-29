@@ -21,40 +21,40 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm dark:bg-black/75"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-blue-950/55 p-4 backdrop-blur-sm dark:bg-black/75"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-white/15 dark:bg-[#0d1824]"
+        className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-blue-200 bg-white p-6 shadow-2xl dark:border-blue-300/20 dark:bg-[#0b1834]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400" />
+        <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-blue-800 via-blue-500 to-amber-400" />
 
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-full border border-slate-200 bg-slate-50 p-1.5 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:border-white/15 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="absolute right-4 top-4 rounded-full border border-blue-100 bg-blue-50 p-1.5 text-blue-800 transition hover:bg-blue-100 dark:border-blue-300/20 dark:bg-blue-950 dark:text-blue-200 dark:hover:bg-blue-900"
           aria-label="Close details"
         >
           <X className="h-4 w-4" />
         </button>
 
-        <p className="pt-1 text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+        <p className="pt-1 text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
           {match.league_name} {match.round ? `• ${match.round}` : ""}
         </p>
-        <h2 className="mt-1 pr-10 text-xl font-bold text-slate-900 dark:text-white">
+        <h2 className="mt-1 pr-10 text-xl font-bold text-blue-950 dark:text-white">
           {match.localteam_name} vs {match.visitorteam_name}
         </h2>
-        <p className="mt-1 text-sm font-medium text-amber-700 dark:text-amber-300">
+        <p className="mt-1 text-sm font-semibold text-amber-700 dark:text-amber-300">
           {match.note || (match.status === "NS" ? "Match scheduled" : match.status)}
         </p>
 
         {/* Metadata */}
-        <div className="mt-4 grid gap-2.5 rounded-2xl border border-slate-200/80 bg-slate-50 p-4 text-xs text-slate-700 sm:grid-cols-2 dark:border-white/10 dark:bg-[#08101a]/80 dark:text-slate-300">
+        <div className="mt-4 grid gap-2.5 rounded-2xl border border-blue-100 bg-blue-50/70 p-4 text-xs text-slate-700 sm:grid-cols-2 dark:border-blue-300/15 dark:bg-[#060f24]/80 dark:text-blue-100">
           <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <Calendar className="h-4 w-4 text-blue-600 dark:text-blue-300" />
             <span>
               {match.starting_at
                 ? new Date(match.starting_at).toLocaleString()
@@ -69,12 +69,12 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-sky-500 dark:text-sky-400" />
+            <ShieldCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             <span>Match ID: {match.match_id}</span>
           </div>
-          <div className="text-slate-500 dark:text-slate-400">
+          <div className="text-slate-500 dark:text-blue-200/70">
             Format:{" "}
-            <span className="font-semibold text-slate-900 dark:text-white">
+            <span className="font-semibold text-blue-950 dark:text-white">
               {match.match_type || "T20"}
             </span>
           </div>
@@ -82,11 +82,11 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
 
         {/* Innings Breakdown */}
         <div className="mt-5">
-          <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
             Innings Summary
           </h3>
           {runs.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm text-slate-600 dark:border-white/15 dark:bg-slate-900/40 dark:text-slate-300">
+            <p className="rounded-2xl border border-dashed border-blue-200 bg-blue-50/40 px-4 py-6 text-center text-sm text-slate-600 dark:border-blue-300/20 dark:bg-blue-950/30 dark:text-blue-200">
               Innings data has not been recorded yet for this fixture.
             </p>
           ) : (
@@ -96,26 +96,26 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
                 return (
                   <div
                     key={entry.id ?? idx}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-white/10 dark:bg-slate-900/70"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-white px-4 py-3 shadow-sm dark:border-blue-300/15 dark:bg-blue-950/60"
                   >
                     <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-blue-200/70">
                         Innings {entry.inning ?? idx + 1}
                       </p>
-                      <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                      <p className="text-sm font-semibold text-blue-950 dark:text-white">
                         {(entry.team_id && teamMap.get(entry.team_id)) || "Team"}
                       </p>
                       {powerplays.length > 0 && (
-                        <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="mt-0.5 text-[11px] text-slate-500 dark:text-blue-200/70">
                           Powerplays: {powerplays.join(", ")}
                         </p>
                       )}
                     </div>
                     <div className="text-right tabular-nums">
-                      <p className="font-mono text-lg font-bold text-emerald-600 dark:text-emerald-300">
+                      <p className="font-mono text-lg font-bold text-amber-600 dark:text-amber-300">
                         {entry.score ?? 0}/{entry.wickets ?? 0}
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                      <p className="text-xs text-slate-500 dark:text-blue-200/70">
                         {entry.overs ?? 0} overs
                       </p>
                     </div>
