@@ -2,8 +2,8 @@ name: Sync Cricket Data
 
 on:
   schedule:
-    # Runs automatically every 15 minutes (UTC)
-    - cron: "*/15 * * * *"
+    # Runs automatically once every hour (UTC) — stays well within CricketData free tier (24/100 daily hits)
+    - cron: "0 * * * *"
   workflow_dispatch:
 
 jobs:

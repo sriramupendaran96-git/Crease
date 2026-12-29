@@ -316,8 +316,8 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
       </div>
 
       {/* Tactile Tabs & League Filter Pills */}
-      <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap gap-2">
+      <div className="mb-6 flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           {tabs.map((tab) => {
             const active = activeTab === tab.key;
             return (
