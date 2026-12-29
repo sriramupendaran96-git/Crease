@@ -89,7 +89,7 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
       type="button"
       onClick={() => onSelect(match)}
       style={{ animationDelay: `${Math.min(index * 40, 320)}ms` }}
-      className="sheen-card animate-card-in group relative flex w-full flex-col rounded-3xl border border-slate-200/90 bg-white/95 p-5 text-left shadow-[0_12px_32px_-20px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-md transition duration-200 hover:-translate-y-1.5 hover:border-emerald-400/80 hover:shadow-[0_22px_44px_-18px_rgba(5,150,105,0.26)] active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-white/10 dark:bg-[#0d1824]/88 dark:shadow-[0_14px_38px_-18px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:border-emerald-400/50 dark:hover:bg-[#112030]/95"
+      className="sheen-card animate-card-in group relative flex w-full flex-col rounded-3xl border border-white/75 bg-white/84 p-5 text-left shadow-[0_12px_32px_-20px_rgba(15,23,42,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl transition duration-200 hover:-translate-y-1.5 hover:border-emerald-400/80 hover:bg-white/95 hover:shadow-[0_22px_44px_-18px_rgba(5,150,105,0.28)] active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-white/12 dark:bg-[#0d1824]/76 dark:shadow-[0_14px_38px_-18px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:border-emerald-400/55 dark:hover:bg-[#112030]/90"
     >
       {/* Top broadcast accent bar */}
       <span

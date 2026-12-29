@@ -45,9 +45,8 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="relative font-sans antialiased selection:bg-emerald-300/45 selection:text-emerald-950 dark:selection:bg-emerald-500/35 dark:selection:text-white">
-        <div aria-hidden="true" className="ambient-orb ambient-orb-1" />
-        <div aria-hidden="true" className="ambient-orb ambient-orb-2" />
-        <div aria-hidden="true" className="ambient-orb ambient-orb-3" />
+        <div aria-hidden="true" className="stadium-backdrop" />
+        <div aria-hidden="true" className="reflection-beam" />
         {children}
       </body>
     </html>

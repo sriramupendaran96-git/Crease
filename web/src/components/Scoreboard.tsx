@@ -183,7 +183,7 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8">
       {/* Top Broadcast Hero Header */}
-      <header className="sheen-card mb-5 rounded-3xl border border-slate-200/90 bg-white/88 p-6 shadow-[0_18px_46px_-26px_rgba(15,23,42,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0d1824]/82">
+      <header className="sheen-card mb-5 rounded-3xl border border-white/70 bg-white/80 p-6 shadow-[0_18px_46px_-26px_rgba(15,23,42,0.34),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl dark:border-white/15 dark:bg-[#0d1824]/72">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
             <CreaseLogo className="h-14 w-14 shrink-0 drop-shadow-[0_8px_18px_rgba(5,150,105,0.32)] transition duration-200 hover:scale-105" />

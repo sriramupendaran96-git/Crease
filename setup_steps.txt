@@ -134,9 +134,12 @@ STEP 8: DYNAMIC BROADCAST REDESIGN, LOGO & AUTO-SYNC
 - Final brand name & tagline: Crease Pulse — "Every ball. Every innings. Live."
 - Created custom Crease SVG brand logo (CreaseLogo.tsx) & matching favicon (app/icon.svg):
   stadium crest with stumps, gold bails, crease arc, and flying cricket ball.
-- Added dynamic features: drifting floodlight glow, scrolling match ticker (pauses on hover),
-  manual Refresh button (auto-refresh countdown removed per user preference), real-time
-  search bar, and force-dynamic SSR fetching on page.tsx.
+- Added custom stylized cricket stadium backgrounds (web/public/stadium-day.jpg for Day Match
+  light mode, web/public/stadium-night.jpg for Night Match floodlights dark mode) with
+  sweeping light reflection beam and translucent frosted glass cards.
+- Added dynamic features: scrolling match ticker (pauses on hover), manual Refresh button
+  (auto-refresh countdown removed per user preference), real-time search bar, and
+  force-dynamic SSR fetching on page.tsx.
 - Added continuous local watch mode (`--watch <seconds>`) to sync_cricket.py and created
   .github/workflows/sync-cricket.yml for automated 15-minute GitHub Actions syncing.
 
