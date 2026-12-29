@@ -293,27 +293,37 @@ def main() -> None:
         rows: list[dict] = []
 
         if args.provider in ("sportmonks", "all"):
-            if args.mode == "livescores":
-                raw_sm = fetch_sportmonks("livescores")
-            elif args.mode == "recent":
-                raw_sm = fetch_sportmonks(
-                    "fixtures",
-                    {"filter[status]": "Finished", "sort": "-starting_at"},
-                )[: args.limit]
-            else:
-                raw_sm = fetch_sportmonks(
-                    "fixtures",
-                    {"filter[status]": "NS", "sort": "starting_at"},
-                )[: args.limit]
-            sm_rows = [normalize_sportmonks(item) for item in raw_sm]
-            print(f"Fetched {len(sm_rows)} match(es) from Sportmonks ({args.mode}).")
-            rows.extend(sm_rows)
+            try:
+                if args.mode == "livescores":
+                    raw_sm = fetch_sportmonks("livescores")
+                elif args.mode == "recent":
+                    raw_sm = fetch_sportmonks(
+                        "fixtures",
+                        {"filter[status]": "Finished", "sort": "-starting_at"},
+                    )[: args.limit]
+                else:
+                    raw_sm = fetch_sportmonks(
+                        "fixtures",
+                        {"filter[status]": "NS", "sort": "starting_at"},
+                    )[: args.limit]
+                sm_rows = [normalize_sportmonks(item) for item in raw_sm]
+                print(f"Fetched {len(sm_rows)} match(es) from Sportmonks ({args.mode}).")
+                rows.extend(sm_rows)
+            except Exception as exc:
+                print(f"Sportmonks sync warning: {exc}", file=sys.stderr)
+                if args.provider == "sportmonks":
+                    raise
 
         if args.provider in ("cricketdata", "all"):
-            raw_cd = fetch_cricketdata("currentMatches")[: args.limit]
-            cd_rows = [normalize_cricketdata(item) for item in raw_cd]
-            print(f"Fetched {len(cd_rows)} match(es) from CricketData (currentMatches).")
-            rows.extend(cd_rows)
+            try:
+                raw_cd = fetch_cricketdata("currentMatches")[: args.limit]
+                cd_rows = [normalize_cricketdata(item) for item in raw_cd]
+                print(f"Fetched {len(cd_rows)} match(es) from CricketData (currentMatches).")
+                rows.extend(cd_rows)
+            except Exception as exc:
+                print(f"CricketData sync warning: {exc}", file=sys.stderr)
+                if args.provider == "cricketdata":
+                    raise
 
         if args.dry_run:
             for row in rows[:10]:

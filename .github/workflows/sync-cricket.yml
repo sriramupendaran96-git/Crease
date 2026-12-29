@@ -2,8 +2,8 @@ name: Sync Cricket Data
 
 on:
   schedule:
-    # Runs automatically once every hour (UTC) — stays well within CricketData free tier (24/100 daily hits)
-    - cron: "0 * * * *"
+    # Runs once every 2 hours (UTC) — only 12/100 CricketData free-tier hits per day
+    - cron: "0 */2 * * *"
   workflow_dispatch:
 
 jobs:
@@ -20,6 +20,26 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements.txt
+
+      - name: Check required secret names
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          SPORTMONKS_API_TOKEN: ${{ secrets.SPORTMONKS_API_TOKEN }}
+          CRICKETDATA_API_KEY: ${{ secrets.CRICKETDATA_API_KEY }}
+        run: |
+          missing=0
+          for name in SUPABASE_URL SUPABASE_KEY SPORTMONKS_API_TOKEN CRICKETDATA_API_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub secret: $name"
+              missing=1
+            else
+              echo "OK: $name is set"
+            fi
+          done
+          if [ "$missing" -eq 1 ]; then
+            exit 1
+          fi
 
       - name: Sync live & recent cricket matches to Supabase
         env:

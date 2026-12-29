@@ -142,8 +142,9 @@ STEP 8: DYNAMIC BROADCAST REDESIGN, LOGO & AUTO-SYNC
   (auto-refresh countdown removed per user preference), real-time search bar, and
   force-dynamic SSR fetching on page.tsx.
 - Added continuous local watch mode (`--watch <seconds>`) to sync_cricket.py and created
-  .github/workflows/sync-cricket.yml for automated hourly GitHub Actions syncing (`0 * * * *`,
-  24/100 daily hits on CricketData free tier).
+  .github/workflows/sync-cricket.yml for automated GitHub Actions syncing every 2 hours
+  (`0 */2 * * *` — only 12/100 daily hits on CricketData free tier) with secret-name checks
+  and per-provider error isolation.
 
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
