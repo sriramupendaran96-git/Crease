@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import {
   AlertTriangle,
+  BarChart3,
   Database,
+  Radio,
   RefreshCw,
   Search,
   Trophy,
@@ -201,6 +204,17 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <span className="key-pill key-pill-active inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-blue-600 to-blue-900 px-3.5 py-2 text-xs font-semibold text-white dark:from-amber-400 dark:to-amber-600 dark:text-blue-950">
+              <Radio className="h-3.5 w-3.5" />
+              Live Center
+            </span>
+            <Link
+              href="/analysis"
+              className="key-pill inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/90 px-3.5 py-2 text-xs font-semibold text-blue-950 dark:border-blue-300/20 dark:bg-blue-950/70 dark:text-blue-100"
+            >
+              <BarChart3 className="h-3.5 w-3.5 text-amber-500" />
+              Analysis
+            </Link>
             <ThemeToggle />
             <button
               type="button"

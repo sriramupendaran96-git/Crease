@@ -212,9 +212,21 @@ STEP 13: CRICSHEET HISTORICAL ANALYTICS MODULE & DAILY SYNC
   published Cricsheet matches automatically.
 - Status:
   - analysis_schema.sql executed in Supabase SQL Editor.
-  - Initial Cricsheet load running: .\.venv\Scripts\python.exe sync_cricsheet.py --limit-per-league 25
-  - Next: push sync_cricsheet.py, analysis_schema.sql, and .github/workflows/sync-cricsheet.yml
-    to GitHub, then build the Crease Pulse AI Analysis Module UI.
+  - Initial Cricsheet load COMPLETE: 300 matches & 9,109 player-inning rows upserted across
+    all 12 leagues (ipl, t20s, odis, tests, bbl, wpl, psl, cpl, sat, ilt, hnd, sma).
+  - Daily GitHub Actions job scheduled at 03:00 UTC (08:30 AM IST) to pull new archives.
+
+STEP 14: CREASE PULSE ANALYSIS MODULE UI (/analysis)
+- Built web/src/lib/analysis.ts (pure statistical analytics engine for phase pacing,
+  over-by-over cumulative curves, team strengths/weaknesses, and venue intelligence).
+- Built web/src/components/AnalyticsDashboard.tsx with 4 interactive tabs matching the
+  Deep Sapphire & Championship Gold theme and Day/Night stadium backdrop:
+  - Innings Pacing (Powerplay / Middle / Death run rates vs league avg + SVG worm chart)
+  - Team Strengths (Win %, Bat 1st vs Chase %, Toss Win %, auto-generated strengths/gaps)
+  - Player Splits (searchable Batting with PP/Mid/Death SR + Bowling with Econ & Dot %)
+  - Ground Analysis (Avg 1st vs 2nd innings, Highest total, Bat 1st vs Chase % split bar)
+- Added dedicated Next.js route web/src/app/analysis/page.tsx and linked Live Center <->
+  Analysis navigation pills in both Scoreboard.tsx and AnalyticsDashboard.tsx.
 
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
