@@ -334,6 +334,27 @@ STEP 23: AI SCOUT & TACTICAL INTELLIGENCE SERVICE (/scout)
   3. Tactical Chat (natural-language Q&A returning grounded answers + metric chips + sources).
 - Added AI Scout tab to shared AppNavbar.tsx.
 
+STEP 24: INDIA INTERNATIONAL BACKFILL & FULL-TABLE /SCOUT SEARCH
+- Added --team exact-match filter to sync_cricsheet.py (e.g., --team India) to backfill
+  years of India international matches without exceeding Supabase's 500 MB free tier.
+- Upgraded /api/scout with mode=search (server-side .ilike() across player_batting_metrics
+  with cross-format fallback) and debounced search in ScoutDashboard.tsx so zero players
+  are cut off by the initial 300-row list cap.
+
+STEP 25: ANALYTICS LAB (/lab — TIERS 1–3) & FULL SPARK THEME UNIFICATION
+- Built web/src/app/api/insights/route.ts computing advanced analytics strictly from existing
+  Supabase tables & views (zero extra API calls):
+  - Tier 1: BPD vs BPB scatter plot, Phase-by-Phase toggles (PP/Mid/Death), Dot %, Bnd %,
+    and Rotation Index leaderboard.
+  - Tier 2: Venue & Toss Bias Index (Par vs Avg, Pace vs Spin RPO & Wicket %, Win % Bat 1st
+    vs Chasing) and player Dismissal Mode horizontal stacked bar breakdown.
+  - Tier 3: Context-Adjusted Impact Score (0–100 vs match par RPO), Euclidean Similarity /
+    Scouting Twins engine (across 9 normalized metrics), and Rolling Form 5-inn avg sparkline.
+- Built web/src/components/LabDashboard.tsx, web/src/app/lab/page.tsx, and added Lab pill
+  to shared AppNavbar.tsx.
+- Unified AnalyticsDashboard.tsx (168 updates) and PlayersDashboard.tsx (133 updates) onto
+  the exact Spark slate-obsidian & electric orange design system.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

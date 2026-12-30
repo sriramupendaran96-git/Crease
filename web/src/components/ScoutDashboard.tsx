@@ -67,6 +67,8 @@ export function ScoutDashboard() {
 
   // Player scouting state
   const [playerQuery, setPlayerQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<string[] | null>(null);
+  const [searchingPlayers, setSearchingPlayers] = useState(false);
   const [selectedPlayer, setSelectedPlayer] = useState("");
   const [playerData, setPlayerData] = useState<{
     metric: PlayerBattingMetric;
@@ -221,9 +223,31 @@ export function ScoutDashboard() {
     sendQuestion(chatInput);
   };
 
-  const filteredPlayers = (options?.players || []).filter((p) =>
-    p.toLowerCase().includes(playerQuery.trim().toLowerCase())
-  );
+  useEffect(() => {
+    const q = playerQuery.trim();
+    if (!q) {
+      setSearchResults(null);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      setSearchingPlayers(true);
+      try {
+        const res = await fetch(
+          `/api/scout?mode=search&format=${encodeURIComponent(format)}&q=${encodeURIComponent(q)}`
+        );
+        if (res.ok) {
+          const json = await res.json();
+          setSearchResults(json.players || []);
+        }
+      } finally {
+        setSearchingPlayers(false);
+      }
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [playerQuery, format]);
+
+  const filteredPlayers =
+    searchResults !== null ? searchResults : options?.players || [];
 
   const liveViewsCount = options
     ? Object.values(options.viewsLive).filter(Boolean).length
@@ -343,10 +367,15 @@ export function ScoutDashboard() {
                 type="text"
                 value={playerQuery}
                 onChange={(e) => setPlayerQuery(e.target.value)}
-                placeholder="Search player..."
+                placeholder="Search surname (e.g. Kohli, Dhoni, Sharma)..."
                 className="mb-3 w-full rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] text-[var(--text)] outline-none placeholder:text-[var(--text-faint)] focus:border-[#ff6a00]"
               />
               <div className="max-h-[420px] space-y-1 overflow-y-auto pr-1">
+                {searchingPlayers && (
+                  <p className="py-2 text-center font-mono text-[10.5px] text-[var(--text-faint)]">
+                    Searching all players...
+                  </p>
+                )}
                 {filteredPlayers.slice(0, 60).map((name) => (
                   <button
                     key={name}

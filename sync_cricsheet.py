@@ -416,10 +416,13 @@ def parse_match_json(match_id: str, league: str, payload: dict) -> tuple[dict, l
 
 
 def load_league_zip(
-    league: str, limit: int, since_date: date | None
+    league: str,
+    limit: int,
+    since_date: date | None,
+    teams_filter: set[str] | None = None,
 ) -> tuple[list[dict], list[dict]]:
     url = f"{CRICSHEET_BASE}/{league}_json.zip"
-    resp = requests.get(url, timeout=60)
+    resp = requests.get(url, timeout=90)
     resp.raise_for_status()
 
     matches_out: list[dict] = []
@@ -434,7 +437,12 @@ def load_league_zip(
             if limit > 0 and len(matches_out) >= limit:
                 break
             raw = json.loads(zf.read(name).decode("utf-8"))
-            dates = (raw.get("info") or {}).get("dates") or []
+            info = raw.get("info") or {}
+            if teams_filter:
+                match_teams = {str(t).strip().lower() for t in (info.get("teams") or [])}
+                if not (match_teams & teams_filter):
+                    continue
+            dates = info.get("dates") or []
             if since_date and dates:
                 try:
                     if date.fromisoformat(dates[0]) < since_date:
@@ -476,6 +484,11 @@ def main() -> None:
         help="Only import matches played within the last N days (0 = no date cutoff).",
     )
     parser.add_argument(
+        "--team",
+        default="",
+        help="Optional comma-separated exact team filter (e.g., --team India or --team 'India,Australia').",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Download and parse matches without writing to Supabase.",
@@ -483,6 +496,11 @@ def main() -> None:
     args = parser.parse_args()
 
     leagues = [lg.strip().lower() for lg in args.leagues.split(",") if lg.strip()]
+    teams_filter = (
+        {t.strip().lower() for t in args.team.split(",") if t.strip()}
+        if args.team.strip()
+        else None
+    )
     since_date = (
         (datetime.now(timezone.utc).date() - timedelta(days=args.since_days))
         if args.since_days > 0
@@ -494,7 +512,9 @@ def main() -> None:
 
     for lg in leagues:
         try:
-            m_rows, p_rows = load_league_zip(lg, args.limit_per_league, since_date)
+            m_rows, p_rows = load_league_zip(
+                lg, args.limit_per_league, since_date, teams_filter=teams_filter
+            )
             print(f"[{lg}] Parsed {len(m_rows)} match(es), {len(p_rows)} player-inning row(s).")
             all_matches.extend(m_rows)
             all_players.extend(p_rows)

@@ -92,6 +92,39 @@ export async function GET(request: NextRequest) {
     });
   }
 
+  // 1b) Full-table server-side player search (no 300-row cutoff!)
+  if (mode === "search") {
+    const q = (searchParams.get("q") || "").trim();
+    let req = supabase
+      .from("player_batting_metrics")
+      .select("player,format,runs,balls")
+      .order("runs", { ascending: false })
+      .limit(80);
+    if (format && format !== "ALL") {
+      req = req.eq("format", format);
+    }
+    if (q) {
+      req = req.ilike("player", `%${q}%`);
+    }
+    const res = await safeSelect<{ player: string; format: string; runs: number; balls: number }>(req);
+    // Fallback across all formats if empty within the selected format
+    let rows = res.rows;
+    if (rows.length === 0 && q) {
+      const anyFmt = await safeSelect<{ player: string; format: string; runs: number; balls: number }>(
+        supabase
+          .from("player_batting_metrics")
+          .select("player,format,runs,balls")
+          .ilike("player", `%${q}%`)
+          .order("runs", { ascending: false })
+          .limit(80)
+      );
+      rows = anyFmt.rows;
+    }
+    return NextResponse.json({
+      players: Array.from(new Set(rows.map((r) => r.player))),
+    });
+  }
+
   // 2) Player Scouting Report
   if (mode === "player") {
     const player = (searchParams.get("player") || "").trim();
