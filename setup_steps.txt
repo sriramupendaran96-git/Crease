@@ -184,6 +184,18 @@ STEP 11: CRICKETDATA QUOTA PROTECTION & SCORECARD PRESERVATION
 - Lowered scheduled CricketData scorecards from 3 to 1 per run in sync-cricket.yml
   (max 2 hits/run x 12 runs/day = 24/100 daily hits).
 
+STEP 12: ALL-TOURNAMENT SCORECARD COVERAGE & SMART CACHING
+- Audited Supabase (53 total matches):
+  - Sportmonks: 10 Finished with full scorecards (BBL/T20I), 1 Finished missing, 15 Upcoming.
+  - CricketData: 27 Finished matches missing scorecards (Vijay Hazare Trophy, etc.).
+- Upgraded sync_cricket.py with smart caching:
+  - Skips fetching /v1/match_scorecard for Finished matches already saved (0 wasted hits!).
+  - Adds --backfill-scorecards to progressively fill every missing CricketData scorecard
+    across all tournaments automatically once the daily quota resets.
+  - Stops scorecard fetches immediately on rate-limit errors.
+- Updated sync-cricket.yml to fetch 20 recent Sportmonks matches (0 extra hits) + backfill
+  missing CricketData scorecards every 2 hours (drops to 0 extra hits once all are cached).
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

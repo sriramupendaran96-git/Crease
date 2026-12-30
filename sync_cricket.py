@@ -281,6 +281,9 @@ def fetch_cricketdata_scorecard(match_uuid: str) -> list[dict]:
     response.raise_for_status()
     payload = response.json()
     if payload.get("status") != "success":
+        reason = payload.get("reason") or payload.get("status") or "unknown"
+        if "hits limit" in str(reason).lower() or "rate" in str(reason).lower():
+            raise RuntimeError(f"CricketData API error: {reason}")
         return []
 
     raw_cards = (payload.get("data") or {}).get("scorecard") or []
@@ -471,6 +474,74 @@ def upsert_matches(supabase, rows: list[dict]) -> None:
     print(f"Upserted {len(result.data)} match record(s) into Supabase.")
 
 
+def _get_saved_scorecard_ids(supabase, match_ids: list[int]) -> set[int]:
+    """Return match_ids that already have a non-empty scorecard saved in Supabase."""
+    if not supabase or not match_ids:
+        return set()
+    try:
+        res = (
+            supabase.table("matches")
+            .select("match_id, raw_payload")
+            .in_("match_id", match_ids)
+            .execute()
+        )
+        return {
+            row["match_id"]
+            for row in (res.data or [])
+            if (row.get("raw_payload") or {}).get("scorecard")
+        }
+    except Exception as exc:
+        print(f"Saved scorecard lookup warning: {exc}", file=sys.stderr)
+        return set()
+
+
+def backfill_cricketdata_scorecards(supabase, max_fetches: int) -> None:
+    """Fetch missing batting/bowling scorecards for existing CricketData rows in Supabase."""
+    res = (
+        supabase.table("matches")
+        .select("match_id, localteam_code, visitorteam_code, league_name, status, raw_payload")
+        .in_("status", ["Finished", "Live"])
+        .order("starting_at", desc=True)
+        .execute()
+    )
+    missing = [
+        row
+        for row in (res.data or [])
+        if (row.get("raw_payload") or {}).get("source") == "cricketdata"
+        and (row.get("raw_payload") or {}).get("external_id")
+        and not (row.get("raw_payload") or {}).get("scorecard")
+    ]
+    print(f"Found {len(missing)} CricketData match(es) missing scorecards in Supabase.")
+    if not missing or max_fetches <= 0:
+        return
+
+    updated = 0
+    for row in missing[:max_fetches]:
+        ext_id = row["raw_payload"]["external_id"]
+        try:
+            sc = fetch_cricketdata_scorecard(ext_id)
+        except Exception as exc:
+            msg = str(exc)
+            print(f"Backfill stopped ({row['match_id']}): {msg}", file=sys.stderr)
+            if "hits limit" in msg.lower() or "rate" in msg.lower():
+                print("CricketData daily free-tier limit reached; will continue next run.")
+                break
+            continue
+
+        if sc:
+            payload = dict(row["raw_payload"])
+            payload["scorecard"] = sc
+            supabase.table("matches").update(
+                {"raw_payload": payload, "updated_at": datetime.now(timezone.utc).isoformat()}
+            ).eq("match_id", row["match_id"]).execute()
+            updated += 1
+            print(
+                f"  Saved scorecard: {row['localteam_code']} vs {row['visitorteam_code']} "
+                f"({row['league_name']}, {len(sc)} inn)"
+            )
+    print(f"Backfilled {updated} CricketData scorecard(s).")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Sync cricket API data to Supabase.")
     parser.add_argument(
@@ -494,8 +565,13 @@ def main() -> None:
     parser.add_argument(
         "--cd-scorecards",
         type=int,
-        default=3,
-        help="Max CricketData full scorecards to fetch per run to stay under free-tier quota (default: 3).",
+        default=4,
+        help="Max CricketData scorecards to fetch per run for matches missing one (default: 4).",
+    )
+    parser.add_argument(
+        "--backfill-scorecards",
+        action="store_true",
+        help="Backfill missing scorecards for existing CricketData matches in Supabase.",
     )
     parser.add_argument(
         "--dry-run",
@@ -539,35 +615,49 @@ def main() -> None:
                     raise
 
         if args.provider in ("cricketdata", "all"):
-            try:
-                raw_cd = fetch_cricketdata("currentMatches")[: args.limit]
-                cd_rows = []
-                sc_fetched = 0
-                for item in raw_cd:
-                    sc: list[dict] = []
-                    if (
-                        sc_fetched < args.cd_scorecards
-                        and (item.get("matchStarted") or item.get("matchEnded"))
-                    ):
-                        try:
-                            sc = fetch_cricketdata_scorecard(item["id"])
-                            sc_fetched += 1
-                        except Exception as sc_exc:
-                            print(f"CricketData scorecard warning ({item.get('id')}): {sc_exc}", file=sys.stderr)
-                    cd_rows.append(normalize_cricketdata(item, scorecard=sc))
-                print(
-                    f"Fetched {len(cd_rows)} match(es) from CricketData (currentMatches, {sc_fetched} with full scorecards)."
-                )
-                rows.extend(cd_rows)
-            except Exception as exc:
-                msg = str(exc)
-                print(f"CricketData sync warning: {msg}", file=sys.stderr)
-                if "hits limit" in msg.lower() or "rate" in msg.lower():
+            if args.backfill_scorecards and client is not None:
+                backfill_cricketdata_scorecards(client, args.cd_scorecards)
+            else:
+                try:
+                    raw_cd = fetch_cricketdata("currentMatches")[: args.limit]
+                    candidate_ids = [stable_numeric_id("cricketdata", it["id"]) for it in raw_cd]
+                    saved_sc_ids = _get_saved_scorecard_ids(client, candidate_ids)
+                    cd_rows = []
+                    sc_fetched = 0
+                    sc_skipped = 0
+                    limit_hit = False
+                    for item in raw_cd:
+                        mid = stable_numeric_id("cricketdata", item["id"])
+                        is_live = bool(item.get("matchStarted")) and not bool(item.get("matchEnded"))
+                        is_done = bool(item.get("matchEnded"))
+                        needs_sc = (is_live or (is_done and mid not in saved_sc_ids))
+                        sc: list[dict] = []
+                        if is_done and mid in saved_sc_ids:
+                            sc_skipped += 1
+                        elif needs_sc and not limit_hit and sc_fetched < args.cd_scorecards:
+                            try:
+                                sc = fetch_cricketdata_scorecard(item["id"])
+                                sc_fetched += 1
+                            except Exception as sc_exc:
+                                msg = str(sc_exc)
+                                print(f"CricketData scorecard warning ({item.get('id')}): {msg}", file=sys.stderr)
+                                if "hits limit" in msg.lower() or "rate" in msg.lower():
+                                    limit_hit = True
+                        cd_rows.append(normalize_cricketdata(item, scorecard=sc))
                     print(
-                        "CricketData daily free-tier limit reached; skipping gracefully until reset."
+                        f"Fetched {len(cd_rows)} match(es) from CricketData "
+                        f"(currentMatches, {sc_fetched} new scorecard(s), {sc_skipped} already cached)."
                     )
-                elif args.provider == "cricketdata":
-                    raise
+                    rows.extend(cd_rows)
+                except Exception as exc:
+                    msg = str(exc)
+                    print(f"CricketData sync warning: {msg}", file=sys.stderr)
+                    if "hits limit" in msg.lower() or "rate" in msg.lower():
+                        print(
+                            "CricketData daily free-tier limit reached; skipping gracefully until reset."
+                        )
+                    elif args.provider == "cricketdata":
+                        raise
 
         if args.dry_run:
             for row in rows[:10]:
