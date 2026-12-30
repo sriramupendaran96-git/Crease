@@ -183,31 +183,44 @@ async function generateSqlWithLlm(
 ): Promise<{ text: string; provider: "gemini" | "openai" } | { error: string; status: number }> {
   const geminiKey = process.env.GEMINI_API_KEY;
   if (geminiKey) {
-    try {
-      const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-            contents: [{ role: "user", parts: [{ text: question }] }],
-            generationConfig: { temperature: 0.0, maxOutputTokens: 512 },
-          }),
+    const geminiModels = [
+      process.env.GEMINI_MODEL || "gemini-3.8-flash",
+      "gemini-2.5-flash",
+    ];
+    let lastError = "";
+    for (const model of geminiModels) {
+      try {
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+              contents: [{ role: "user", parts: [{ text: question }] }],
+              generationConfig: { temperature: 0.0, maxOutputTokens: 512 },
+            }),
+          }
+        );
+        if (!resp.ok) {
+          const errText = await resp.text();
+          lastError = `Gemini API error (${resp.status}) [${model}]: ${errText.slice(0, 220)}`;
+          if (resp.status === 404) continue;
+          return { error: lastError, status: 502 };
         }
-      );
-      if (!resp.ok) {
-        const errText = await resp.text();
-        return { error: `Gemini API error (${resp.status}): ${errText.slice(0, 200)}`, status: 502 };
+        const json = await resp.json();
+        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) {
+          lastError = `Gemini [${model}] returned an empty response.`;
+          continue;
+        }
+        return { text, provider: "gemini" };
+      } catch (err) {
+        lastError = `Failed to reach Gemini API [${model}]: ${String(err)}`;
       }
-      const json = await resp.json();
-      const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) {
-        return { error: "Gemini returned an empty response.", status: 502 };
-      }
-      return { text, provider: "gemini" };
-    } catch (err) {
-      return { error: `Failed to reach Gemini API: ${String(err)}`, status: 502 };
+    }
+    if (lastError) {
+      return { error: lastError, status: 502 };
     }
   }
 

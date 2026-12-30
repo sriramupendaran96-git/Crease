@@ -233,31 +233,39 @@ async function callPrescriptiveLlm(
 
   const geminiKey = process.env.GEMINI_API_KEY;
   if (geminiKey) {
-    try {
-      const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: PRESCRIPTIVE_SYSTEM_PROMPT }] },
-            contents: [{ role: "user", parts: [{ text: userPayload }] }],
-            generationConfig: {
-              temperature: 0.25,
-              maxOutputTokens: 700,
-              responseMimeType: "application/json",
-            },
-          }),
+    const geminiModels = [
+      process.env.GEMINI_MODEL || "gemini-3.8-flash",
+      "gemini-2.5-flash",
+    ];
+    for (const model of geminiModels) {
+      try {
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: PRESCRIPTIVE_SYSTEM_PROMPT }] },
+              contents: [{ role: "user", parts: [{ text: userPayload }] }],
+              generationConfig: {
+                temperature: 0.25,
+                maxOutputTokens: 700,
+                responseMimeType: "application/json",
+              },
+            }),
+          }
+        );
+        if (resp.ok) {
+          const j = await resp.json();
+          const text = j?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const report = parseJsonReport(text);
+          if (report) return { report, provider: "gemini" };
+        } else if (resp.status !== 404) {
+          break;
         }
-      );
-      if (resp.ok) {
-        const j = await resp.json();
-        const text = j?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        const report = parseJsonReport(text);
-        if (report) return { report, provider: "gemini" };
+      } catch {
+        // Try next model or fall through cleanly
       }
-    } catch {
-      // Fall through cleanly
     }
   }
 

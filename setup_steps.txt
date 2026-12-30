@@ -397,6 +397,15 @@ STEP 29: RELIABILITY V2 (BAYESIAN SMOOTHING), PRESCRIPTIVE AI CACHE & INTENT BAR
   - Uniform 100%-scaled horizontal Dots/Rotation/Attack bars across all phases with
     fixed CSS grid tracks (zero wrapping) + inline MicroFormSparkline.
 
+STEP 30: FIXED GEMINI MODEL 404 & ADDED TEAM STRENGTH/STRUGGLE ANSWERS IN QUICK SCOUT
+- Live verification caught Gemini returning HTTP 404 because models/gemini-2.0-flash was
+  deprecated by Google (replaced by models/gemini-3.8-flash).
+- Updated tacticalEngine.ts, /api/ask-crease/route.ts, and /api/scouting-report/route.ts
+  to use gemini-3.8-flash with automatic fallback to gemini-2.5-flash (and GEMINI_MODEL override).
+- Expanded Quick Scout (/api/scout) LLM context & built-in fallback to answer broad team
+  strategy questions (struggling teams, strengths, weakest scoring phases) in addition to
+  player-specific stats.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

@@ -322,6 +322,11 @@ export async function POST(request: NextRequest) {
     format,
     matchedPlayers: matchedPlayers.slice(0, 6),
     matchedTeams: matchedTeams.slice(0, 4),
+    teamStandingsByScoring: teams.slice(0, 12),
+    strugglingTeams: [...teams]
+      .filter((t) => t.mid_rpo !== null && t.innings >= 2)
+      .sort((a, b) => Number(a.mid_rpo ?? 99) - Number(b.mid_rpo ?? 99))
+      .slice(0, 5),
     matchedVenueStats: venueStats.filter((v) => matchedVenues.includes(v.venue)).slice(0, 6),
     topRotators: [...players]
       .filter((p) => p.rotation_index !== null)
@@ -335,7 +340,7 @@ export async function POST(request: NextRequest) {
   };
 
   const llm = await synthesizeWithLLM(
-    "You are Crease Pulse AI Scout. Answer the user's cricket analytics question directly in concise plain English (3–5 short sentences max). Use ONLY the exact numbers in the JSON context. Do not invent stats.",
+    "You are Crease Pulse AI Scout. Answer BOTH player-specific AND broad strategic/team questions (strengths, weaknesses, struggling teams, pacing patterns, venues) concisely in plain English (3–5 sentences). Use ONLY exact numbers in the JSON context. Never invent stats.",
     `Question: ${question}\n\nPre-calculated Supabase View Data:\n${JSON.stringify(llmContext)}`
   );
 
@@ -532,6 +537,41 @@ export async function POST(request: NextRequest) {
       }
     }
     return NextResponse.json({ answer, sources, metrics, engine: "engine" });
+  }
+
+  // Generic team-level fallback: struggling teams / strengths / weaknesses
+  const asksStruggling = /\b(struggl|weak|worst|lowest|slowest|lack|problem|issue|poor)\b/.test(qLower);
+  const asksStrength = /\b(strength|strongest|dominant|powerhouse|overview|best team)\b/.test(qLower);
+
+  if (matchedTeams.length === 0 && (asksStruggling || asksStrength)) {
+    const qualified = teams.filter((t) => t.innings >= 2 && t.mid_rpo !== null);
+    if (qualified.length > 0) {
+      sources.push("team_phase_shift_metrics");
+      if (asksStruggling) {
+        const worst = [...qualified]
+          .sort((a, b) => Number(a.mid_rpo ?? 99) - Number(b.mid_rpo ?? 99))
+          .slice(0, 4);
+        answer = `Teams struggling most with scoring tempo in ${format} (min 2 innings, sorted by middle-overs RPO): ${worst
+          .map(
+            (t) =>
+              `${t.team} (Mid ${t.mid_rpo} RPO, ${t.mid_dot_pct}% dots, PP ${t.pp_rpo} RPO, Death ${t.death_rpo ?? "—"} RPO)`
+          )
+          .join(" • ")}.`;
+        worst.slice(0, 3).forEach((t) => metrics.push({ label: t.team, value: `${t.mid_rpo} Mid RPO` }));
+      } else {
+        const best = [...qualified]
+          .sort((a, b) => Number(b.death_rpo ?? 0) + Number(b.pp_rpo ?? 0) - (Number(a.death_rpo ?? 0) + Number(a.pp_rpo ?? 0)))
+          .slice(0, 4);
+        answer = `Strongest ${format} teams by combined Powerplay + Death scoring (min 2 innings): ${best
+          .map(
+            (t) =>
+              `${t.team} (PP ${t.pp_rpo}, Mid ${t.mid_rpo}, Death ${t.death_rpo ?? "—"} RPO; shift ${t.phase_shift_death_vs_pp ?? "—"})`
+          )
+          .join(" • ")}.`;
+        best.slice(0, 3).forEach((t) => metrics.push({ label: t.team, value: `${t.death_rpo ?? t.mid_rpo} RPO` }));
+      }
+      return NextResponse.json({ answer, sources, metrics, engine: "engine" });
+    }
   }
 
   if (matchedPlayers.length > 0 && matchedTeams.length === 0) {

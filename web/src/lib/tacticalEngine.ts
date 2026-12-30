@@ -388,26 +388,34 @@ export async function synthesizeWithLLM(
 ): Promise<{ text: string; provider: "gemini" | "openai" } | null> {
   const geminiKey = process.env.GEMINI_API_KEY;
   if (geminiKey) {
-    try {
-      const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-            generationConfig: { temperature: 0.35, maxOutputTokens: 450 },
-          }),
+    const geminiModels = [
+      process.env.GEMINI_MODEL || "gemini-3.8-flash",
+      "gemini-2.5-flash",
+    ];
+    for (const model of geminiModels) {
+      try {
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+              generationConfig: { temperature: 0.35, maxOutputTokens: 450 },
+            }),
+          }
+        );
+        if (resp.ok) {
+          const json = await resp.json();
+          const text = json?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (text) return { text, provider: "gemini" };
+        } else if (resp.status !== 404) {
+          break;
         }
-      );
-      if (resp.ok) {
-        const json = await resp.json();
-        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (text) return { text, provider: "gemini" };
+      } catch {
+        // Try next model or fall through cleanly
       }
-    } catch {
-      // Fall through cleanly to OpenAI or built-in tactical engine
     }
   }
 
