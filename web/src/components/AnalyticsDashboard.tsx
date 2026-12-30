@@ -404,8 +404,15 @@ export function AnalyticsDashboard({
             </Link>
             <span className="key-pill key-pill-active inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-blue-600 to-blue-900 px-3.5 py-2 text-xs font-semibold text-white dark:from-amber-400 dark:to-amber-600 dark:text-blue-950">
               <BarChart3 className="h-3.5 w-3.5" />
-              Analysis
+              Pacing &amp; Teams
             </span>
+            <Link
+              href="/players"
+              className="key-pill inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/90 px-3.5 py-2 text-xs font-semibold text-blue-950 dark:border-blue-300/20 dark:bg-blue-950/70 dark:text-blue-100"
+            >
+              <Users className="h-3.5 w-3.5 text-blue-600 dark:text-blue-300" />
+              Players
+            </Link>
             <ThemeToggle />
           </div>
         </div>
@@ -478,13 +485,12 @@ export function AnalyticsDashboard({
         </div>
       </section>
 
-      {/* Module Tabs */}
+      {/* Module Tabs (Player Splits now has its own dedicated /players module) */}
       <div className="mb-6 flex flex-wrap gap-2">
         {(
           [
             { key: "pacing", label: "Innings Pacing", icon: Sparkles },
             { key: "teams", label: "Team Strengths", icon: Trophy },
-            { key: "players", label: "Player Splits", icon: Users },
             { key: "grounds", label: "Ground Analysis", icon: MapPin },
           ] as { key: AnalysisTab; label: string; icon: typeof Sparkles }[]
         ).map((tab) => {

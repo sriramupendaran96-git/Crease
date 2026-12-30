@@ -228,6 +228,21 @@ STEP 14: CREASE PULSE ANALYSIS MODULE UI (/analysis)
 - Added dedicated Next.js route web/src/app/analysis/page.tsx and linked Live Center <->
   Analysis navigation pills in both Scoreboard.tsx and AnalyticsDashboard.tsx.
 
+STEP 15: SEPARATED PLAYER STATS HUB (/players), SCOUTING REPORT & MISSING-PLAYER FIX
+- Fixed root cause of missing players in search: analysis/page.tsx previously loaded only the
+  newest 1,000 rows out of 9,109 player-inning records.
+- Created server-side paginated API route web/src/app/api/players/route.ts that scans ALL
+  matching rows across every league in cricsheet_player_innings (zero 1,000-row cutoff).
+- Built dedicated /players module (web/src/app/players/page.tsx + PlayersDashboard.tsx):
+  - Search any player or team across all loaded historical & domestic leagues.
+  - Batting (Mat, Runs, HS, SR, 4s/6s, PP/Mid/Death SR) & Bowling (Overs, Wkts, Econ, Dot %).
+  - Click any player to open their Scouting Report modal: auto-detected role (Batter/Bowler/
+    All-rounder), Strengths (Positives), Weaknesses (Watchouts), top venue, recurring dismissal
+    pattern, best bowling figures, and full match-by-match form log.
+- Focused /analysis cleanly on Innings Pacing, Team Strengths, and Ground Analysis.
+- Updated navigation across all 3 modules: Live Center (/) | Pacing & Teams (/analysis) |
+  Players (/players).
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

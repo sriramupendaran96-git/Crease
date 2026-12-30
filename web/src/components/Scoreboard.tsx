@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Search,
   Trophy,
+  Users,
   X,
 } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase";
@@ -213,7 +214,14 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
               className="key-pill inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/90 px-3.5 py-2 text-xs font-semibold text-blue-950 dark:border-blue-300/20 dark:bg-blue-950/70 dark:text-blue-100"
             >
               <BarChart3 className="h-3.5 w-3.5 text-amber-500" />
-              Analysis
+              Pacing &amp; Teams
+            </Link>
+            <Link
+              href="/players"
+              className="key-pill inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/90 px-3.5 py-2 text-xs font-semibold text-blue-950 dark:border-blue-300/20 dark:bg-blue-950/70 dark:text-blue-100"
+            >
+              <Users className="h-3.5 w-3.5 text-blue-600 dark:text-blue-300" />
+              Players
             </Link>
             <ThemeToggle />
             <button
