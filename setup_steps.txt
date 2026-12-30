@@ -243,6 +243,20 @@ STEP 15: SEPARATED PLAYER STATS HUB (/players), SCOUTING REPORT & MISSING-PLAYER
 - Updated navigation across all 3 modules: Live Center (/) | Pacing & Teams (/analysis) |
   Players (/players).
 
+STEP 16: SMART LIVE-ONLY FAILOVER (SPORTMONKS <-> CRICKETDATA; CRICSHEET FOR ANALYSIS)
+- Separated responsibilities cleanly:
+  - Sportmonks + CricketData -> STRICTLY live match updates only (sync_cricket.py --provider smart).
+  - Cricsheet                -> ALL historical data, phase pacing, team strengths, player
+                                scouting reports & ground analysis (sync_cricsheet.py daily).
+- Added smart_live_sync() in sync_cricket.py (now the default --provider smart mode):
+  1. Checks Sportmonks /livescores first (primary live source, full scorecards, 0 extra hits).
+  2. Checks CricketData /currentMatches strictly for active live matches (matchStarted & !matchEnded).
+  3. Automatically fails over to the healthy provider if the other hits a daily limit or errors.
+  4. Deduplicates overlapping live fixtures in favor of Sportmonks.
+  5. Logs a clear [SMART] DECISION line every run.
+- Updated .github/workflows/sync-cricket.yml to run `python sync_cricket.py --provider smart --cd-scorecards 1`
+  every 2 hours (only 12-24 hits/day max on CricketData; graceful green failover if capped).
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

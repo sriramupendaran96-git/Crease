@@ -542,13 +542,106 @@ def backfill_cricketdata_scorecards(supabase, max_fetches: int) -> None:
     print(f"Backfilled {updated} CricketData scorecard(s).")
 
 
+def _match_dedup_key(row: dict) -> tuple[str, str, str]:
+    """Build a provider-independent key to prefer Sportmonks when both report the same live match."""
+    pair = sorted(
+        [
+            (row.get("localteam_name") or row.get("localteam_code") or "").strip().lower(),
+            (row.get("visitorteam_name") or row.get("visitorteam_code") or "").strip().lower(),
+        ]
+    )
+    day = (row.get("starting_at") or "")[:10]
+    return (pair[0], pair[1], day)
+
+
+def smart_live_sync(max_cd_scorecards: int = 1, supabase=None) -> list[dict]:
+    """
+    Strictly LIVE-only sync with automatic failover between Sportmonks and CricketData.
+    - Primary: Sportmonks /livescores (rich scorecards, 0 extra hits).
+    - Fallback / Supplement: CricketData /currentMatches (active live matches only).
+    - Deduplicates overlapping matches in favor of Sportmonks.
+    - Historical/analysis data is intentionally left to sync_cricsheet.py.
+    """
+    selected: dict[tuple[str, str, str], dict] = {}
+    sm_ok = False
+    cd_ok = False
+    sm_live = 0
+    cd_live = 0
+
+    # 1. Try Sportmonks (primary live source)
+    if os.getenv("SPORTMONKS_API_TOKEN"):
+        try:
+            raw_sm = fetch_sportmonks("livescores")
+            sm_rows = [normalize_sportmonks(item) for item in raw_sm]
+            sm_live = len(sm_rows)
+            sm_ok = True
+            for r in sm_rows:
+                selected[_match_dedup_key(r)] = r
+            print(f"[SMART] Sportmonks /livescores OK -> {sm_live} live match(es).")
+        except Exception as exc:
+            print(f"[SMART] Sportmonks unavailable ({exc}); will rely on CricketData fallback.", file=sys.stderr)
+    else:
+        print("[SMART] SPORTMONKS_API_TOKEN not set; skipping Sportmonks.")
+
+    # 2. Try CricketData (supplement & failover — LIVE matches only)
+    if os.getenv("CRICKETDATA_API_KEY"):
+        try:
+            raw_cd = fetch_cricketdata("currentMatches")
+            active_cd = [
+                it for it in raw_cd if bool(it.get("matchStarted")) and not bool(it.get("matchEnded"))
+            ]
+            cd_ok = True
+            sc_fetched = 0
+            for item in active_cd:
+                temp_row = normalize_cricketdata(item)
+                dkey = _match_dedup_key(temp_row)
+                if dkey in selected:
+                    continue  # Sportmonks already covers this live match with richer data
+                sc: list[dict] = []
+                if sc_fetched < max_cd_scorecards:
+                    try:
+                        sc = fetch_cricketdata_scorecard(item["id"])
+                        sc_fetched += 1
+                    except Exception as sc_exc:
+                        print(f"[SMART] CricketData scorecard skipped ({item.get('id')}): {sc_exc}", file=sys.stderr)
+                selected[dkey] = normalize_cricketdata(item, scorecard=sc)
+                cd_live += 1
+            print(
+                f"[SMART] CricketData live OK -> {cd_live} unique live match(es) added "
+                f"({sc_fetched} scorecard(s) refreshed)."
+            )
+        except Exception as exc:
+            msg = str(exc)
+            if "hits limit" in msg.lower() or "rate" in msg.lower():
+                print("[SMART] CricketData hit daily limit -> automatically using Sportmonks only.")
+            else:
+                print(f"[SMART] CricketData unavailable ({msg}) -> falling back to Sportmonks.", file=sys.stderr)
+    else:
+        print("[SMART] CRICKETDATA_API_TOKEN not set; skipping CricketData.")
+
+    # Final health decision summary
+    if sm_ok and cd_ok:
+        decision = f"Sportmonks (primary) + CricketData (supplement) -> {len(selected)} live match(es)"
+    elif sm_ok:
+        decision = f"Sportmonks ONLY (failover active) -> {len(selected)} live match(es)"
+    elif cd_ok:
+        decision = f"CricketData ONLY (failover active) -> {len(selected)} live match(es)"
+    else:
+        decision = "Neither live API available right now (Cricsheet analytics unaffected)."
+    print(f"[SMART] DECISION: {decision}")
+
+    # Preserve previously saved scorecards if needed (handled inside upsert_matches too)
+    _ = supabase
+    return list(selected.values())
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Sync cricket API data to Supabase.")
     parser.add_argument(
         "--provider",
-        choices=["sportmonks", "cricketdata", "all"],
-        default="sportmonks",
-        help="Which cricket API provider to sync (default: sportmonks).",
+        choices=["smart", "sportmonks", "cricketdata", "all"],
+        default="smart",
+        help="Provider mode: 'smart' = live-only with automatic failover (default).",
     )
     parser.add_argument(
         "--mode",
@@ -588,6 +681,9 @@ def main() -> None:
 
     def run_once(client=None) -> None:
         rows: list[dict] = []
+
+        if args.provider == "smart":
+            rows = smart_live_sync(max_cd_scorecards=args.cd_scorecards, supabase=client)
 
         if args.provider in ("sportmonks", "all"):
             try:
