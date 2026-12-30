@@ -320,6 +320,20 @@ STEP 22: ADVANCED ANALYTICS VIEWS (BPD, BPB, ROTATION INDEX & PHASE SHIFT)
     wickets per innings, dot %, and phase shift acceleration from cricsheet_matches.phase_pacing.
 - Completes the 4-view pre-calculated SQL layer powering the upcoming AI scouting service.
 
+STEP 23: AI SCOUT & TACTICAL INTELLIGENCE SERVICE (/scout)
+- Built web/src/lib/tacticalEngine.ts with stat-grounded plain-English narrative generators
+  (works immediately with zero external API keys, and automatically upgrades to Gemini 2.0
+  Flash or OpenAI gpt-4o-mini when GEMINI_API_KEY / OPENAI_API_KEY is set on the server).
+- Built web/src/app/api/scout/route.ts reading directly from the 4 Supabase SQL views:
+  player_batting_metrics, team_phase_shift_metrics, venue_bowler_type_stats, and
+  venue_bias_index (gracefully handles venue_bias_index until executed in SQL Editor).
+- Built web/src/app/scout/page.tsx and web/src/components/ScoutDashboard.tsx featuring:
+  1. Scouting Report (archetype, SR/BPD/BPB/Rotation/Dot/Phase Shift KPIs, phase curve,
+     Strengths / Watchouts / Bowling Plan).
+  2. Tactical Matchup (Team A vs Team B phase edges, Pace vs Spin venue edge, Venue Bias).
+  3. Tactical Chat (natural-language Q&A returning grounded answers + metric chips + sources).
+- Added AI Scout tab to shared AppNavbar.tsx.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

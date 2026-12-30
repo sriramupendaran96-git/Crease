@@ -1,0 +1,431 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createBrowserSupabaseClient } from "@/lib/supabase";
+import {
+  activeAIProvider,
+  buildMatchupReport,
+  buildPlayerScoutingReport,
+  MetricChip,
+  PlayerBattingMetric,
+  synthesizeWithLLM,
+  TeamPhaseShiftMetric,
+  VenueBiasIndex,
+  VenueBowlerTypeStat,
+} from "@/lib/tacticalEngine";
+
+export const dynamic = "force-dynamic";
+
+async function safeSelect<T>(
+  queryPromise: PromiseLike<{ data: unknown; error: { message?: string } | null }>
+): Promise<{ rows: T[]; missing: boolean; error: string | null }> {
+  try {
+    const { data, error } = await queryPromise;
+    if (error) {
+      const msg = error.message || "";
+      const isMissing = msg.includes("schema cache") || msg.includes("does not exist");
+      return { rows: [], missing: isMissing, error: msg };
+    }
+    return { rows: (data as T[]) || [], missing: false, error: null };
+  } catch (err) {
+    return { rows: [], missing: false, error: String(err) };
+  }
+}
+
+export async function GET(request: NextRequest) {
+  const supabase = createBrowserSupabaseClient();
+  if (!supabase) {
+    return NextResponse.json({ error: "Database connection is not configured." }, { status: 500 });
+  }
+
+  const { searchParams } = new URL(request.url);
+  const mode = searchParams.get("mode") || "options";
+  const format = (searchParams.get("format") || "T20").toUpperCase();
+
+  // 1) Bootstrap dropdown options + live view status
+  if (mode === "options") {
+    const [playersRes, teamsRes, venueBowlerRes, venueBiasRes] = await Promise.all([
+      safeSelect<{ player: string; format: string; runs: number; balls: number }>(
+        supabase
+          .from("player_batting_metrics")
+          .select("player,format,runs,balls")
+          .order("runs", { ascending: false })
+          .limit(300)
+      ),
+      safeSelect<{ team: string; format: string; innings: number }>(
+        supabase
+          .from("team_phase_shift_metrics")
+          .select("team,format,innings")
+          .order("innings", { ascending: false })
+          .limit(300)
+      ),
+      safeSelect<{ venue: string; format: string; balls: number }>(
+        supabase
+          .from("venue_bowler_type_stats")
+          .select("venue,format,balls")
+          .order("balls", { ascending: false })
+          .limit(300)
+      ),
+      safeSelect<{ venue: string; format: string }>(
+        supabase.from("venue_bias_index").select("venue,format").limit(5)
+      ),
+    ]);
+
+    const formatSet = new Set<string>();
+    playersRes.rows.forEach((r) => formatSet.add(r.format));
+    teamsRes.rows.forEach((r) => formatSet.add(r.format));
+
+    const uniquePlayers = Array.from(new Set(playersRes.rows.map((r) => r.player)));
+    const uniqueTeams = Array.from(new Set(teamsRes.rows.map((r) => r.team))).sort();
+    const uniqueVenues = Array.from(new Set(venueBowlerRes.rows.map((r) => r.venue))).sort();
+
+    return NextResponse.json({
+      players: uniquePlayers,
+      teams: uniqueTeams,
+      venues: uniqueVenues,
+      formats: Array.from(formatSet).sort(),
+      aiProvider: activeAIProvider(),
+      viewsLive: {
+        player_batting_metrics: !playersRes.missing && !playersRes.error,
+        team_phase_shift_metrics: !teamsRes.missing && !teamsRes.error,
+        venue_bowler_type_stats: !venueBowlerRes.missing && !venueBowlerRes.error,
+        venue_bias_index: !venueBiasRes.missing && !venueBiasRes.error,
+      },
+    });
+  }
+
+  // 2) Player Scouting Report
+  if (mode === "player") {
+    const player = (searchParams.get("player") || "").trim();
+    if (!player) {
+      return NextResponse.json({ error: "player parameter is required" }, { status: 400 });
+    }
+
+    const res = await safeSelect<PlayerBattingMetric>(
+      supabase
+        .from("player_batting_metrics")
+        .select("*")
+        .eq("player", player)
+        .eq("format", format)
+        .limit(1)
+    );
+
+    let metric = res.rows[0] || null;
+    if (!metric) {
+      const fallback = await safeSelect<PlayerBattingMetric>(
+        supabase
+          .from("player_batting_metrics")
+          .select("*")
+          .eq("player", player)
+          .order("balls", { ascending: false })
+          .limit(1)
+      );
+      metric = fallback.rows[0] || null;
+    }
+
+    if (!metric) {
+      return NextResponse.json({ error: `No batting metrics found for ${player}` }, { status: 404 });
+    }
+
+    const report = buildPlayerScoutingReport(metric);
+    const llm = await synthesizeWithLLM(
+      "You are Crease Pulse's elite cricket analyst. Write a sharp, concise 3-sentence plain-English scouting report using ONLY the exact pre-calculated JSON stats supplied. Never invent numbers.",
+      JSON.stringify({ player: metric.player, format: metric.format, stats: metric, base: report })
+    );
+
+    return NextResponse.json({
+      metric,
+      report: llm ? { ...report, summary: llm.text } : report,
+      engine: llm ? llm.provider : "engine",
+    });
+  }
+
+  // 3) Head-to-Head Tactical Matchup
+  if (mode === "matchup") {
+    const teamAName = (searchParams.get("teamA") || "").trim();
+    const teamBName = (searchParams.get("teamB") || "").trim();
+    const venue = (searchParams.get("venue") || "").trim();
+
+    const [teamRes, venueStatsRes, venueBiasRes] = await Promise.all([
+      safeSelect<TeamPhaseShiftMetric>(
+        supabase
+          .from("team_phase_shift_metrics")
+          .select("*")
+          .eq("format", format)
+          .in("team", [teamAName, teamBName].filter(Boolean))
+      ),
+      venue
+        ? safeSelect<VenueBowlerTypeStat>(
+            supabase
+              .from("venue_bowler_type_stats")
+              .select("*")
+              .eq("venue", venue)
+              .eq("format", format)
+          )
+        : Promise.resolve({ rows: [] as VenueBowlerTypeStat[], missing: false, error: null }),
+      venue
+        ? safeSelect<VenueBiasIndex>(
+            supabase
+              .from("venue_bias_index")
+              .select("*")
+              .eq("venue", venue)
+              .eq("format", format)
+              .limit(1)
+          )
+        : Promise.resolve({ rows: [] as VenueBiasIndex[], missing: false, error: null }),
+    ]);
+
+    const teamA = teamRes.rows.find((r) => r.team === teamAName) || null;
+    const teamB = teamRes.rows.find((r) => r.team === teamBName) || null;
+    const venueBias = venueBiasRes.rows[0] || null;
+
+    const report = buildMatchupReport(teamA, teamB, venueStatsRes.rows, venueBias, format);
+    const llm = await synthesizeWithLLM(
+      "You are Crease Pulse's tactical match analyst. Write a sharp 3-sentence pre-match summary using ONLY the provided pre-calculated metrics. Never invent stats.",
+      JSON.stringify({ format, teamA, teamB, venue, venueStats: venueStatsRes.rows, venueBias })
+    );
+
+    return NextResponse.json({
+      teamA,
+      teamB,
+      venueStats: venueStatsRes.rows,
+      venueBias,
+      venueBiasLive: !venueBiasRes.missing,
+      report: llm ? { ...report, summary: llm.text } : report,
+      engine: llm ? llm.provider : "engine",
+    });
+  }
+
+  return NextResponse.json({ error: "Unsupported mode" }, { status: 400 });
+}
+
+export async function POST(request: NextRequest) {
+  const supabase = createBrowserSupabaseClient();
+  if (!supabase) {
+    return NextResponse.json({ error: "Database connection is not configured." }, { status: 500 });
+  }
+
+  const body = await request.json().catch(() => ({}));
+  const question = String(body?.question || "").trim();
+  const format = String(body?.format || "T20").toUpperCase();
+
+  if (!question) {
+    return NextResponse.json({ error: "Please enter a cricket question." }, { status: 400 });
+  }
+
+  const qLower = question.toLowerCase();
+
+  // Pull compact pre-calculated context from all 4 Supabase views
+  const [playersRes, teamsRes, venueStatsRes, venueBiasRes] = await Promise.all([
+    safeSelect<PlayerBattingMetric>(
+      supabase
+        .from("player_batting_metrics")
+        .select("*")
+        .eq("format", format)
+        .gte("balls", 30)
+        .order("runs", { ascending: false })
+        .limit(120)
+    ),
+    safeSelect<TeamPhaseShiftMetric>(
+      supabase
+        .from("team_phase_shift_metrics")
+        .select("*")
+        .eq("format", format)
+        .order("innings", { ascending: false })
+        .limit(40)
+    ),
+    safeSelect<VenueBowlerTypeStat>(
+      supabase
+        .from("venue_bowler_type_stats")
+        .select("*")
+        .eq("format", format)
+        .order("balls", { ascending: false })
+        .limit(80)
+    ),
+    safeSelect<VenueBiasIndex>(
+      supabase
+        .from("venue_bias_index")
+        .select("*")
+        .eq("format", format)
+        .order("venue_bias_index", { ascending: false })
+        .limit(40)
+    ),
+  ]);
+
+  const players = playersRes.rows;
+  const teams = teamsRes.rows;
+  const venueStats = venueStatsRes.rows;
+  const venueBias = venueBiasRes.rows;
+
+  // Match entities mentioned inside the question
+  const matchedPlayers = players.filter((p) => {
+    const tokens = p.player.toLowerCase().split(/\s+/).filter((t) => t.length >= 4);
+    return qLower.includes(p.player.toLowerCase()) || tokens.some((t) => qLower.includes(t));
+  });
+  const matchedTeams = teams.filter((t) => qLower.includes(t.team.toLowerCase()));
+  const matchedVenues = Array.from(
+    new Set(
+      venueStats
+        .filter((v) => {
+          const vName = v.venue.toLowerCase();
+          return (
+            qLower.includes(vName) ||
+            vName.split(/[,\s]+/).some((w) => w.length >= 5 && qLower.includes(w))
+          );
+        })
+        .map((v) => v.venue)
+    )
+  );
+
+  // If Gemini / OpenAI key is configured, let the LLM answer strictly from retrieved view data
+  const llmContext = {
+    format,
+    matchedPlayers: matchedPlayers.slice(0, 6),
+    matchedTeams: matchedTeams.slice(0, 4),
+    matchedVenueStats: venueStats.filter((v) => matchedVenues.includes(v.venue)).slice(0, 6),
+    topRotators: [...players]
+      .filter((p) => p.rotation_index !== null)
+      .sort((a, b) => Number(b.rotation_index) - Number(a.rotation_index))
+      .slice(0, 5),
+    topFinishers: [...players]
+      .filter((p) => p.death_sr !== null && p.death_balls >= 18)
+      .sort((a, b) => Number(b.death_sr) - Number(a.death_sr))
+      .slice(0, 5),
+    venueBiasTop: venueBias.slice(0, 5),
+  };
+
+  const llm = await synthesizeWithLLM(
+    "You are Crease Pulse AI Scout. Answer the user's cricket analytics question directly in concise plain English (3–5 short sentences max). Use ONLY the exact numbers in the JSON context. Do not invent stats.",
+    `Question: ${question}\n\nPre-calculated Supabase View Data:\n${JSON.stringify(llmContext)}`
+  );
+
+  const metrics: MetricChip[] = [];
+  const sources: string[] = [];
+
+  if (llm) {
+    if (matchedPlayers.length) sources.push("player_batting_metrics");
+    if (matchedTeams.length) sources.push("team_phase_shift_metrics");
+    if (matchedVenues.length) sources.push("venue_bowler_type_stats");
+    if (venueBias.length) sources.push("venue_bias_index");
+    if (sources.length === 0) sources.push("player_batting_metrics", "team_phase_shift_metrics");
+    return NextResponse.json({ answer: llm.text, sources, metrics, engine: llm.provider });
+  }
+
+  // Built-in deterministic Q&A engine grounded directly on the 4 views
+  let answer = "";
+
+  if (matchedPlayers.length > 0 && matchedTeams.length === 0) {
+    const p = matchedPlayers[0];
+    const r = buildPlayerScoutingReport(p);
+    sources.push("player_batting_metrics");
+    answer = `${r.summary} ${r.strengths[0] || ""} Tactical note: ${r.tacticalPlan[0] || ""}`.trim();
+    metrics.push(
+      { label: "SR", value: `${p.strike_rate ?? "—"}` },
+      { label: "BPD", value: `${p.bpd ?? "—"}` },
+      { label: "BPB", value: `${p.bpb ?? "—"}` },
+      { label: "Rotation", value: `${p.rotation_index ?? "—"}` },
+      { label: "Phase Δ", value: `${p.phase_shift_death_vs_pp ?? p.phase_shift_mid_vs_pp ?? "—"}` }
+    );
+  } else if (matchedVenues.length > 0 || qLower.includes("pace") || qLower.includes("spin") || qLower.includes("venue")) {
+    sources.push("venue_bowler_type_stats");
+    const targetVenue = matchedVenues[0] || venueStats[0]?.venue;
+    const rows = venueStats.filter((v) => v.venue === targetVenue);
+    const pace = rows.find((r) => r.bowler_type === "pace");
+    const spin = rows.find((r) => r.bowler_type === "spin");
+    const bias = venueBias.find((b) => b.venue === targetVenue);
+    if (bias) sources.push("venue_bias_index");
+
+    if (pace && spin) {
+      answer =
+        `At ${targetVenue} (${format}), pacers go at ${pace.runs_per_over} RPO with a ${pace.wicket_pct}% wicket rate ` +
+        `(SR ${pace.strike_rate ?? "—"} across ${pace.balls} balls), while spinners go at ${spin.runs_per_over} RPO with a ${spin.wicket_pct}% wicket rate ` +
+        `(SR ${spin.strike_rate ?? "—"} across ${spin.balls} balls).`;
+      if (bias && bias.venue_bias_index !== null) {
+        answer += ` Venue Bias Index sits at ${bias.venue_bias_index}.`;
+      }
+      metrics.push(
+        { label: "Pace RPO", value: `${pace.runs_per_over}` },
+        { label: "Spin RPO", value: `${spin.runs_per_over}` },
+        { label: "Pace Wkt%", value: `${pace.wicket_pct}%` },
+        { label: "Spin Wkt%", value: `${spin.wicket_pct}%` }
+      );
+    } else if (rows.length > 0) {
+      const only = rows[0];
+      answer = `At ${targetVenue} (${format}), tagged ${only.bowler_type} bowlers have bowled ${only.balls} balls at ${only.runs_per_over} RPO (${only.wicket_pct}% wicket rate).`;
+      metrics.push(
+        { label: `${only.bowler_type} RPO`, value: `${only.runs_per_over}` },
+        { label: "Wkt%", value: `${only.wicket_pct}%` }
+      );
+    } else {
+      answer = `No tagged pace/spin bowling breakdown found for that venue in ${format} yet. Re-run classify_bowlers.py once your Sportmonks quota resets to widen venue coverage.`;
+    }
+  } else if (matchedTeams.length >= 2) {
+    sources.push("team_phase_shift_metrics");
+    const report = buildMatchupReport(matchedTeams[0], matchedTeams[1], [], null, format);
+    answer = `${report.summary} ${report.edges.slice(0, 3).map((e) => `${e.label}: ${e.detail}.`).join(" ")}`;
+    metrics.push(
+      { label: `${matchedTeams[0].team} Death`, value: `${matchedTeams[0].death_rpo ?? "—"}` },
+      { label: `${matchedTeams[1].team} Death`, value: `${matchedTeams[1].death_rpo ?? "—"}` }
+    );
+  } else if (qLower.includes("rotat")) {
+    sources.push("player_batting_metrics");
+    const top = [...players]
+      .filter((p) => p.rotation_index !== null)
+      .sort((a, b) => Number(b.rotation_index) - Number(a.rotation_index))
+      .slice(0, 5);
+    answer = `Top ${format} strike rotators (min 30 balls): ${top
+      .map((p) => `${p.player} (${p.rotation_index} idx, ${p.dot_ball_pct}% dots)`)
+      .join(", ")}.`;
+    top.slice(0, 3).forEach((p) => metrics.push({ label: p.player, value: `${p.rotation_index}` }));
+  } else if (qLower.includes("bpb") || qLower.includes("boundar") || qLower.includes("six")) {
+    sources.push("player_batting_metrics");
+    const top = [...players]
+      .filter((p) => p.bpb !== null)
+      .sort((a, b) => Number(a.bpb) - Number(b.bpb))
+      .slice(0, 5);
+    answer = `Fastest ${format} boundary hitters by Balls Per Boundary (lower is faster): ${top
+      .map((p) => `${p.player} (${p.bpb} BPB, SR ${p.strike_rate})`)
+      .join(", ")}.`;
+    top.slice(0, 3).forEach((p) => metrics.push({ label: p.player, value: `${p.bpb} BPB` }));
+  } else if (qLower.includes("bpd") || qLower.includes("anchor") || qLower.includes("dismiss") || qLower.includes("wicket")) {
+    sources.push("player_batting_metrics");
+    const top = [...players]
+      .filter((p) => p.bpd !== null)
+      .sort((a, b) => Number(b.bpd) - Number(a.bpd))
+      .slice(0, 5);
+    answer = `Hardest ${format} batters to dismiss by Balls Per Dismissal (min 30 balls): ${top
+      .map((p) => `${p.player} (${p.bpd} BPD, avg ${p.average})`)
+      .join(", ")}.`;
+    top.slice(0, 3).forEach((p) => metrics.push({ label: p.player, value: `${p.bpd} BPD` }));
+  } else if (qLower.includes("death") || qLower.includes("phase") || qLower.includes("pace") || qLower.includes("shift")) {
+    sources.push("team_phase_shift_metrics");
+    const top = [...teams]
+      .filter((t) => t.death_rpo !== null)
+      .sort((a, b) => Number(b.death_rpo) - Number(a.death_rpo))
+      .slice(0, 5);
+    answer = `Strongest ${format} death-overs finishing teams: ${top
+      .map((t) => `${t.team} (${t.death_rpo} RPO, shift ${t.phase_shift_death_vs_mid ?? "—"})`)
+      .join(", ")}.`;
+    top.slice(0, 3).forEach((t) => metrics.push({ label: t.team, value: `${t.death_rpo} RPO` }));
+  } else if (matchedTeams.length === 1) {
+    sources.push("team_phase_shift_metrics");
+    const t = matchedTeams[0];
+    answer =
+      `${t.team} in ${format} (${t.innings} innings): Powerplay ${t.pp_rpo} RPO (${t.pp_wkts_per_inn} wkts/inn), ` +
+      `Middle ${t.mid_rpo} RPO (${t.mid_dot_pct}% dots), Death ${t.death_rpo} RPO. ` +
+      `Overall Phase Shift (Death vs Powerplay): ${t.phase_shift_death_vs_pp ?? "—"} RPO.`;
+    metrics.push(
+      { label: "PP RPO", value: `${t.pp_rpo ?? "—"}` },
+      { label: "Mid RPO", value: `${t.mid_rpo ?? "—"}` },
+      { label: "Death RPO", value: `${t.death_rpo ?? "—"}` }
+    );
+  } else {
+    sources.push("player_batting_metrics", "team_phase_shift_metrics");
+    const topBat = players[0];
+    const topTeam = [...teams].sort((a, b) => Number(b.death_rpo ?? 0) - Number(a.death_rpo ?? 0))[0];
+    answer =
+      `Try asking about a specific player (e.g. "${topBat?.player || "FH Allen"}"), ` +
+      `a team (e.g. "${topTeam?.team || "India"}"), a venue pace-vs-spin split (e.g. "Pace vs spin at Adelaide Oval"), ` +
+      `or leaderboards for Rotation Index, BPB, BPD, or Death Phase Shift in ${format}.`;
+  }
+
+  return NextResponse.json({ answer, sources, metrics, engine: "engine" });
+}

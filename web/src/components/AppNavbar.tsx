@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Radio, RefreshCw, Users } from "lucide-react";
+import { BarChart3, Radio, RefreshCw, Sparkles, Users } from "lucide-react";
 import { CreaseLogo } from "./CreaseLogo";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -16,6 +16,7 @@ const NAV_ITEMS = [
   { href: "/", label: "Live Center", icon: Radio },
   { href: "/analysis", label: "Pacing & Teams", icon: BarChart3 },
   { href: "/players", label: "Players", icon: Users },
+  { href: "/scout", label: "AI Scout", icon: Sparkles },
 ];
 
 export function AppNavbar({ onRefresh, isRefreshing, lastUpdated }: AppNavbarProps) {
