@@ -267,6 +267,13 @@ STEP 17: BROADCAST UI REFINEMENT (STICKY NAVBAR, SPOTLIGHT BANNER & SHARP CARDS)
   indicator dot, and Full Scorecard badge.
 - Aligned AnalyticsDashboard.tsx and PlayersDashboard.tsx to use the same shared AppNavbar.
 
+STEP 18: LUXURY MIDNIGHT VELVET SAPPHIRE & BURNISHED CHAMPAGNE GOLD PALETTE
+- Replaced default bright web blue/amber tokens globally in web/src/app/globals.css @theme
+  with a bespoke Midnight Velvet Sapphire (#071128 -> #2450A3) + Burnished Champagne Gold
+  (#8F6510 -> #E6BF5E -> #FEFAEE) palette for a richer broadcast aesthetic across all 3 pages.
+- Updated CreaseLogo.tsx, app/icon.svg, stadium Day/Night atmospheric grading, sweeping
+  champagne-gold reflection beam, and gilded tactile hover/active shadows.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
