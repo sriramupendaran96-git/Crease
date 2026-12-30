@@ -6,6 +6,7 @@ import {
   Award,
   Crosshair,
   Flame,
+  Grid3X3,
   Info,
   MapPin,
   Search,
@@ -13,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { AppNavbar } from "./AppNavbar";
+import { DeliveryLabPanel } from "./DeliveryLabPanel";
 import type { PlayerBattingMetric } from "@/lib/tacticalEngine";
 
 interface VenueRow {
@@ -338,7 +340,7 @@ function RollingFormSparkline({
 }
 
 export function LabDashboard() {
-  const [tab, setTab] = useState<"intent" | "venues" | "impact" | "scouting">("intent");
+  const [tab, setTab] = useState<"intent" | "venues" | "impact" | "scouting" | "deliveries">("intent");
   const [format, setFormat] = useState<"T20" | "ODI" | "TEST">("T20");
   const [phase, setPhase] = useState<"all" | "pp" | "mid" | "death">("all");
   const [loading, setLoading] = useState(true);
@@ -465,6 +467,7 @@ export function LabDashboard() {
             { id: "venues" as const, label: "Venue & Toss Bias", icon: MapPin },
             { id: "impact" as const, label: "Impact Score", icon: Flame },
             { id: "scouting" as const, label: "Similarity & Form", icon: Users },
+            { id: "deliveries" as const, label: "Matchups & Heatmap", icon: Grid3X3 },
           ].map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -893,6 +896,9 @@ export function LabDashboard() {
             ) : null}
           </div>
         )}
+
+        {/* TAB 5: DELIVERY-LEVEL LAB (MATCHUPS, ENTRY POINTS, OVER HEATMAP) */}
+        {!loading && tab === "deliveries" && <DeliveryLabPanel format={format} />}
 
         {/* Transparent Data Roadmap Note */}
         <div className="mt-6 flex items-start gap-2.5 rounded-[12px] border border-[var(--card-border)] bg-[var(--card)]/60 px-4 py-3 text-[12px] text-[var(--text-muted)]">

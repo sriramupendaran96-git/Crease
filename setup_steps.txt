@@ -355,6 +355,15 @@ STEP 25: ANALYTICS LAB (/lab — TIERS 1–3) & FULL SPARK THEME UNIFICATION
 - Unified AnalyticsDashboard.tsx (168 updates) and PlayersDashboard.tsx (133 updates) onto
   the exact Spark slate-obsidian & electric orange design system.
 
+STEP 26: DELIVERY-LEVEL ANALYTICS (MATCHUPS, ENTRY POINTS & OVER HEATMAP)
+- Created delivery_analytics_schema.sql with 3 compact pre-aggregated RLS-safe tables:
+  - public.cricsheet_matchups (batter x bowler x format)
+  - public.cricsheet_entry_points (entry_over, entry_bucket, wickets_at_entry, after_collapse)
+  - public.cricsheet_bowler_overs (bowler x format x over 1..50 heatmap + spells)
+- Created sync_cricsheet_deliveries.py matching existing cricsheet_matches IDs (zero API calls).
+- Built web/src/app/api/deliveries/route.ts and web/src/components/DeliveryLabPanel.tsx
+  mounted as the "Matchups & Heatmap" tab in /lab.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
