@@ -13,6 +13,7 @@ type TabKey = "all" | "live" | "recent" | "upcoming";
 interface ScoreboardProps {
   initialMatches: MatchRecord[];
   initialError?: string | null;
+  heroContent?: React.ReactNode;
 }
 
 function getScoreText(runs: RunEntry[] | null, teamId: number | null): string {
@@ -22,7 +23,7 @@ function getScoreText(runs: RunEntry[] | null, teamId: number | null): string {
   return `${r.score}/${r.wickets ?? 0}`;
 }
 
-export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
+export function Scoreboard({ initialMatches, initialError, heroContent }: ScoreboardProps) {
   const [matches, setMatches] = useState<MatchRecord[]>(initialMatches);
   const [error, setError] = useState<string | null>(initialError ?? null);
   const [activeTab, setActiveTab] = useState<TabKey>("all");
@@ -161,7 +162,9 @@ export function Scoreboard({ initialMatches, initialError }: ScoreboardProps) {
         lastUpdated={lastUpdated}
       />
 
-      <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+      {heroContent}
+
+      <main id="match-center" className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
         {/* Editorial Spotlight Banner */}
         {spotlightMatch && (
           <section className="glass sheen-card mb-5 rounded-[20px] p-5 sm:p-6">

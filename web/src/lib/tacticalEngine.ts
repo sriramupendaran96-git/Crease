@@ -410,7 +410,7 @@ export async function synthesizeWithLLM(
           const json = await resp.json();
           const text = json?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
           if (text) return { text, provider: "gemini" };
-        } else if (resp.status !== 404) {
+        } else if (resp.status !== 404 && resp.status !== 503 && resp.status !== 429) {
           break;
         }
       } catch {

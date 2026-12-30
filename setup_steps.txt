@@ -406,6 +406,23 @@ STEP 30: FIXED GEMINI MODEL 404 & ADDED TEAM STRENGTH/STRUGGLE ANSWERS IN QUICK 
   strategy questions (struggling teams, strengths, weakest scoring phases) in addition to
   player-specific stats.
 
+STEP 31: TACTICAL TELEMETRY REDESIGN (CREASE.), CMD+K PALETTE & PLAYABLE HERO
+- Adopted "Tactical Telemetry" dark-mode system in globals.css (zinc-950 base, zinc-900/70
+  glass cards, zinc-800 hairlines, Turf Emerald #10b981, Amber #fbbf24, Rose #f43f5e,
+  strict font-mono tabular-nums numerals).
+- Built persistent platform-wide shell mounted in app/layout.tsx:
+  - TelemetryProvider.tsx (shared active match context + global Cmd+K / Ctrl+K shortcut)
+  - LiveTelemetryBar.tsx (sticky top ribbon with live match scores & Win Prob badges)
+  - CommandPalette.tsx (fuzzy jump to pages, live matches, and players via /api/scout)
+  - /api/telemetry/route.ts feeding live Supabase matches to the ribbon.
+- Built zero-click playable landing page on /:
+  - TacticalHero.tsx (value prop, live DB counts, Win Prob bar, interactive Pitch Length
+    Zone Inspector with dynamic Zone Readout Panel).
+  - AnalyticsShowcase.tsx (Matchup Matrix, Phase Control RPO vs xRPO, Pressure Index tabs).
+- Added dedicated routes: /match/[id] (deep match telemetry & scorecards) and /venues
+  (Pitch Reports powered by venue_bias_index & venue_bowler_type_stats).
+- Added automatic 503/429 fallback to gemini-2.5-flash when gemini-3.8-flash spikes.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

@@ -205,7 +205,7 @@ async function generateSqlWithLlm(
         if (!resp.ok) {
           const errText = await resp.text();
           lastError = `Gemini API error (${resp.status}) [${model}]: ${errText.slice(0, 220)}`;
-          if (resp.status === 404) continue;
+          if (resp.status === 404 || resp.status === 503 || resp.status === 429) continue;
           return { error: lastError, status: 502 };
         }
         const json = await resp.json();

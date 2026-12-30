@@ -5,73 +5,52 @@
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
-
-  /* Map neutral & accent tokens to the Spark slate-obsidian + electric orange system */
-  --color-blue-50: #f8f9fb;
-  --color-blue-100: #f1f3f6;
-  --color-blue-200: #e6e8ec;
-  --color-blue-300: #9aa3b5;
-  --color-blue-400: #6b7280;
-  --color-blue-500: #ff8c42;
-  --color-blue-600: #ff6a00;
-  --color-blue-700: #ea580c;
-  --color-blue-800: #232633;
-  --color-blue-900: #181a23;
-  --color-blue-950: #111827;
-
-  --color-amber-50: #fff7ed;
-  --color-amber-100: #ffedd5;
-  --color-amber-200: #fed7aa;
-  --color-amber-300: #ffad75;
-  --color-amber-400: #ff8c42;
-  --color-amber-500: #ff6a00;
-  --color-amber-600: #ea580c;
-  --color-amber-700: #c2410c;
-  --color-amber-800: #9a3412;
-  --color-amber-900: #7c2d12;
-  --color-amber-950: #431407;
 }
 
 :root {
-  --bg: #f8f9fb;
+  --bg: #f4f4f5;
   --bg-soft: #ffffff;
-  --bg-elev: #f1f3f6;
-  --card: #f1f3f6;
-  --card-solid: rgba(255, 255, 255, 0.92);
-  --card-hover: #e6e8ec;
-  --card-border: #e6e8ec;
-  --card-border-hover: rgba(255, 106, 0, 0.42);
-  --text: #111827;
-  --text-muted: #6b7280;
-  --text-faint: #9ca3af;
-  --accent: #ff6a00;
-  --accent-2: #ff8c42;
-  --accent-soft: rgba(255, 106, 0, 0.1);
-  --grid: rgba(17, 24, 39, 0.045);
-  --code-bg: #f1f3f6;
-  --success: #16a34a;
-  --live: #ef4444;
+  --bg-elev: #e4e4e7;
+  --card: rgba(255, 255, 255, 0.88);
+  --card-solid: #ffffff;
+  --card-hover: #f4f4f5;
+  --card-border: #e4e4e7;
+  --card-border-hover: rgba(16, 185, 129, 0.45);
+  --text: #09090b;
+  --text-muted: #52525b;
+  --text-faint: #71717a;
+  --accent: #10b981;
+  --accent-2: #34d399;
+  --accent-soft: rgba(16, 185, 129, 0.12);
+  --amber: #f59e0b;
+  --danger: #f43f5e;
+  --grid: rgba(9, 9, 11, 0.04);
+  --code-bg: #f4f4f5;
+  --success: #10b981;
+  --live: #f43f5e;
 }
 
 .dark {
-  --bg: #0f1117;
-  --bg-soft: #181a23;
-  --bg-elev: #232633;
-  --card: rgba(24, 26, 35, 0.85);
-  --card-solid: rgba(24, 26, 35, 0.92);
-  --card-hover: #2a2e3f;
-  --card-border: #232633;
-  --card-border-hover: rgba(255, 140, 66, 0.45);
-  --text: #f1f5f9;
-  --text-muted: #9aa3b5;
-  --text-faint: #64748b;
-  --accent: #ff6a00;
-  --accent-2: #ff8c42;
-  --accent-soft: rgba(255, 106, 0, 0.13);
-  --grid: rgba(154, 163, 181, 0.055);
-  --code-bg: #181a23;
-  --success: #16a34a;
-  --live: #ef4444;
+  --bg: #09090b;
+  --bg-soft: #111114;
+  --bg-elev: #18181b;
+  --card: rgba(24, 24, 27, 0.72);
+  --card-solid: #18181b;
+  --card-hover: #27272a;
+  --card-border: #27272a;
+  --card-border-hover: rgba(52, 211, 153, 0.45);
+  --text: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --text-faint: #71717a;
+  --accent: #10b981;
+  --accent-2: #34d399;
+  --accent-soft: rgba(16, 185, 129, 0.12);
+  --amber: #fbbf24;
+  --danger: #fb7185;
+  --grid: rgba(161, 161, 170, 0.045);
+  --code-bg: #18181b;
+  --success: #34d399;
+  --live: #f43f5e;
 }
 
 html {
@@ -84,14 +63,14 @@ body {
   color: var(--text);
   letter-spacing: -0.011em;
   overflow-x: hidden;
-  transition: background-color 280ms ease, color 280ms ease;
+  transition: background-color 220ms ease, color 220ms ease;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature 32px crisp grid + warm Spark top radial glow */
+/* Tactical Telemetry 32px grid + subtle emerald stadium apex glow */
 .grid-backdrop {
   position: fixed;
   inset: 0;
@@ -99,13 +78,12 @@ body {
   z-index: -3;
   background-color: var(--bg);
   background-image:
-    radial-gradient(ellipse 72% 40% at 50% -10%, var(--accent-soft), transparent 68%),
+    radial-gradient(ellipse 75% 42% at 50% -12%, rgba(16, 185, 129, 0.12), transparent 68%),
     linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 100% 100%, 32px 32px, 32px 32px;
 }
 
-/* Subtle bottom stadium silhouette watermark */
 .stadium-watermark {
   position: fixed;
   inset: 0;
@@ -115,26 +93,23 @@ body {
   background-size: cover;
   background-position: center bottom;
   background-repeat: no-repeat;
-  opacity: 0.06;
+  opacity: 0.04;
   filter: grayscale(1) contrast(1.08);
-  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, transparent 60%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, transparent 55%);
 }
 
 .dark .stadium-watermark {
   background-image: url("/stadium-night.jpg");
-  opacity: 0.13;
-  filter: grayscale(0.75) contrast(1.12);
+  opacity: 0.1;
+  filter: grayscale(0.8) contrast(1.12);
 }
 
-/* Crisp slate-obsidian glass cards matching spark-deep-dive.html */
 .glass {
-  background: var(--card-solid);
+  background: var(--card);
   border: 1px solid var(--card-border);
   backdrop-filter: blur(18px) saturate(1.15);
   -webkit-backdrop-filter: blur(18px) saturate(1.15);
-  transition: border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
 }
 
 .glass-hover:hover {
@@ -142,49 +117,17 @@ body {
 }
 
 .key-pill {
-  position: relative;
-  overflow: hidden;
   border: 1px solid var(--card-border);
-  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease,
-    transform 150ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
 }
 
 .key-pill:hover {
   border-color: var(--card-border-hover);
-  transform: translateY(-0.5px);
-}
-
-.key-pill:active {
-  transform: translateY(0.5px);
 }
 
 .key-pill-active {
-  border-color: rgba(255, 106, 0, 0.55) !important;
-  box-shadow: 0 4px 16px -6px rgba(255, 106, 0, 0.52);
-}
-
-.sheen-card {
-  position: relative;
-  overflow: hidden;
-}
-
-.sheen-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 20%,
-    rgba(255, 140, 66, 0.08) 50%,
-    transparent 80%
-  );
-  transform: translateX(-110%);
-  transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: none;
-}
-
-.sheen-card:hover::after {
-  transform: translateX(110%);
+  border-color: rgba(16, 185, 129, 0.55) !important;
+  box-shadow: 0 4px 16px -6px rgba(16, 185, 129, 0.45);
 }
 
 @keyframes ticker-scroll {
@@ -199,26 +142,11 @@ body {
 .ticker-track {
   display: flex;
   width: max-content;
-  animation: ticker-scroll 46s linear infinite;
+  animation: ticker-scroll 48s linear infinite;
 }
 
 .ticker-wrap:hover .ticker-track {
   animation-play-state: paused;
-}
-
-@keyframes card-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-card-in {
-  animation: card-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 ::-webkit-scrollbar {

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { TelemetryProvider } from "@/components/TelemetryProvider";
+import { LiveTelemetryBar } from "@/components/LiveTelemetryBar";
+import { CommandPalette } from "@/components/CommandPalette";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -13,8 +16,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Crease Pulse — Live Cricket",
-  description: "Every ball. Every innings. Live.",
+  title: "CREASE. — Beyond scores. Read the game.",
+  description:
+    "Modern Cricket Intelligence & Tactical Telemetry platform powered by live scores and ball-by-ball analytics.",
 };
 
 const themeInitScript = `
@@ -44,10 +48,14 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="relative font-sans antialiased selection:bg-[#ff6a00] selection:text-white">
+      <body className="relative font-sans antialiased selection:bg-emerald-500 selection:text-zinc-950">
         <div aria-hidden="true" className="grid-backdrop" />
         <div aria-hidden="true" className="stadium-watermark" />
-        {children}
+        <TelemetryProvider>
+          <LiveTelemetryBar />
+          {children}
+          <CommandPalette />
+        </TelemetryProvider>
       </body>
     </html>
   );

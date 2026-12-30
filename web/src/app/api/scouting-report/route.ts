@@ -260,7 +260,7 @@ async function callPrescriptiveLlm(
           const text = j?.candidates?.[0]?.content?.parts?.[0]?.text || "";
           const report = parseJsonReport(text);
           if (report) return { report, provider: "gemini" };
-        } else if (resp.status !== 404) {
+        } else if (resp.status !== 404 && resp.status !== 503 && resp.status !== 429) {
           break;
         }
       } catch {
