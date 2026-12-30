@@ -1,0 +1,40 @@
+name: Sync Cricsheet Analytics
+
+on:
+  schedule:
+    # Runs once daily at 03:00 UTC to detect newly published Cricsheet matches
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  cricsheet-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check Supabase secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "::error::Missing SUPABASE_URL or SUPABASE_KEY secret"
+            exit 1
+          fi
+          echo "OK: Supabase secrets configured"
+
+      - name: Sync latest Cricsheet archives to Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          python sync_cricsheet.py --limit-per-league 25

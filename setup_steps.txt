@@ -196,6 +196,26 @@ STEP 12: ALL-TOURNAMENT SCORECARD COVERAGE & SMART CACHING
 - Updated sync-cricket.yml to fetch 20 recent Sportmonks matches (0 extra hits) + backfill
   missing CricketData scorecards every 2 hours (drops to 0 extra hits once all are cached).
 
+STEP 13: CRICSHEET HISTORICAL ANALYTICS MODULE & DAILY SYNC
+- Clear data-source architecture for Crease Pulse:
+  - Sportmonks  -> live & upcoming matches + scorecards (0 extra hits)
+  - CricketData -> supplementary live/domestic matches (quota-protected)
+  - Cricsheet   -> unlimited free historical archives powering the AI Analysis Engine
+- Created analysis_schema.sql (2 compact pre-aggregated tables to fit Supabase 500 MB free tier):
+  - public.cricsheet_matches (metadata, innings_summary, phase_pacing, over_progression, scorecard)
+  - public.cricsheet_player_innings (per-player batting, bowling, dots, PP/Middle/Death splits)
+  - Public read-only RLS enabled for both tables.
+- Created sync_cricsheet.py to download Cricsheet JSON zips (12 major leagues by default:
+  ipl, t20s, odis, tests, bbl, wpl, psl, cpl, sat, ilt, hnd, sma), compute full scorecards,
+  innings phase pacing (Powerplay / Middle / Death), and over-by-over progression, then batch upsert.
+- Created .github/workflows/sync-cricsheet.yml (daily cron 0 3 * * * UTC) to check for newly
+  published Cricsheet matches automatically.
+- Status:
+  - analysis_schema.sql executed in Supabase SQL Editor.
+  - Initial Cricsheet load running: .\.venv\Scripts\python.exe sync_cricsheet.py --limit-per-league 25
+  - Next: push sync_cricsheet.py, analysis_schema.sql, and .github/workflows/sync-cricsheet.yml
+    to GitHub, then build the Crease Pulse AI Analysis Module UI.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
