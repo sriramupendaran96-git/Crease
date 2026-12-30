@@ -44,7 +44,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="relative font-sans antialiased selection:bg-[#ff3621] selection:text-white">
+      <body className="relative font-sans antialiased selection:bg-[#ff6a00] selection:text-white">
         <div aria-hidden="true" className="grid-backdrop" />
         <div aria-hidden="true" className="stadium-watermark" />
         {children}

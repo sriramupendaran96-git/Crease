@@ -78,7 +78,7 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
             <X className="h-4 w-4" />
           </button>
 
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#ff3621]">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#ff6a00]">
             {match.league_name} {match.round ? `· ${match.round}` : ""}
           </p>
           <h2 className="mt-1 pr-10 text-[20px] font-semibold tracking-[-0.02em] text-[var(--text)]">
@@ -120,7 +120,7 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
                   {inn.score !== null && inn.score !== undefined && (
                     <span
                       className={`font-mono text-[10px] tabular-nums ${
-                        active ? "text-[#ff6b35]" : "text-[#ff3621]"
+                        active ? "text-[#ff8c42]" : "text-[#ff6a00]"
                       }`}
                     >
                       {inn.score}/{inn.wickets ?? 0}
@@ -138,7 +138,7 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
             <>
               <div className="grid gap-2.5 rounded-[14px] border border-[var(--card-border)] bg-[var(--card)] p-4 text-[12px] text-[var(--text-muted)] sm:grid-cols-2">
                 <div className="flex items-center gap-2">
-                  <Calendar className="h-3.5 w-3.5 text-[#ff3621]" />
+                  <Calendar className="h-3.5 w-3.5 text-[#ff6a00]" />
                   <span>
                     {match.starting_at
                       ? new Date(match.starting_at).toLocaleString()
@@ -146,7 +146,7 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <MapPin className="h-3.5 w-3.5 text-[#ff3621]" />
+                  <MapPin className="h-3.5 w-3.5 text-[#ff6a00]" />
                   <span className="truncate">
                     {[match.venue_name, match.venue_city].filter(Boolean).join(", ") ||
                       "Venue TBD"}
@@ -200,7 +200,7 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
                             </div>
                           </div>
                           <div className="text-right tabular-nums">
-                            <p className="font-mono text-[20px] font-semibold text-[#ff3621]">
+                            <p className="font-mono text-[20px] font-semibold text-[#ff6a00]">
                               {entry.score ?? 0}/{entry.wickets ?? 0}
                             </p>
                             <p className="font-mono text-[10.5px] text-[var(--text-faint)]">
@@ -225,7 +225,7 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
                     {activeInning.title} · Batting
                   </h4>
                   {activeInning.score !== null && activeInning.score !== undefined && (
-                    <span className="font-mono text-[12px] font-semibold text-[#ff3621] tabular-nums">
+                    <span className="font-mono text-[12px] font-semibold text-[#ff6a00] tabular-nums">
                       {activeInning.score}/{activeInning.wickets ?? 0} ({activeInning.overs ?? 0} ov)
                     </span>
                   )}
@@ -283,7 +283,7 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
               {/* Opposing Bowling Table */}
               <div className="overflow-hidden rounded-[14px] border border-[var(--card-border)] bg-[var(--card)]">
                 <div className="border-b border-[var(--card-border)] bg-[var(--accent-soft)] px-4 py-2.5">
-                  <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#ff3621]">
+                  <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#ff6a00]">
                     {bowlingTeamLabel}
                   </h4>
                 </div>
@@ -320,7 +320,7 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
                             <td className="px-2 py-2.5 text-right font-mono text-[var(--text-muted)] tabular-nums">
                               {bw.runs}
                             </td>
-                            <td className="px-2 py-2.5 text-right font-mono font-semibold text-[#ff3621] tabular-nums">
+                            <td className="px-2 py-2.5 text-right font-mono font-semibold text-[#ff6a00] tabular-nums">
                               {bw.wickets}
                             </td>
                             <td className="px-4 py-2.5 text-right font-mono text-[var(--text-muted)] tabular-nums">

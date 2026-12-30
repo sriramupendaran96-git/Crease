@@ -6,70 +6,72 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 
-  /* Map neutral & accent utilities to the editorial glass system globally */
-  --color-blue-50: #f6f6f5;
-  --color-blue-100: #ecece9;
-  --color-blue-200: #deded9;
-  --color-blue-300: #b8b8c0;
-  --color-blue-400: #8c8c96;
-  --color-blue-500: #ff4d2e;
-  --color-blue-600: #ff3621;
-  --color-blue-700: #e02a17;
-  --color-blue-800: #1c1c22;
-  --color-blue-900: #16161b;
-  --color-blue-950: #111113;
+  /* Map neutral & accent tokens to the Spark slate-obsidian + electric orange system */
+  --color-blue-50: #f8f9fb;
+  --color-blue-100: #f1f3f6;
+  --color-blue-200: #e6e8ec;
+  --color-blue-300: #9aa3b5;
+  --color-blue-400: #6b7280;
+  --color-blue-500: #ff8c42;
+  --color-blue-600: #ff6a00;
+  --color-blue-700: #ea580c;
+  --color-blue-800: #232633;
+  --color-blue-900: #181a23;
+  --color-blue-950: #111827;
 
-  --color-amber-50: #fff5f2;
-  --color-amber-100: #ffe9e3;
-  --color-amber-200: #ffd0c4;
-  --color-amber-300: #ff9c80;
-  --color-amber-400: #ff6b35;
-  --color-amber-500: #ff3621;
-  --color-amber-600: #e02a17;
-  --color-amber-700: #c42211;
-  --color-amber-800: #991b0e;
-  --color-amber-900: #70140a;
-  --color-amber-950: #3d0a05;
+  --color-amber-50: #fff7ed;
+  --color-amber-100: #ffedd5;
+  --color-amber-200: #fed7aa;
+  --color-amber-300: #ffad75;
+  --color-amber-400: #ff8c42;
+  --color-amber-500: #ff6a00;
+  --color-amber-600: #ea580c;
+  --color-amber-700: #c2410c;
+  --color-amber-800: #9a3412;
+  --color-amber-900: #7c2d12;
+  --color-amber-950: #431407;
 }
 
 :root {
-  --bg: #fafaf8;
+  --bg: #f8f9fb;
   --bg-soft: #ffffff;
-  --bg-elev: #f2f2f0;
-  --card: rgba(15, 15, 18, 0.032);
-  --card-solid: rgba(255, 255, 255, 0.86);
-  --card-hover: rgba(15, 15, 18, 0.055);
-  --card-border: rgba(15, 15, 18, 0.09);
-  --card-border-hover: rgba(255, 54, 33, 0.35);
-  --text: #111113;
-  --text-muted: #6b6b78;
-  --text-faint: #9a9aa3;
-  --accent: #ff3621;
-  --accent-2: #ff6b35;
-  --accent-soft: rgba(255, 54, 33, 0.09);
-  --grid: rgba(0, 0, 0, 0.048);
-  --code-bg: #f5f5f2;
+  --bg-elev: #f1f3f6;
+  --card: #f1f3f6;
+  --card-solid: rgba(255, 255, 255, 0.92);
+  --card-hover: #e6e8ec;
+  --card-border: #e6e8ec;
+  --card-border-hover: rgba(255, 106, 0, 0.42);
+  --text: #111827;
+  --text-muted: #6b7280;
+  --text-faint: #9ca3af;
+  --accent: #ff6a00;
+  --accent-2: #ff8c42;
+  --accent-soft: rgba(255, 106, 0, 0.1);
+  --grid: rgba(17, 24, 39, 0.045);
+  --code-bg: #f1f3f6;
   --success: #16a34a;
+  --live: #ef4444;
 }
 
 .dark {
-  --bg: #0f0f12;
-  --bg-soft: #16161b;
-  --bg-elev: #1c1c22;
-  --card: rgba(255, 255, 255, 0.042);
-  --card-solid: rgba(22, 22, 27, 0.86);
-  --card-hover: rgba(255, 255, 255, 0.075);
-  --card-border: rgba(255, 255, 255, 0.09);
-  --card-border-hover: rgba(255, 107, 53, 0.42);
-  --text: #f5f5f7;
-  --text-muted: #9b9ba6;
-  --text-faint: #5c5c68;
-  --accent: #ff3621;
-  --accent-2: #ff6b35;
-  --accent-soft: rgba(255, 54, 33, 0.13);
-  --grid: rgba(255, 255, 255, 0.042);
-  --code-bg: #15151a;
-  --success: #2ecc71;
+  --bg: #0f1117;
+  --bg-soft: #181a23;
+  --bg-elev: #232633;
+  --card: rgba(24, 26, 35, 0.85);
+  --card-solid: rgba(24, 26, 35, 0.92);
+  --card-hover: #2a2e3f;
+  --card-border: #232633;
+  --card-border-hover: rgba(255, 140, 66, 0.45);
+  --text: #f1f5f9;
+  --text-muted: #9aa3b5;
+  --text-faint: #64748b;
+  --accent: #ff6a00;
+  --accent-2: #ff8c42;
+  --accent-soft: rgba(255, 106, 0, 0.13);
+  --grid: rgba(154, 163, 181, 0.055);
+  --code-bg: #181a23;
+  --success: #16a34a;
+  --live: #ef4444;
 }
 
 html {
@@ -89,7 +91,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature 32px architectural grid + whisper top accent glow */
+/* Signature 32px crisp grid + warm Spark top radial glow */
 .grid-backdrop {
   position: fixed;
   inset: 0;
@@ -97,13 +99,13 @@ body {
   z-index: -3;
   background-color: var(--bg);
   background-image:
-    radial-gradient(ellipse 75% 42% at 50% -10%, var(--accent-soft), transparent 68%),
+    radial-gradient(ellipse 72% 40% at 50% -10%, var(--accent-soft), transparent 68%),
     linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 100% 100%, 32px 32px, 32px 32px;
 }
 
-/* Subtle bottom stadium silhouette watermark so the cricket identity shines through */
+/* Subtle bottom stadium silhouette watermark */
 .stadium-watermark {
   position: fixed;
   inset: 0;
@@ -113,33 +115,32 @@ body {
   background-size: cover;
   background-position: center bottom;
   background-repeat: no-repeat;
-  opacity: 0.07;
-  filter: grayscale(1) contrast(1.1);
-  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, transparent 62%);
+  opacity: 0.06;
+  filter: grayscale(1) contrast(1.08);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, transparent 60%);
 }
 
 .dark .stadium-watermark {
   background-image: url("/stadium-night.jpg");
-  opacity: 0.14;
-  filter: grayscale(0.85) contrast(1.15);
+  opacity: 0.13;
+  filter: grayscale(0.75) contrast(1.12);
 }
 
-/* Editorial hairline glass surface (matching reference artifact) */
+/* Crisp slate-obsidian glass cards matching spark-deep-dive.html */
 .glass {
   background: var(--card-solid);
   border: 1px solid var(--card-border);
-  backdrop-filter: blur(18px) saturate(1.2);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  transition: border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  transition: border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glass-hover:hover {
   border-color: var(--card-border-hover);
 }
 
-/* Crisp flat pill & button surfaces */
 .key-pill {
   position: relative;
   overflow: hidden;
@@ -158,11 +159,10 @@ body {
 }
 
 .key-pill-active {
-  border-color: rgba(255, 54, 33, 0.5) !important;
-  box-shadow: 0 4px 16px -6px rgba(255, 54, 33, 0.55);
+  border-color: rgba(255, 106, 0, 0.55) !important;
+  box-shadow: 0 4px 16px -6px rgba(255, 106, 0, 0.52);
 }
 
-/* Subtle horizontal shimmer sweep */
 .sheen-card {
   position: relative;
   overflow: hidden;
@@ -175,7 +175,7 @@ body {
   background: linear-gradient(
     90deg,
     transparent 20%,
-    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 140, 66, 0.08) 50%,
     transparent 80%
   );
   transform: translateX(-110%);
@@ -187,7 +187,6 @@ body {
   transform: translateX(110%);
 }
 
-/* Broadcast scrolling ticker */
 @keyframes ticker-scroll {
   0% {
     transform: translateX(0%);
@@ -219,7 +218,7 @@ body {
 }
 
 .animate-card-in {
-  animation: card-in 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: card-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 ::-webkit-scrollbar {

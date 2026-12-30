@@ -30,7 +30,7 @@ export function AppNavbar({ onRefresh, isRefreshing, lastUpdated }: AppNavbarPro
           <div className="flex items-baseline gap-2 leading-none">
             <span className="text-[15px] font-semibold tracking-[-0.025em] text-[var(--text)]">
               Crease{" "}
-              <span className="text-[#ff3621]">Pulse</span>
+              <span className="text-[#ff6a00]">Pulse</span>
             </span>
             <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-faint)] sm:inline">
               LIVE
@@ -73,7 +73,7 @@ export function AppNavbar({ onRefresh, isRefreshing, lastUpdated }: AppNavbarPro
               type="button"
               onClick={onRefresh}
               disabled={isRefreshing}
-              className="inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#ff3621] to-[#ff6b35] px-3.5 text-[12px] font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+              className="inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#ff6a00] to-[#ff8c42] px-3.5 text-[12px] font-medium text-white transition hover:opacity-90 disabled:opacity-60"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}

@@ -287,6 +287,16 @@ STEP 19: EDITORIAL GLASS REDESIGN (MATCHING DATABRICKS-DEEP-DIVE.HTML REFERENCE)
   - Monospace uppercase micro-labels (tracking-[0.12em]), tight editorial tracking, shimmer sweeps.
 - Applied seamlessly across /, /analysis, and /players via shared CSS tokens & AppNavbar.
 
+STEP 20: SPARK SLATE-OBSIDIAN & ELECTRIC ORANGE REFINEMENT
+- Refined palette from Databricks charcoal/vermilion to match spark-deep-dive.html:
+  - Dark mode: cool slate-obsidian #0f1117, card surface #181a23, border #232633,
+    hover border #2a2e3f, muted steel #9aa3b5.
+  - Light mode: crisp #f8f9fb canvas, #ffffff cards, #f1f3f6 elevated, #e6e8ec borders,
+    #111827 text, #6b7280 muted.
+  - Signature accent: electric orange #ff6a00 -> #ff8c42 (with #ef4444 live & #16a34a success).
+- Updated globals.css, layout.tsx, CreaseLogo.tsx, icon.svg, AppNavbar.tsx, Scoreboard.tsx,
+  MatchCard.tsx, and MatchDetailModal.tsx.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
