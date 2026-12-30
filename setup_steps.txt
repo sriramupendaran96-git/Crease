@@ -175,6 +175,15 @@ STEP 10: INNINGS-BY-INNINGS PAIRED SCORECARDS & LIVE SCORE REFRESH FIX
   - On-demand (local): .\.venv\Scripts\python.exe sync_cricket.py --provider cricketdata --limit 25 --cd-scorecards 3
   - Then click Refresh on https://crease-ruddy.vercel.app.
 
+STEP 11: CRICKETDATA QUOTA PROTECTION & SCORECARD PRESERVATION
+- Diagnosed GitHub Action failure: Sportmonks succeeded (15 upcoming matches upserted), while
+  CricketData returned "Blocking since hits today exceeded hits limit" (100/day free cap).
+- Fixed sync_cricket.py to:
+  1. Exit gracefully (no red CI email) when CricketData reaches its daily free-tier limit.
+  2. Preserve previously saved scorecards in Supabase instead of overwriting them with [].
+- Lowered scheduled CricketData scorecards from 3 to 1 per run in sync-cricket.yml
+  (max 2 hits/run x 12 runs/day = 24/100 daily hits).
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

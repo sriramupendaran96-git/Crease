@@ -433,10 +433,35 @@ def normalize_cricketdata(item: dict, scorecard: list[dict] | None = None) -> di
 
 
 def upsert_matches(supabase, rows: list[dict]) -> None:
-    """Upsert normalized match records into Supabase."""
+    """Upsert normalized match records into Supabase while preserving saved scorecards."""
     if not rows:
         print("No match rows to upsert.")
         return
+
+    # Prevent overwriting previously saved CricketData scorecards with []
+    empty_sc_ids = [
+        r["match_id"]
+        for r in rows
+        if not ((r.get("raw_payload") or {}).get("scorecard"))
+    ]
+    if empty_sc_ids:
+        try:
+            existing = (
+                supabase.table("matches")
+                .select("match_id, raw_payload")
+                .in_("match_id", empty_sc_ids)
+                .execute()
+            )
+            saved_by_id = {
+                row["match_id"]: (row.get("raw_payload") or {}).get("scorecard") or []
+                for row in (existing.data or [])
+            }
+            for r in rows:
+                prev_sc = saved_by_id.get(r["match_id"])
+                if prev_sc and not (r["raw_payload"].get("scorecard")):
+                    r["raw_payload"]["scorecard"] = prev_sc
+        except Exception as exc:
+            print(f"Scorecard preserve warning: {exc}", file=sys.stderr)
 
     result = (
         supabase.table("matches")
@@ -535,8 +560,13 @@ def main() -> None:
                 )
                 rows.extend(cd_rows)
             except Exception as exc:
-                print(f"CricketData sync warning: {exc}", file=sys.stderr)
-                if args.provider == "cricketdata":
+                msg = str(exc)
+                print(f"CricketData sync warning: {msg}", file=sys.stderr)
+                if "hits limit" in msg.lower() or "rate" in msg.lower():
+                    print(
+                        "CricketData daily free-tier limit reached; skipping gracefully until reset."
+                    )
+                elif args.provider == "cricketdata":
                     raise
 
         if args.dry_run:

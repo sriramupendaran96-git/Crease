@@ -51,4 +51,4 @@ jobs:
           python sync_cricket.py --provider sportmonks --mode recent --limit 10
           python sync_cricket.py --provider sportmonks --mode upcoming --limit 15
           python sync_cricket.py --provider sportmonks --mode livescores
-          python sync_cricket.py --provider cricketdata --limit 25 --cd-scorecards 3
+          python sync_cricket.py --provider cricketdata --limit 25 --cd-scorecards 1
