@@ -44,6 +44,8 @@ interface ChatMessage {
   sources?: string[];
   metrics?: MetricChip[];
   engine?: string;
+  sql?: string;
+  rows?: Record<string, unknown>[];
 }
 
 const STARTER_QUESTIONS = [
@@ -92,6 +94,7 @@ export function ScoutDashboard() {
   const [matchupLoading, setMatchupLoading] = useState(false);
 
   // Chat state
+  const [chatMode, setChatMode] = useState<"scout" | "sql">("scout");
   const [chatInput, setChatInput] = useState("");
   const [chatLoading, setChatLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -192,6 +195,39 @@ export function ScoutDashboard() {
     setMessages((prev) => [...prev, { role: "user", text: trimmed }]);
     setChatLoading(true);
     try {
+      if (chatMode === "sql") {
+        const res = await fetch("/api/ask-crease", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: trimmed }),
+        });
+        const json = await res.json();
+        if (!res.ok) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: "assistant",
+              text: json.error || "Text-to-SQL query failed.",
+              sql: json.sql,
+              engine: json.provider || "ask-crease",
+            },
+          ]);
+        } else {
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: "assistant",
+              text: `Returned ${json.rowCount} row(s) via ${json.provider} Text-to-SQL.`,
+              sql: json.sql,
+              rows: Array.isArray(json.rows) ? json.rows : [],
+              sources: ["exec_readonly_sql"],
+              engine: json.provider,
+            },
+          ]);
+        }
+        return;
+      }
+
       const res = await fetch("/api/scout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -722,6 +758,36 @@ export function ScoutDashboard() {
         {/* TAB 3: TACTICAL CHAT */}
         {tab === "chat" && (
           <div className="rounded-[16px] border border-[var(--card-border)] bg-[var(--card)] p-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex items-center gap-1 rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] p-1">
+                <button
+                  type="button"
+                  onClick={() => setChatMode("scout")}
+                  className={`rounded-[7px] px-3 py-1 text-[11.5px] font-medium transition ${
+                    chatMode === "scout"
+                      ? "bg-[#ff6a00]/15 text-[#ff8c42]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                  }`}
+                >
+                  Quick Scout
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChatMode("sql")}
+                  className={`rounded-[7px] px-3 py-1 text-[11.5px] font-medium transition ${
+                    chatMode === "sql"
+                      ? "bg-gradient-to-r from-[#ff6a00] to-[#ff8c42] text-white"
+                      : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                  }`}
+                >
+                  Ask SQL (AI)
+                </button>
+              </div>
+              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--text-faint)]">
+                {chatMode === "sql" ? "Routes to POST /api/ask-crease" : "Routes to POST /api/scout"}
+              </span>
+            </div>
+
             <div className="mb-4 flex flex-wrap gap-2">
               {STARTER_QUESTIONS.map((sq) => (
                 <button
@@ -746,6 +812,39 @@ export function ScoutDashboard() {
                   }`}
                 >
                   <p>{msg.text}</p>
+                  {msg.sql && (
+                    <pre className="mt-2.5 overflow-x-auto rounded-[10px] border border-[var(--card-border)] bg-[var(--card)] p-3 font-mono text-[11px] leading-snug text-[#ff8c42]">
+                      {msg.sql}
+                    </pre>
+                  )}
+                  {msg.rows && msg.rows.length > 0 && (
+                    <div className="mt-2.5 overflow-x-auto rounded-[10px] border border-[var(--card-border)] bg-[var(--card)]">
+                      <table className="w-full text-left text-[11.5px]">
+                        <thead className="border-b border-[var(--card-border)] font-mono text-[9.5px] uppercase tracking-[0.08em] text-[var(--text-faint)]">
+                          <tr>
+                            {Object.keys(msg.rows[0]).map((col) => (
+                              <th key={col} className="whitespace-nowrap px-3 py-2">
+                                {col}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[var(--card-border)]/50">
+                          {msg.rows.slice(0, 20).map((row, rIdx) => (
+                            <tr key={rIdx}>
+                              {Object.keys(msg.rows![0]).map((col) => (
+                                <td key={col} className="whitespace-nowrap px-3 py-1.5 tabular-nums">
+                                  {row[col] === null || row[col] === undefined
+                                    ? "—"
+                                    : String(row[col])}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                   {msg.metrics && msg.metrics.length > 0 && (
                     <div className="mt-2.5 flex flex-wrap gap-2">
                       {msg.metrics.map((chip) => (

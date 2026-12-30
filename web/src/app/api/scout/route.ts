@@ -238,13 +238,22 @@ export async function POST(request: NextRequest) {
 
   const body = await request.json().catch(() => ({}));
   const question = String(body?.question || "").trim();
-  const format = String(body?.format || "T20").toUpperCase();
+  const dropdownFormat = String(body?.format || "T20").toUpperCase();
 
   if (!question) {
     return NextResponse.json({ error: "Please enter a cricket question." }, { status: 400 });
   }
 
   const qLower = question.toLowerCase();
+
+  // Detect format directly from the question text before falling back to the UI dropdown
+  const format = /\btests?\b/.test(qLower)
+    ? "TEST"
+    : /\bodis?\b|one[- ]day/.test(qLower)
+    ? "ODI"
+    : /\bt20s?\b|it20/.test(qLower)
+    ? "T20"
+    : dropdownFormat;
 
   // Pull compact pre-calculated context from all 4 Supabase views
   const [playersRes, teamsRes, venueStatsRes, venueBiasRes] = await Promise.all([
@@ -342,8 +351,188 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ answer: llm.text, sources, metrics, engine: llm.provider });
   }
 
-  // Built-in deterministic Q&A engine grounded directly on the 4 views
+  // Built-in deterministic Q&A engine grounded directly on the 4 views + team-filtered innings
   let answer = "";
+
+  const asksForBatter = /\b(batters?|batsman|batsmen|batting|run[- ]?scorer|most runs|top runs|highest runs)\b/.test(qLower);
+  const asksForBowler = /\b(bowlers?|bowling|wicket[- ]?taker|most wickets|top wickets|econ(?:omy)?)\b/.test(qLower);
+  const asksForBestOrList = /\b(best|top|highest|most|leading|who|rank|number\s*1|#1)\b/.test(qLower);
+  const asksForDeath = /\b(death|final overs?|last overs?|16[-–]20|16\+)\b/.test(qLower);
+
+  // Bowler death-overs / general bowling leaderboard (no team required)
+  if (asksForBowler && !asksForBatter && matchedTeams.length === 0) {
+    if (asksForDeath) {
+      const minOver = format === "ODI" ? 41 : 16;
+      const boRes = await safeSelect<{
+        bowler: string;
+        over_number: number;
+        balls: number;
+        runs: number;
+        wickets: number;
+      }>(
+        supabase
+          .from("cricsheet_bowler_overs")
+          .select("bowler,over_number,balls,runs,wickets")
+          .eq("format", format)
+          .gte("over_number", minOver)
+          .limit(3000)
+      );
+      const agg = new Map<string, { balls: number; runs: number; wkts: number }>();
+      for (const r of boRes.rows) {
+        const cur = agg.get(r.bowler) || { balls: 0, runs: 0, wkts: 0 };
+        cur.balls += r.balls || 0;
+        cur.runs += r.runs || 0;
+        cur.wkts += r.wickets || 0;
+        agg.set(r.bowler, cur);
+      }
+      const top = Array.from(agg.entries())
+        .filter(([, s]) => s.balls >= (format === "T20" ? 18 : 24))
+        .map(([bowler, s]) => ({
+          bowler,
+          balls: s.balls,
+          wkts: s.wkts,
+          econ: Number(((s.runs * 6) / s.balls).toFixed(2)),
+        }))
+        .sort((a, b) => b.wkts - a.wkts || a.econ - b.econ)
+        .slice(0, 5);
+
+      if (top.length > 0) {
+        sources.push("cricsheet_bowler_overs");
+        answer = `Top ${format} death-overs bowlers (overs ${minOver}+): ${top
+          .map((p, i) => `${i + 1}. ${p.bowler} (${p.wkts} wkts, econ ${p.econ}, ${p.balls}b)`)
+          .join(" • ")}.`;
+        top.slice(0, 3).forEach((p) => metrics.push({ label: p.bowler, value: `${p.wkts}w · ${p.econ}` }));
+        return NextResponse.json({ answer, sources, metrics, engine: "engine" });
+      }
+    }
+
+    // Overall bowlers leaderboard from cricsheet_player_innings
+    const bRes = await safeSelect<{
+      player: string;
+      bowl_balls: number;
+      bowl_runs: number;
+      bowl_wickets: number;
+    }>(
+      supabase
+        .from("cricsheet_player_innings")
+        .select("player,bowl_balls,bowl_runs,bowl_wickets")
+        .eq("match_type", format)
+        .gt("bowl_balls", 0)
+        .limit(5000)
+    );
+    const agg = new Map<string, { balls: number; runs: number; wkts: number }>();
+    for (const r of bRes.rows) {
+      const cur = agg.get(r.player) || { balls: 0, runs: 0, wkts: 0 };
+      cur.balls += r.bowl_balls || 0;
+      cur.runs += r.bowl_runs || 0;
+      cur.wkts += r.bowl_wickets || 0;
+      agg.set(r.player, cur);
+    }
+    const top = Array.from(agg.entries())
+      .filter(([, s]) => s.balls >= 24)
+      .map(([player, s]) => ({
+        player,
+        wkts: s.wkts,
+        econ: Number(((s.runs * 6) / s.balls).toFixed(2)),
+        sr: s.wkts > 0 ? Number((s.balls / s.wkts).toFixed(1)) : null,
+      }))
+      .sort((a, b) => b.wkts - a.wkts || a.econ - b.econ)
+      .slice(0, 5);
+
+    if (top.length > 0) {
+      sources.push("cricsheet_player_innings");
+      answer = `Top ${format} bowlers in your database: ${top
+        .map((p, i) => `${i + 1}. ${p.player} (${p.wkts} wkts, econ ${p.econ}, SR ${p.sr ?? "—"})`)
+        .join(" • ")}.`;
+      top.slice(0, 3).forEach((p) => metrics.push({ label: p.player, value: `${p.wkts} wkts` }));
+      return NextResponse.json({ answer, sources, metrics, engine: "engine" });
+    }
+  }
+
+  if (matchedTeams.length === 1 && (asksForBatter || asksForBowler) && asksForBestOrList) {
+    const teamName = matchedTeams[0].team;
+    const rowsRes = await safeSelect<{
+      player: string;
+      bat_runs: number;
+      bat_balls: number;
+      dismissal_kind: string | null;
+      bowl_balls: number;
+      bowl_runs: number;
+      bowl_wickets: number;
+    }>(
+      supabase
+        .from("cricsheet_player_innings")
+        .select("player,bat_runs,bat_balls,dismissal_kind,bowl_balls,bowl_runs,bowl_wickets")
+        .eq("team", teamName)
+        .eq("match_type", format)
+        .limit(5000)
+    );
+
+    const map = new Map<
+      string,
+      { runs: number; balls: number; outs: number; bBalls: number; bRuns: number; bWkts: number }
+    >();
+    for (const r of rowsRes.rows) {
+      const cur = map.get(r.player) || { runs: 0, balls: 0, outs: 0, bBalls: 0, bRuns: 0, bWkts: 0 };
+      cur.runs += r.bat_runs || 0;
+      cur.balls += r.bat_balls || 0;
+      if (
+        r.dismissal_kind &&
+        !["not out", "retired hurt"].includes(r.dismissal_kind.trim().toLowerCase())
+      ) {
+        cur.outs += 1;
+      }
+      cur.bBalls += r.bowl_balls || 0;
+      cur.bRuns += r.bowl_runs || 0;
+      cur.bWkts += r.bowl_wickets || 0;
+      map.set(r.player, cur);
+    }
+
+    sources.push("cricsheet_player_innings");
+    if (asksForBowler && !asksForBatter) {
+      const top = Array.from(map.entries())
+        .filter(([, s]) => s.bBalls > 0)
+        .map(([player, s]) => ({
+          player,
+          wkts: s.bWkts,
+          econ: Number(((s.bRuns * 6) / s.bBalls).toFixed(2)),
+          sr: s.bWkts > 0 ? Number((s.bBalls / s.bWkts).toFixed(1)) : null,
+        }))
+        .sort((a, b) => b.wkts - a.wkts || a.econ - b.econ)
+        .slice(0, 5);
+
+      if (top.length > 0) {
+        answer = `Top ${teamName} ${format} bowlers in your database: ${top
+          .map((p, i) => `${i + 1}. ${p.player} (${p.wkts} wkts, econ ${p.econ}, SR ${p.sr ?? "—"})`)
+          .join(" • ")}.`;
+        top.slice(0, 3).forEach((p) => metrics.push({ label: p.player, value: `${p.wkts} wkts` }));
+      } else {
+        answer = `No ${teamName} ${format} bowling records found in Supabase yet.`;
+      }
+    } else {
+      const top = Array.from(map.entries())
+        .filter(([, s]) => s.balls > 0)
+        .map(([player, s]) => ({
+          player,
+          runs: s.runs,
+          balls: s.balls,
+          avg: s.outs > 0 ? Number((s.runs / s.outs).toFixed(1)) : null,
+          sr: Number(((s.runs / s.balls) * 100).toFixed(1)),
+        }))
+        .sort((a, b) => b.runs - a.runs)
+        .slice(0, 5);
+
+      if (top.length > 0) {
+        answer = `Top ${teamName} ${format} batters in your database: ${top
+          .map((p, i) => `${i + 1}. ${p.player} (${p.runs} runs, avg ${p.avg ?? "—"}, SR ${p.sr})`)
+          .join(" • ")}.`;
+        top.slice(0, 3).forEach((p) => metrics.push({ label: p.player, value: `${p.runs} runs` }));
+      } else {
+        answer = `No ${teamName} ${format} batting records found in Supabase yet.`;
+      }
+    }
+    return NextResponse.json({ answer, sources, metrics, engine: "engine" });
+  }
 
   if (matchedPlayers.length > 0 && matchedTeams.length === 0) {
     const p = matchedPlayers[0];

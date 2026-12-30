@@ -364,6 +364,24 @@ STEP 26: DELIVERY-LEVEL ANALYTICS (MATCHUPS, ENTRY POINTS & OVER HEATMAP)
 - Built web/src/app/api/deliveries/route.ts and web/src/components/DeliveryLabPanel.tsx
   mounted as the "Matchups & Heatmap" tab in /lab.
 
+STEP 27: /api/ask-crease TEXT-TO-SQL SERVERLESS ENDPOINT
+- Created ask_crease_rpc.sql defining public.exec_readonly_sql(query_text text) with
+  SECURITY INVOKER, transaction_read_only = on, 5s statement_timeout, comment stripping,
+  single-statement enforcement, keyword blocklist, and 100-row JSONB cap.
+- Created web/src/app/api/ask-crease/route.ts (Next.js App Router Node.js route):
+  - Accepts POST { question } (or { query }), translates to strict SELECT via
+    GEMINI_API_KEY (gemini-2.0-flash) or OPENAI_API_KEY (gpt-4o-mini).
+  - Enforces server-side allowlist across all 11 Crease Pulse tables/views,
+    executes safely through supabase.rpc('exec_readonly_sql'), returns { sql, rows, rowCount }.
+
+STEP 28: FIXED /SCOUT TEAM-BATTER ROUTING & ADDED "ASK SQL (AI)" MODE
+- Fixed POST /api/scout to detect format directly from the question text (TEST/ODI/T20)
+  and answer team + batter/bowler ranking questions (e.g. "best batter for India in Test")
+  from cricsheet_player_innings before falling back to team phase RPO.
+- Verified public.exec_readonly_sql is live in Supabase.
+- Added "Quick Scout" vs "Ask SQL (AI)" mode toggle in ScoutDashboard.tsx so users can
+  query POST /api/ask-crease directly and inspect the generated SQL + result table in chat.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
