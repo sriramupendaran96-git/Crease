@@ -257,6 +257,16 @@ STEP 16: SMART LIVE-ONLY FAILOVER (SPORTMONKS <-> CRICKETDATA; CRICSHEET FOR ANA
 - Updated .github/workflows/sync-cricket.yml to run `python sync_cricket.py --provider smart --cd-scorecards 1`
   every 2 hours (only 12-24 hits/day max on CricketData; graceful green failover if capped).
 
+STEP 17: BROADCAST UI REFINEMENT (STICKY NAVBAR, SPOTLIGHT BANNER & SHARP CARDS)
+- Created shared sticky top navigation bar (web/src/components/AppNavbar.tsx) pinned across
+  all 3 modules (/, /analysis, /players) with logo, segmented nav pills (Live Center |
+  Pacing & Teams | Players), Refresh button, and Day/Night theme toggle.
+- Replaced tall hero card on / with a compact Match Spotlight banner highlighting the top
+  live or featured finished match with big tabular scores and one-click Open Scorecard CTA.
+- Refined MatchCard.tsx with tighter spacing, bolder score numerals, subtle gold winner
+  indicator dot, and Full Scorecard badge.
+- Aligned AnalyticsDashboard.tsx and PlayersDashboard.tsx to use the same shared AppNavbar.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

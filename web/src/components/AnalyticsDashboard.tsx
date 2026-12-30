@@ -24,8 +24,7 @@ import {
   LEAGUE_LABELS,
   PlayerInningRow,
 } from "@/lib/analysis";
-import { CreaseLogo } from "./CreaseLogo";
-import { ThemeToggle } from "./ThemeToggle";
+import { AppNavbar } from "./AppNavbar";
 
 type AnalysisTab = "pacing" | "teams" | "players" | "grounds";
 
@@ -374,70 +373,41 @@ export function AnalyticsDashboard({
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8">
-      {/* Header */}
-      <header className="sheen-card mb-6 rounded-3xl border border-white/75 bg-white/80 p-6 shadow-[0_18px_46px_-26px_rgba(15,23,42,0.38),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl dark:border-blue-300/20 dark:bg-[#0b1834]/74">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
-            <CreaseLogo className="h-14 w-14 shrink-0 drop-shadow-[0_8px_18px_rgba(30,58,138,0.4)]" />
+    <>
+      <AppNavbar />
+      <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:px-8">
+        {/* Compact Title & League Filter Bar */}
+        <header className="mb-5 flex flex-col gap-3 rounded-2xl border border-white/75 bg-white/80 p-4 shadow-sm backdrop-blur-xl dark:border-blue-300/20 dark:bg-[#0b1834]/74">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
-              <h1 className="text-3xl font-bold tracking-tight text-blue-950 sm:text-4xl dark:text-white">
-                Crease{" "}
-                <span className="bg-gradient-to-r from-blue-800 via-blue-600 to-amber-500 bg-clip-text text-transparent dark:from-blue-300 dark:via-sky-300 dark:to-amber-300">
-                  Pulse Analytics
-                </span>
+              <h1 className="text-xl font-extrabold tracking-tight text-blue-950 dark:text-white">
+                Pacing &amp; Team Intelligence
               </h1>
-              <p className="mt-1 text-sm text-slate-600 dark:text-blue-100/80">
-                Historical phase pacing, team strengths, player splits &amp; ground
-                intelligence.
+              <p className="text-xs text-slate-600 dark:text-blue-200/75">
+                Historical phase pacing, team strengths &amp; ground analytics from Cricsheet.
               </p>
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href="/"
-              className="key-pill inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/90 px-3.5 py-2 text-xs font-semibold text-blue-950 dark:border-blue-300/20 dark:bg-blue-950/70 dark:text-blue-100"
-            >
-              <Radio className="h-3.5 w-3.5 text-amber-500" />
-              Live Center
-            </Link>
-            <span className="key-pill key-pill-active inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-blue-600 to-blue-900 px-3.5 py-2 text-xs font-semibold text-white dark:from-amber-400 dark:to-amber-600 dark:text-blue-950">
-              <BarChart3 className="h-3.5 w-3.5" />
-              Pacing &amp; Teams
-            </span>
-            <Link
-              href="/players"
-              className="key-pill inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/90 px-3.5 py-2 text-xs font-semibold text-blue-950 dark:border-blue-300/20 dark:bg-blue-950/70 dark:text-blue-100"
-            >
-              <Users className="h-3.5 w-3.5 text-blue-600 dark:text-blue-300" />
-              Players
-            </Link>
-            <ThemeToggle />
+          <div className="flex flex-wrap gap-1.5">
+            {leagues.map((lg) => {
+              const active = leagueFilter === lg;
+              return (
+                <button
+                  key={lg}
+                  type="button"
+                  onClick={() => setLeagueFilter(lg)}
+                  className={`key-pill rounded-full px-3 py-1 text-[11px] font-semibold ${
+                    active
+                      ? "border border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-400/60 dark:bg-amber-400/20 dark:text-amber-200"
+                      : "border border-white/75 bg-white/82 text-slate-700 dark:border-blue-300/15 dark:bg-[#060f24]/70 dark:text-blue-200"
+                  }`}
+                >
+                  {LEAGUE_LABELS[lg] || lg.toUpperCase()}
+                </button>
+              );
+            })}
           </div>
-        </div>
-
-        {/* League Pills */}
-        <div className="mt-5 flex flex-wrap gap-1.5">
-          {leagues.map((lg) => {
-            const active = leagueFilter === lg;
-            return (
-              <button
-                key={lg}
-                type="button"
-                onClick={() => setLeagueFilter(lg)}
-                className={`key-pill rounded-full px-3 py-1 text-[11px] font-semibold ${
-                  active
-                    ? "border border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-400/60 dark:bg-amber-400/20 dark:text-amber-200"
-                    : "border border-white/75 bg-white/82 text-slate-700 dark:border-blue-300/15 dark:bg-[#060f24]/70 dark:text-blue-200"
-                }`}
-              >
-                {LEAGUE_LABELS[lg] || lg.toUpperCase()}
-              </button>
-            );
-          })}
-        </div>
-      </header>
+        </header>
 
       {initialError && (
         <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-100">
@@ -894,6 +864,7 @@ export function AnalyticsDashboard({
           })}
         </div>
       )}
-    </div>
+      </main>
+    </>
   );
 }
