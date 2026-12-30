@@ -297,6 +297,19 @@ STEP 20: SPARK SLATE-OBSIDIAN & ELECTRIC ORANGE REFINEMENT
 - Updated globals.css, layout.tsx, CreaseLogo.tsx, icon.svg, AppNavbar.tsx, Scoreboard.tsx,
   MatchCard.tsx, and MatchDetailModal.tsx.
 
+STEP 21: VENUE BIAS INDEX, BOWLER-TYPE VIEW & SPORTMONKS CLASSIFIER
+- Created PostgreSQL views in Supabase:
+  - public.venue_bias_index: groups cricsheet_matches by (venue, format), computes
+    match-weighted global average total runs per format, and outputs Venue Bias Index ratio.
+  - public.player_bowling_styles + public.venue_bowler_type_stats: maps bowler names to
+    'pace' or 'spin' and aggregates balls, runs_conceded, wickets, runs_per_over,
+    strike_rate (balls/wicket), and wicket_pct per (venue, format, bowler_type).
+- Built d:\Crease\classify_bowlers.py to auto-classify Cricsheet bowlers using Sportmonks
+  /players + /countries with gender/team/position disambiguation, Sri Lankan multi-initial
+  matching, and automatic x-ratelimit-remaining stopping (resumable across hourly windows).
+- Initial run classified & upserted 139 top bowlers (79 pace, 60 spin), covering
+  63,465 / 114,465 legal balls (55.4%) in public.player_bowling_styles.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
