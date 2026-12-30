@@ -274,6 +274,19 @@ STEP 18: LUXURY MIDNIGHT VELVET SAPPHIRE & BURNISHED CHAMPAGNE GOLD PALETTE
 - Updated CreaseLogo.tsx, app/icon.svg, stadium Day/Night atmospheric grading, sweeping
   champagne-gold reflection beam, and gilded tactile hover/active shadows.
 
+STEP 19: EDITORIAL GLASS REDESIGN (MATCHING DATABRICKS-DEEP-DIVE.HTML REFERENCE)
+- Re-architected web/src/app/globals.css, layout.tsx, CreaseLogo.tsx, icon.svg, ThemeToggle.tsx,
+  AppNavbar.tsx, MatchCard.tsx, MatchDetailModal.tsx, and Scoreboard.tsx to match the exact
+  reference design system:
+  - Dark mode (default): Obsidian charcoal #0f0f12, hairline glass rgba(255,255,255,0.042),
+    #f5f5f7 crisp text, #9b9ba6 muted labels.
+  - Light mode: Warm alabaster #fafaf8, deep ink #111113, hairline rgba(15,15,18,0.09).
+  - Signature vermilion accent: #ff3621 -> #ff6b35 across active indicators, live beacons,
+    winner dots, logo bails/ball, and scorecard highlights.
+  - Subtle 32px architectural grid backdrop + whisper-soft stadium silhouette watermark.
+  - Monospace uppercase micro-labels (tracking-[0.12em]), tight editorial tracking, shimmer sweeps.
+- Applied seamlessly across /, /analysis, and /players via shared CSS tokens & AppNavbar.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

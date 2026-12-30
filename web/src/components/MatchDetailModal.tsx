@@ -21,7 +21,6 @@ function shortInningLabel(title: string, inningNum: number): string {
 
 export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
   const scorecard = match.raw_payload?.scorecard || [];
-  // Default directly to 1st innings when a full scorecard exists, else Summary
   const [selectedTab, setSelectedTab] = useState<string>(
     scorecard.length > 0 ? `inn-${scorecard[0].inning}` : "summary"
   );
@@ -37,7 +36,6 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
   const runs = [...(match.runs || [])].sort((a, b) => (a.inning ?? 0) - (b.inning ?? 0));
   const activeInning = scorecard.find((s) => `inn-${s.inning}` === selectedTab);
 
-  // Determine opposing bowling team label cleanly for the innings header
   const bowlingTeamLabel = (() => {
     if (!activeInning) return "Bowling";
     const titleLower = activeInning.title.toLowerCase();
@@ -60,47 +58,45 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-blue-950/55 p-4 backdrop-blur-sm dark:bg-black/75"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-blue-200 bg-white shadow-2xl dark:border-blue-300/20 dark:bg-[#0b1834]"
+        className="relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-[20px] border border-[var(--card-border)] bg-[var(--bg-soft)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="h-1.5 w-full shrink-0 bg-gradient-to-r from-blue-800 via-blue-500 to-amber-400" />
-
-        {/* Sticky Modal Header */}
-        <div className="relative shrink-0 border-b border-blue-100 px-6 pb-4 pt-5 dark:border-blue-300/15">
+        {/* Modal Header */}
+        <div className="relative shrink-0 border-b border-[var(--card-border)] px-6 pb-4 pt-5">
           <button
             type="button"
             onClick={onClose}
-            className="absolute right-4 top-4 rounded-full border border-blue-100 bg-blue-50 p-1.5 text-blue-800 transition hover:bg-blue-100 dark:border-blue-300/20 dark:bg-blue-950 dark:text-blue-200 dark:hover:bg-blue-900"
+            className="absolute right-4 top-4 rounded-[9px] border border-[var(--card-border)] bg-[var(--card)] p-1.5 text-[var(--text-muted)] transition hover:text-[var(--text)]"
             aria-label="Close details"
           >
             <X className="h-4 w-4" />
           </button>
 
-          <p className="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
-            {match.league_name} {match.round ? `• ${match.round}` : ""}
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#ff3621]">
+            {match.league_name} {match.round ? `· ${match.round}` : ""}
           </p>
-          <h2 className="mt-1 pr-10 text-xl font-bold text-blue-950 dark:text-white">
+          <h2 className="mt-1 pr-10 text-[20px] font-semibold tracking-[-0.02em] text-[var(--text)]">
             {match.localteam_name} vs {match.visitorteam_name}
           </h2>
-          <p className="mt-1 text-sm font-semibold text-amber-700 dark:text-amber-300">
+          <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">
             {match.note || (match.status === "NS" ? "Match scheduled" : match.status)}
           </p>
 
-          {/* Summary + Per-Innings Scorecard Tabs */}
-          <div className="mt-4 flex flex-wrap gap-2">
+          {/* Segmented Innings Tabs */}
+          <div className="mt-4 inline-flex flex-wrap gap-1 rounded-[11px] border border-[var(--card-border)] bg-[var(--card)] p-1">
             <button
               type="button"
               onClick={() => setSelectedTab("summary")}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-[8px] px-3 py-1 text-[11.5px] font-medium transition ${
                 selectedTab === "summary"
-                  ? "bg-gradient-to-b from-blue-600 to-blue-900 text-white shadow-sm dark:from-amber-400 dark:to-amber-600 dark:text-blue-950"
-                  : "border border-blue-200 bg-blue-50/70 text-blue-900 hover:bg-blue-100 dark:border-blue-300/20 dark:bg-blue-950/60 dark:text-blue-100 dark:hover:bg-blue-900/70"
+                  ? "bg-[var(--text)] text-[var(--bg)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text)]"
               }`}
             >
               Summary
@@ -114,19 +110,17 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
                   key={key}
                   type="button"
                   onClick={() => setSelectedTab(key)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1 text-[11.5px] font-medium transition ${
                     active
-                      ? "bg-gradient-to-b from-blue-600 to-blue-900 text-white shadow-sm dark:from-amber-400 dark:to-amber-600 dark:text-blue-950"
-                      : "border border-blue-200 bg-blue-50/70 text-blue-900 hover:bg-blue-100 dark:border-blue-300/20 dark:bg-blue-950/60 dark:text-blue-100 dark:hover:bg-blue-900/70"
+                      ? "bg-[var(--text)] text-[var(--bg)]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text)]"
                   }`}
                 >
                   <span>{shortInningLabel(inn.title, inn.inning)}</span>
                   {inn.score !== null && inn.score !== undefined && (
                     <span
-                      className={`font-mono text-[10.5px] tabular-nums ${
-                        active
-                          ? "text-amber-200 dark:text-blue-950/80"
-                          : "text-amber-700 dark:text-amber-300"
+                      className={`font-mono text-[10px] tabular-nums ${
+                        active ? "text-[#ff6b35]" : "text-[#ff3621]"
                       }`}
                     >
                       {inn.score}/{inn.wickets ?? 0}
@@ -142,9 +136,9 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
         <div className="overflow-y-auto px-6 py-5">
           {selectedTab === "summary" && (
             <>
-              <div className="grid gap-2.5 rounded-2xl border border-blue-100 bg-blue-50/70 p-4 text-xs text-slate-700 sm:grid-cols-2 dark:border-blue-300/15 dark:bg-[#060f24]/80 dark:text-blue-100">
+              <div className="grid gap-2.5 rounded-[14px] border border-[var(--card-border)] bg-[var(--card)] p-4 text-[12px] text-[var(--text-muted)] sm:grid-cols-2">
                 <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-blue-600 dark:text-blue-300" />
+                  <Calendar className="h-3.5 w-3.5 text-[#ff3621]" />
                   <span>
                     {match.starting_at
                       ? new Date(match.starting_at).toLocaleString()
@@ -152,30 +146,30 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-amber-500 dark:text-amber-400" />
+                  <MapPin className="h-3.5 w-3.5 text-[#ff3621]" />
                   <span className="truncate">
                     {[match.venue_name, match.venue_city].filter(Boolean).join(", ") ||
                       "Venue TBD"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  <span>Match ID: {match.match_id}</span>
+                  <ShieldCheck className="h-3.5 w-3.5 text-[var(--text-faint)]" />
+                  <span className="font-mono text-[11px]">ID: {match.match_id}</span>
                 </div>
-                <div className="text-slate-500 dark:text-blue-200/70">
-                  Format:{" "}
-                  <span className="font-semibold text-blue-950 dark:text-white">
+                <div className="font-mono text-[11px]">
+                  FORMAT:{" "}
+                  <span className="font-semibold text-[var(--text)]">
                     {match.match_type || "T20"}
                   </span>
                 </div>
               </div>
 
               <div className="mt-5">
-                <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+                <h3 className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
                   Innings Summary
                 </h3>
                 {runs.length === 0 ? (
-                  <p className="rounded-2xl border border-dashed border-blue-200 bg-blue-50/40 px-4 py-6 text-center text-sm text-slate-600 dark:border-blue-300/20 dark:bg-blue-950/30 dark:text-blue-200">
+                  <p className="rounded-[14px] border border-dashed border-[var(--card-border)] px-4 py-6 text-center text-[12px] text-[var(--text-muted)]">
                     Innings data has not been recorded yet for this fixture.
                   </p>
                 ) : (
@@ -189,27 +183,27 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
                       return (
                         <div
                           key={entry.id ?? idx}
-                          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-white px-4 py-3 shadow-sm dark:border-blue-300/15 dark:bg-blue-950/60"
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--card-border)] bg-[var(--card)] px-4 py-3"
                         >
                           <div>
-                            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-blue-200/70">
+                            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-faint)]">
                               Innings {entry.inning ?? idx + 1}
                             </p>
-                            <p className="text-sm font-semibold text-blue-950 dark:text-white">
+                            <p className="text-[14px] font-semibold text-[var(--text)]">
                               {(entry.team_id && teamMap.get(entry.team_id)) || "Team"}
                             </p>
-                            <div className="mt-0.5 flex flex-wrap gap-2 text-[11px] text-slate-500 dark:text-blue-200/70">
-                              {rr && <span>RR: {rr}</span>}
+                            <div className="mt-0.5 flex flex-wrap gap-2 font-mono text-[10.5px] text-[var(--text-muted)]">
+                              {rr && <span>RR {rr}</span>}
                               {powerplays.length > 0 && (
-                                <span>PP: {powerplays.join(", ")}</span>
+                                <span>PP {powerplays.join(", ")}</span>
                               )}
                             </div>
                           </div>
                           <div className="text-right tabular-nums">
-                            <p className="font-mono text-lg font-bold text-amber-600 dark:text-amber-300">
+                            <p className="font-mono text-[20px] font-semibold text-[#ff3621]">
                               {entry.score ?? 0}/{entry.wickets ?? 0}
                             </p>
-                            <p className="text-xs text-slate-500 dark:text-blue-200/70">
+                            <p className="font-mono text-[10.5px] text-[var(--text-faint)]">
                               {entry.overs ?? 0} overs
                             </p>
                           </div>
@@ -223,28 +217,28 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
           )}
 
           {activeInning && (
-            <div className="space-y-5">
-              {/* Batting Scorecard */}
-              <div className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm dark:border-blue-300/15 dark:bg-[#060f24]/70">
-                <div className="flex items-center justify-between bg-blue-50 px-4 py-2.5 dark:bg-blue-950/85">
-                  <h4 className="text-xs font-bold text-blue-950 dark:text-white">
-                    {activeInning.title} — Batting
+            <div className="space-y-4">
+              {/* Batting Table */}
+              <div className="overflow-hidden rounded-[14px] border border-[var(--card-border)] bg-[var(--card)]">
+                <div className="flex items-center justify-between border-b border-[var(--card-border)] px-4 py-2.5">
+                  <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[var(--text)]">
+                    {activeInning.title} · Batting
                   </h4>
                   {activeInning.score !== null && activeInning.score !== undefined && (
-                    <span className="font-mono text-xs font-bold text-amber-700 tabular-nums dark:text-amber-300">
+                    <span className="font-mono text-[12px] font-semibold text-[#ff3621] tabular-nums">
                       {activeInning.score}/{activeInning.wickets ?? 0} ({activeInning.overs ?? 0} ov)
                     </span>
                   )}
                 </div>
 
                 {activeInning.batting.length === 0 ? (
-                  <p className="px-4 py-6 text-center text-xs text-slate-500 dark:text-blue-200/70">
+                  <p className="px-4 py-6 text-center text-[12px] text-[var(--text-muted)]">
                     Batting scorecard not available yet.
                   </p>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead className="border-b border-blue-100 text-[10.5px] uppercase tracking-wider text-slate-500 dark:border-blue-300/10 dark:text-blue-200/65">
+                    <table className="w-full text-left text-[12px]">
+                      <thead className="border-b border-[var(--card-border)] font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-faint)]">
                         <tr>
                           <th className="px-4 py-2">Batter</th>
                           <th className="px-2 py-2 text-right">R</th>
@@ -254,30 +248,28 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
                           <th className="px-4 py-2 text-right">SR</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-blue-50 dark:divide-blue-300/10">
+                      <tbody className="divide-y divide-[var(--card-border)]">
                         {activeInning.batting.map((b, i) => (
                           <tr key={`${b.name}-${i}`}>
                             <td className="px-4 py-2.5">
-                              <p className="font-semibold text-blue-950 dark:text-white">
-                                {b.name}
-                              </p>
-                              <p className="text-[10.5px] text-slate-500 dark:text-blue-200/60">
+                              <p className="font-medium text-[var(--text)]">{b.name}</p>
+                              <p className="text-[10.5px] text-[var(--text-muted)]">
                                 {b.dismissal}
                               </p>
                             </td>
-                            <td className="px-2 py-2.5 text-right font-mono font-bold text-blue-950 tabular-nums dark:text-amber-300">
+                            <td className="px-2 py-2.5 text-right font-mono font-semibold text-[var(--text)] tabular-nums">
                               {b.runs}
                             </td>
-                            <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-blue-100">
+                            <td className="px-2 py-2.5 text-right font-mono text-[var(--text-muted)] tabular-nums">
                               {b.balls}
                             </td>
-                            <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-blue-100">
+                            <td className="px-2 py-2.5 text-right font-mono text-[var(--text-muted)] tabular-nums">
                               {b.fours}
                             </td>
-                            <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-blue-100">
+                            <td className="px-2 py-2.5 text-right font-mono text-[var(--text-muted)] tabular-nums">
                               {b.sixes}
                             </td>
-                            <td className="px-4 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-blue-100">
+                            <td className="px-4 py-2.5 text-right font-mono text-[var(--text-muted)] tabular-nums">
                               {b.sr}
                             </td>
                           </tr>
@@ -288,22 +280,22 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
                 )}
               </div>
 
-              {/* Opposing Team Bowling Scorecard right below */}
-              <div className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm dark:border-blue-300/15 dark:bg-[#060f24]/70">
-                <div className="bg-amber-50/80 px-4 py-2.5 dark:bg-amber-500/15">
-                  <h4 className="text-xs font-bold text-blue-950 dark:text-amber-200">
+              {/* Opposing Bowling Table */}
+              <div className="overflow-hidden rounded-[14px] border border-[var(--card-border)] bg-[var(--card)]">
+                <div className="border-b border-[var(--card-border)] bg-[var(--accent-soft)] px-4 py-2.5">
+                  <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#ff3621]">
                     {bowlingTeamLabel}
                   </h4>
                 </div>
 
                 {activeInning.bowling.length === 0 ? (
-                  <p className="px-4 py-6 text-center text-xs text-slate-500 dark:text-blue-200/70">
+                  <p className="px-4 py-6 text-center text-[12px] text-[var(--text-muted)]">
                     Bowling figures not available yet.
                   </p>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead className="border-b border-blue-100 text-[10.5px] uppercase tracking-wider text-slate-500 dark:border-blue-300/10 dark:text-blue-200/65">
+                    <table className="w-full text-left text-[12px]">
+                      <thead className="border-b border-[var(--card-border)] font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-faint)]">
                         <tr>
                           <th className="px-4 py-2">Bowler</th>
                           <th className="px-2 py-2 text-right">O</th>
@@ -313,25 +305,25 @@ export function MatchDetailModal({ match, onClose }: MatchDetailModalProps) {
                           <th className="px-4 py-2 text-right">Econ</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-blue-50 dark:divide-blue-300/10">
+                      <tbody className="divide-y divide-[var(--card-border)]">
                         {activeInning.bowling.map((bw, i) => (
                           <tr key={`${bw.name}-${i}`}>
-                            <td className="px-4 py-2.5 font-semibold text-blue-950 dark:text-white">
+                            <td className="px-4 py-2.5 font-medium text-[var(--text)]">
                               {bw.name}
                             </td>
-                            <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-blue-100">
+                            <td className="px-2 py-2.5 text-right font-mono text-[var(--text-muted)] tabular-nums">
                               {bw.overs}
                             </td>
-                            <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-blue-100">
+                            <td className="px-2 py-2.5 text-right font-mono text-[var(--text-muted)] tabular-nums">
                               {bw.maidens}
                             </td>
-                            <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-blue-100">
+                            <td className="px-2 py-2.5 text-right font-mono text-[var(--text-muted)] tabular-nums">
                               {bw.runs}
                             </td>
-                            <td className="px-2 py-2.5 text-right font-mono font-bold text-blue-700 tabular-nums dark:text-amber-300">
+                            <td className="px-2 py-2.5 text-right font-mono font-semibold text-[#ff3621] tabular-nums">
                               {bw.wickets}
                             </td>
-                            <td className="px-4 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-blue-100">
+                            <td className="px-4 py-2.5 text-right font-mono text-[var(--text-muted)] tabular-nums">
                               {bw.economy}
                             </td>
                           </tr>

@@ -22,55 +22,49 @@ export function AppNavbar({ onRefresh, isRefreshing, lastUpdated }: AppNavbarPro
   const pathname = usePathname();
 
   return (
-    <nav className="sticky top-0 z-40 border-b border-white/60 bg-white/76 shadow-[0_6px_28px_-18px_rgba(15,23,42,0.3)] backdrop-blur-2xl dark:border-blue-300/15 dark:bg-[#071127]/78">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+    <nav className="sticky top-0 z-40 h-[64px] border-b border-[var(--card-border)] bg-[var(--bg)]/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <Link href="/" className="group flex items-center gap-2.5">
-          <CreaseLogo className="h-9 w-9 shrink-0 drop-shadow-[0_4px_12px_rgba(30,58,138,0.35)] transition duration-200 group-hover:scale-105" />
-          <div className="leading-none">
-            <span className="block text-base font-extrabold tracking-tight text-blue-950 dark:text-white">
+          <CreaseLogo className="h-8 w-8 shrink-0 transition duration-200 group-hover:scale-105" />
+          <div className="flex items-baseline gap-2 leading-none">
+            <span className="text-[15px] font-semibold tracking-[-0.025em] text-[var(--text)]">
               Crease{" "}
-              <span className="bg-gradient-to-r from-blue-700 via-blue-500 to-amber-500 bg-clip-text text-transparent dark:from-blue-300 dark:to-amber-300">
-                Pulse
-              </span>
+              <span className="text-[#ff3621]">Pulse</span>
             </span>
-            <span className="hidden text-[10px] font-medium tracking-wide text-slate-500 sm:block dark:text-blue-200/65">
-              Every ball. Every innings. Live.
+            <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-faint)] sm:inline">
+              LIVE
             </span>
           </div>
         </Link>
 
-        {/* Segmented Center Navigation */}
-        <div className="order-3 flex w-full items-center justify-center sm:order-2 sm:w-auto">
-          <div className="inline-flex items-center gap-1 rounded-full border border-blue-200/70 bg-blue-50/75 p-1 backdrop-blur-md dark:border-blue-300/15 dark:bg-[#0b1834]/90">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname?.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                    active
-                      ? "bg-gradient-to-b from-blue-600 to-blue-900 text-white shadow-[0_4px_12px_-4px_rgba(29,78,216,0.65)] dark:from-amber-400 dark:to-amber-600 dark:text-blue-950"
-                      : "text-blue-950/80 hover:bg-white/80 hover:text-blue-950 dark:text-blue-100/80 dark:hover:bg-blue-500/15 dark:hover:text-white"
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </div>
+        {/* Clean Center Pill Navigation */}
+        <div className="hidden items-center gap-1 rounded-[12px] border border-[var(--card-border)] bg-[var(--card)] p-1 md:flex">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active =
+              item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`inline-flex h-7 items-center gap-1.5 rounded-[9px] px-3.5 text-[12px] font-medium transition ${
+                  active
+                    ? "bg-[var(--text)] text-[var(--bg)]"
+                    : "text-[var(--text-muted)] hover:bg-[var(--card-hover)] hover:text-[var(--text)]"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
         </div>
 
-        {/* Actions */}
-        <div className="order-2 flex items-center gap-2 sm:order-3">
+        {/* Right Actions */}
+        <div className="flex items-center gap-2">
           {lastUpdated && (
-            <span className="hidden text-[10.5px] font-medium text-slate-500 lg:inline dark:text-blue-200/60">
+            <span className="hidden font-mono text-[10.5px] text-[var(--text-faint)] lg:inline">
               {lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
             </span>
           )}
@@ -79,18 +73,41 @@ export function AppNavbar({ onRefresh, isRefreshing, lastUpdated }: AppNavbarPro
               type="button"
               onClick={onRefresh}
               disabled={isRefreshing}
-              className="key-pill key-pill-active inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-blue-600 to-blue-900 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:from-blue-500 hover:to-blue-800 disabled:opacity-60 dark:from-amber-400 dark:to-amber-600 dark:text-blue-950"
+              className="inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#ff3621] to-[#ff6b35] px-3.5 text-[12px] font-medium text-white transition hover:opacity-90 disabled:opacity-60"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
               />
               <span className="hidden sm:inline">
-                {isRefreshing ? "Syncing..." : "Refresh"}
+                {isRefreshing ? "Syncing" : "Refresh"}
               </span>
             </button>
           )}
           <ThemeToggle />
         </div>
+      </div>
+
+      {/* Mobile Compact Nav Row */}
+      <div className="flex items-center justify-center gap-1 border-b border-[var(--card-border)] bg-[var(--bg)]/90 px-4 py-1.5 backdrop-blur-xl md:hidden">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const active =
+            item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`inline-flex h-7 items-center gap-1.5 rounded-[8px] px-3 text-[11px] font-medium transition ${
+                active
+                  ? "bg-[var(--text)] text-[var(--bg)]"
+                  : "text-[var(--text-muted)]"
+              }`}
+            >
+              <Icon className="h-3 w-3" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
       </div>
     </nav>
   );

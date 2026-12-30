@@ -21,10 +21,10 @@ const themeInitScript = `
 (function() {
   try {
     var saved = localStorage.getItem('crease-theme');
-    if (saved === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else if (saved === 'light') {
+    if (saved === 'light') {
       document.documentElement.classList.remove('dark');
+    } else {
+      document.documentElement.classList.add('dark');
     }
   } catch (e) {}
 })();
@@ -38,15 +38,15 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${inter.variable} ${jetbrainsMono.variable} dark`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="relative font-sans antialiased selection:bg-amber-300/45 selection:text-blue-950 dark:selection:bg-blue-500/40 dark:selection:text-white">
-        <div aria-hidden="true" className="stadium-backdrop" />
-        <div aria-hidden="true" className="reflection-beam" />
+      <body className="relative font-sans antialiased selection:bg-[#ff3621] selection:text-white">
+        <div aria-hidden="true" className="grid-backdrop" />
+        <div aria-hidden="true" className="stadium-watermark" />
         {children}
       </body>
     </html>

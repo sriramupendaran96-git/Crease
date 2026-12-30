@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
 export function ThemeToggle() {
-  const [isDark, setIsDark] = useState(false);
+  const [isDark, setIsDark] = useState(true);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -32,28 +32,10 @@ export function ThemeToggle() {
       role="switch"
       aria-checked={darkActive}
       aria-label={darkActive ? "Switch to light mode" : "Switch to dark mode"}
-      title={darkActive ? "Switch to Day Match (Light)" : "Switch to Night Match (Dark)"}
-      className="key-pill relative inline-flex h-9 w-[4.5rem] items-center rounded-full border border-slate-200/90 bg-gradient-to-b from-slate-100 to-white p-1 dark:border-white/15 dark:from-[#0f1d2e] dark:to-[#0a1420]"
+      title={darkActive ? "Light mode" : "Dark mode"}
+      className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] border border-[var(--card-border)] bg-[var(--card)] text-[var(--text-muted)] transition hover:border-[var(--card-border-hover)] hover:text-[var(--text)]"
     >
-      <span
-        className={`flex h-7 w-7 items-center justify-center rounded-full shadow-md transition-all duration-300 ease-out ${
-          darkActive
-            ? "translate-x-8 bg-gradient-to-br from-blue-500 to-blue-900 text-amber-300 shadow-blue-500/45"
-            : "translate-x-0 bg-white text-amber-500 shadow-blue-200/80"
-        }`}
-      >
-        {darkActive ? (
-          <Moon className="h-3.5 w-3.5" />
-        ) : (
-          <Sun className="h-3.5 w-3.5" />
-        )}
-      </span>
-      <span className="pointer-events-none absolute right-2 text-slate-400/75 transition-opacity dark:opacity-0">
-        <Moon className="h-3 w-3" />
-      </span>
-      <span className="pointer-events-none absolute left-2 text-amber-300/70 opacity-0 transition-opacity dark:opacity-100">
-        <Sun className="h-3 w-3" />
-      </span>
+      {darkActive ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
     </button>
   );
 }

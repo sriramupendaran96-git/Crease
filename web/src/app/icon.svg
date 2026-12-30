@@ -1,22 +1,15 @@
 <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="cb" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1B3C7F" />
-      <stop offset="52%" stop-color="#0C1D42" />
-      <stop offset="100%" stop-color="#050B18" />
-    </linearGradient>
-    <linearGradient id="cg" x1="18" y1="16" x2="46" y2="16" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F7E8BC" />
-      <stop offset="55%" stop-color="#E6BF5E" />
-      <stop offset="100%" stop-color="#B8861E" />
+    <linearGradient id="ca" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF3621" />
+      <stop offset="100%" stop-color="#FF6B35" />
     </linearGradient>
   </defs>
-  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#cb)" />
-  <rect x="5" y="5" width="54" height="54" rx="15" stroke="url(#cg)" stroke-opacity="0.65" stroke-width="1.5" />
-  <rect x="21" y="21" width="4" height="24" rx="2" fill="#FEFAEE" />
-  <rect x="30" y="19" width="4" height="26" rx="2" fill="#FEFAEE" />
-  <rect x="39" y="21" width="4" height="24" rx="2" fill="#FEFAEE" />
-  <rect x="20" y="16.5" width="11" height="3.2" rx="1.6" fill="url(#cg)" />
-  <rect x="33" y="16.5" width="11" height="3.2" rx="1.6" fill="url(#cg)" />
-  <circle cx="47" cy="27.5" r="6.5" fill="url(#cg)" stroke="#FEFAEE" stroke-width="1.5" />
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#16161B" />
+  <rect x="21" y="21" width="3.8" height="24" rx="1.9" fill="#F5F5F7" />
+  <rect x="30.1" y="18.5" width="3.8" height="26.5" rx="1.9" fill="#F5F5F7" />
+  <rect x="39.2" y="21" width="3.8" height="24" rx="1.9" fill="#F5F5F7" />
+  <rect x="19.5" y="16" width="11.5" height="3" rx="1.5" fill="url(#ca)" />
+  <rect x="33" y="16" width="11.5" height="3" rx="1.5" fill="url(#ca)" />
+  <circle cx="47.5" cy="27.5" r="6" fill="url(#ca)" stroke="#16161B" stroke-width="1.5" />
 </svg>

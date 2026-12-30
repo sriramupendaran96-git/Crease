@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, MapPin, Trophy } from "lucide-react";
+import { Calendar, MapPin } from "lucide-react";
 import { MatchRecord, RunEntry } from "@/lib/types";
 
 interface MatchCardProps {
@@ -40,8 +40,7 @@ function formatScore(run?: RunEntry): string {
 
 function formatDate(iso: string | null): string {
   if (!iso) return "TBD";
-  const date = new Date(iso);
-  return date.toLocaleString(undefined, {
+  return new Date(iso).toLocaleString(undefined, {
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -74,12 +73,12 @@ function TeamBadge({
       <img
         src={imagePath}
         alt={name || initials}
-        className="h-9 w-9 shrink-0 rounded-full border border-blue-200/80 bg-white object-cover shadow-sm transition duration-200 group-hover:scale-105 group-hover:border-amber-400 dark:border-blue-400/25 dark:bg-slate-900"
+        className="h-8 w-8 shrink-0 rounded-[10px] border border-[var(--card-border)] bg-white object-cover"
       />
     );
   }
   return (
-    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-blue-200 bg-gradient-to-br from-blue-50 to-white text-[11px] font-bold tracking-wide text-blue-900 shadow-sm transition duration-200 group-hover:scale-105 dark:border-blue-400/30 dark:from-blue-500/25 dark:to-slate-950 dark:text-amber-200">
+    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-[var(--card-border)] bg-[var(--card)] font-mono text-[10px] font-semibold tracking-wider text-[var(--text)]">
       {initials}
     </div>
   );
@@ -100,55 +99,38 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
     <button
       type="button"
       onClick={() => onSelect(match)}
-      style={{ animationDelay: `${Math.min(index * 30, 240)}ms` }}
-      className="sheen-card animate-card-in group relative flex w-full flex-col rounded-2xl border border-white/80 bg-white/84 p-4 text-left shadow-[0_10px_28px_-18px_rgba(15,23,42,0.3),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl transition duration-200 hover:-translate-y-1 hover:border-amber-400/80 hover:bg-white/95 hover:shadow-[0_18px_36px_-18px_rgba(29,78,216,0.34)] active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-blue-300/15 dark:bg-[#0b1834]/78 dark:shadow-[0_12px_34px_-18px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(191,219,254,0.08)] dark:hover:border-amber-400/55 dark:hover:bg-[#102248]/90"
+      style={{ animationDelay: `${Math.min(index * 24, 200)}ms` }}
+      className="glass glass-hover sheen-card animate-card-in group flex w-full flex-col rounded-[18px] p-4 text-left hover:-translate-y-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#ff3621]"
     >
-      {/* Slim top accent strip */}
-      <span
-        className={`absolute inset-x-0 top-0 h-[3px] ${
-          live
-            ? "bg-gradient-to-r from-rose-500 via-amber-400 to-blue-500"
-            : finished
-              ? "bg-gradient-to-r from-blue-700 via-blue-500 to-amber-400"
-              : "bg-gradient-to-r from-sky-400 via-blue-500 to-amber-300"
-        }`}
-      />
-
-      {/* League & Status row */}
-      <div className="mb-3 flex items-center justify-between gap-2 pt-0.5">
-        <div className="flex min-w-0 items-center gap-1.5 text-[11px]">
-          <Trophy className="h-3 w-3 shrink-0 text-amber-500" />
-          <span className="truncate font-semibold text-blue-950 dark:text-slate-100">
-            {match.league_name || "Cricket"}
-          </span>
+      {/* Meta Header */}
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+          <span className="truncate">{match.league_name || "Cricket"}</span>
           {match.round && (
-            <span className="hidden truncate text-slate-400 sm:inline dark:text-blue-200/55">
-              • {match.round}
+            <span className="hidden truncate text-[var(--text-faint)] sm:inline">
+              · {match.round}
             </span>
           )}
         </div>
 
         <span
-          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em] ${
             live
-              ? "border border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-400/40 dark:bg-rose-500/20 dark:text-rose-200"
+              ? "border-[#ff3621]/40 bg-[var(--accent-soft)] text-[#ff3621]"
               : finished
-                ? "border border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-400/35 dark:bg-blue-500/20 dark:text-blue-100"
-                : "border border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-200"
+                ? "border-[var(--card-border)] bg-[var(--card)] text-[var(--text-muted)]"
+                : "border-[var(--card-border)] bg-transparent text-[var(--text-faint)]"
           }`}
         >
           {live && (
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-rose-500" />
-            </span>
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#ff3621]" />
           )}
           {match.status === "NS" ? "Upcoming" : match.status || "Scheduled"}
         </span>
       </div>
 
-      {/* Compact Broadcast Score Rows */}
-      <div className="space-y-2 rounded-xl border border-blue-100/80 bg-blue-50/50 p-3 dark:border-blue-300/10 dark:bg-[#060f24]/72">
+      {/* Team Rows */}
+      <div className="space-y-2.5 rounded-[12px] border border-[var(--card-border)] bg-[var(--card)] p-3">
         <div className="flex items-center justify-between gap-2.5">
           <div className="flex min-w-0 items-center gap-2.5">
             <TeamBadge
@@ -158,43 +140,41 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
             />
             <div className="min-w-0">
               <p
-                className={`flex items-center gap-1.5 truncate text-sm ${
+                className={`flex items-center gap-1.5 truncate text-[13.5px] tracking-[-0.01em] ${
                   winnerSide === "home"
-                    ? "font-bold text-blue-950 dark:text-amber-200"
-                    : "font-semibold text-blue-950/85 dark:text-white/90"
+                    ? "font-semibold text-[var(--text)]"
+                    : "font-medium text-[var(--text)]/85"
                 }`}
               >
                 <span className="truncate">
                   {match.localteam_name || match.localteam_code || "Home"}
                 </span>
                 {winnerSide === "home" && (
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff3621]" />
                 )}
               </p>
-              <p className="text-[10px] font-semibold tracking-wider text-slate-500 dark:text-blue-200/55">
+              <p className="font-mono text-[10px] tracking-[0.08em] text-[var(--text-faint)]">
                 {match.localteam_code || "HOME"}
               </p>
             </div>
           </div>
           <div className="text-right tabular-nums">
             <p
-              className={`font-mono text-lg font-extrabold leading-tight ${
-                winnerSide === "home"
-                  ? "text-blue-950 dark:text-amber-300"
-                  : "text-blue-950/85 dark:text-white"
+              className={`font-mono text-[16px] font-semibold leading-tight ${
+                winnerSide === "home" ? "text-[#ff3621]" : "text-[var(--text)]"
               }`}
             >
               {formatScore(localRun)}
             </p>
             {localRun?.overs !== undefined && (
-              <p className="text-[10px] font-medium text-slate-500 dark:text-blue-200/60">
+              <p className="font-mono text-[10px] text-[var(--text-faint)]">
                 {localRun.overs} ov
               </p>
             )}
           </div>
         </div>
 
-        <div className="h-px bg-blue-200/55 dark:bg-blue-400/12" />
+        <div className="h-px bg-[var(--card-border)]" />
 
         <div className="flex items-center justify-between gap-2.5">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -205,36 +185,34 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
             />
             <div className="min-w-0">
               <p
-                className={`flex items-center gap-1.5 truncate text-sm ${
+                className={`flex items-center gap-1.5 truncate text-[13.5px] tracking-[-0.01em] ${
                   winnerSide === "away"
-                    ? "font-bold text-blue-950 dark:text-amber-200"
-                    : "font-semibold text-blue-950/85 dark:text-white/90"
+                    ? "font-semibold text-[var(--text)]"
+                    : "font-medium text-[var(--text)]/85"
                 }`}
               >
                 <span className="truncate">
                   {match.visitorteam_name || match.visitorteam_code || "Away"}
                 </span>
                 {winnerSide === "away" && (
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff3621]" />
                 )}
               </p>
-              <p className="text-[10px] font-semibold tracking-wider text-slate-500 dark:text-blue-200/55">
+              <p className="font-mono text-[10px] tracking-[0.08em] text-[var(--text-faint)]">
                 {match.visitorteam_code || "AWAY"}
               </p>
             </div>
           </div>
           <div className="text-right tabular-nums">
             <p
-              className={`font-mono text-lg font-extrabold leading-tight ${
-                winnerSide === "away"
-                  ? "text-blue-950 dark:text-amber-300"
-                  : "text-blue-950/85 dark:text-white"
+              className={`font-mono text-[16px] font-semibold leading-tight ${
+                winnerSide === "away" ? "text-[#ff3621]" : "text-[var(--text)]"
               }`}
             >
               {formatScore(visitorRun)}
             </p>
             {visitorRun?.overs !== undefined && (
-              <p className="text-[10px] font-medium text-slate-500 dark:text-blue-200/60">
+              <p className="font-mono text-[10px] text-[var(--text-faint)]">
                 {visitorRun.overs} ov
               </p>
             )}
@@ -242,29 +220,29 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
         </div>
       </div>
 
-      {/* Footer note & venue */}
-      <div className="mt-3">
+      {/* Footer */}
+      <div className="mt-3 flex flex-col gap-1.5">
         {match.note ? (
-          <p className="line-clamp-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+          <p className="line-clamp-1 text-[12px] font-medium text-[var(--text)]">
             {match.note}
           </p>
         ) : (
-          <p className="flex items-center gap-1.5 text-xs font-medium text-blue-700 dark:text-blue-300">
-            <Calendar className="h-3 w-3" />
+          <p className="flex items-center gap-1.5 font-mono text-[11px] text-[var(--text-muted)]">
+            <Calendar className="h-3 w-3 text-[#ff3621]" />
             {formatDate(match.starting_at)}
           </p>
         )}
 
-        <div className="mt-1.5 flex items-center justify-between gap-2 text-[10.5px] text-slate-500 dark:text-blue-200/60">
+        <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
           <span className="flex min-w-0 items-center gap-1 truncate">
-            <MapPin className="h-3 w-3 shrink-0 text-amber-500/80" />
+            <MapPin className="h-3 w-3 shrink-0 text-[var(--text-faint)]" />
             <span className="truncate">
               {[match.venue_name, match.venue_city].filter(Boolean).join(", ") ||
                 "Venue TBD"}
             </span>
           </span>
-          <span className="shrink-0 rounded-full border border-blue-200/80 bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-800 transition group-hover:border-amber-400 group-hover:bg-gradient-to-r group-hover:from-blue-800 group-hover:to-blue-600 group-hover:text-amber-200 dark:border-blue-400/25 dark:bg-blue-500/15 dark:text-blue-200 dark:group-hover:bg-amber-400 dark:group-hover:text-blue-950">
-            {hasScorecard ? "Full Scorecard →" : "Details →"}
+          <span className="shrink-0 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)] transition group-hover:text-[#ff3621]">
+            {hasScorecard ? "Scorecard →" : "Details →"}
           </span>
         </div>
       </div>
