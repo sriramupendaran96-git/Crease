@@ -310,6 +310,16 @@ STEP 21: VENUE BIAS INDEX, BOWLER-TYPE VIEW & SPORTMONKS CLASSIFIER
 - Initial run classified & upserted 139 top bowlers (79 pace, 60 spin), covering
   63,465 / 114,465 legal balls (55.4%) in public.player_bowling_styles.
 
+STEP 22: ADVANCED ANALYTICS VIEWS (BPD, BPB, ROTATION INDEX & PHASE SHIFT)
+- Created d:\Crease\analytics_views.sql with two RLS-safe PostgreSQL views:
+  - public.player_batting_metrics: per (player, format) stats including average,
+    strike_rate, bpd (Balls Per Dismissal), bpb (Balls Per Boundary), dot_ball_pct,
+    boundary_pct, rotation_pct, rotation_index (scoring rate on non-boundary balls),
+    and phase_shift deltas (mid vs pp, death vs mid, death vs pp).
+  - public.team_phase_shift_metrics: per (team, format) Powerplay/Middle/Death RPO,
+    wickets per innings, dot %, and phase shift acceleration from cricsheet_matches.phase_pacing.
+- Completes the 4-view pre-calculated SQL layer powering the upcoming AI scouting service.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
