@@ -382,6 +382,21 @@ STEP 28: FIXED /SCOUT TEAM-BATTER ROUTING & ADDED "ASK SQL (AI)" MODE
 - Added "Quick Scout" vs "Ask SQL (AI)" mode toggle in ScoutDashboard.tsx so users can
   query POST /api/ask-crease directly and inspect the generated SQL + result table in chat.
 
+STEP 29: RELIABILITY V2 (BAYESIAN SMOOTHING), PRESCRIPTIVE AI CACHE & INTENT BARS
+- Created analytics_reliability_v2.sql:
+  - Upgrades public.player_batting_metrics with Empirical-Bayes smoothed metrics
+    (adj_strike_rate, adj_bpd, adj_bpb, adj_rotation_index, adj_dot_ball_pct),
+    sample_tier ('established' | 'moderate' | 'emerging'), and deterministic data_hash.
+  - Creates public.scouting_report_cache + narrow SECURITY DEFINER RPC
+    public.upsert_scouting_report_cache(...) for zero-token repeat reads.
+- Created web/src/app/api/scouting-report/route.ts:
+  - Prescriptive tactics prompt (imperative over-window directives backed by adjusted stats).
+  - Checks scouting_report_cache by player|format & data_hash before calling Gemini/OpenAI.
+  - Auto-regenerates only when new ball data updates the player's data_hash.
+- Created web/src/components/IntentPhaseBar.tsx:
+  - Uniform 100%-scaled horizontal Dots/Rotation/Attack bars across all phases with
+    fixed CSS grid tracks (zero wrapping) + inline MicroFormSparkline.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
