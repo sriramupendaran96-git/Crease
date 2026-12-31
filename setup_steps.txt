@@ -642,6 +642,24 @@ STEP 49: PROMPT 01A — PLAYER INTELLIGENCE QUALITY AUDIT & DEFECT FIXES
   observed across /api/player-intelligence, /api/scout, and /api/ask-crease on Vercel.
 - Saved full audit report to Implementation_Summaries/Prompt_01A_Quality_Audit_Summary.md.
 
+STEP 50: MODULE 02 — MATCHUP INTELLIGENCE ENGINE (/matchups)
+- Created web/src/lib/matchupEngine.ts (pure dominance score 0-100, edge classification,
+  sample tiers, format par baselines, and deterministic buildMatchupSummary).
+- Created web/src/app/api/matchup-intelligence/route.ts:
+  * GET mode=search (batter/bowler live autocomplete), mode=batter (individual matchups,
+    pace/spin/unclassified style splits, coverage %, phases, entry buckets, collapse vs
+    normal, wickets-at-entry pressure), mode=h2h (multi-format duel + bowler phase danger).
+  * POST AI tactical matchup brief using callLlmFast with honest aiStatus ("live"|"fallback").
+- Created web/src/components/MatchupIntelligenceHub.tsx (Midnight Indigo, Electric Cyan,
+  Warm Gold & Crimson Rose, search-first, 4 tabs, SVG Dominance Gauge, dual URL/localStorage
+  persistence, Ask AI drawer integration, aligned 12-ball collapse threshold).
+- Created web/src/app/matchups/page.tsx wrapped in <Suspense> with live indexed counts.
+- Added /matchups link (Swords icon) to AppNavbar.tsx and CommandPalette.tsx.
+- Verified TSC_EXIT_CODE=0, BUILD_EXIT_CODE=0, zero UI vendor/DB leaks, and exact live DB
+  reconciliation (V Kohli ODI: 2,947 balls across both matchups & entry points; 0 anomaly rows;
+  990/1,129 bowlers honestly kept as Unknown).
+- Saved standalone summary to Implementation_Summaries/Prompt_02_Matchup_Intelligence_Summary.md.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

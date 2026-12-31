@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Search,
   Sparkles,
+  Swords,
   Users,
 } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
@@ -26,6 +27,7 @@ const NAV_ITEMS = [
   { href: "/", label: "Overview", icon: Radio },
   { href: "/lab", label: "Run Rates & Lab", icon: FlaskConical },
   { href: "/players", label: "Players", icon: Users },
+  { href: "/matchups", label: "Matchups", icon: Swords },
   { href: "/venues", label: "Pitch Reports", icon: MapPin },
   { href: "/analysis", label: "Pacing", icon: BarChart3 },
   { href: "/scout", label: "AI Scout", icon: Sparkles },
