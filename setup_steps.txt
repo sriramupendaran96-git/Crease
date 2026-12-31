@@ -596,6 +596,14 @@ STEP 46: CUSTOM "C"-SWOOSH CRICKET BALL SVG LOGO & FAVICON
 - Paired the badge with a stacked broadcast wordmark ("CREASE." + tracked "ANALYTICS" subtitle)
   and cyan hover glow in AppNavbar.tsx.
 
+STEP 47: BESPOKE "STUMPS-AS-TELEMETRY" VECTOR BRAND LOGO
+- Designed an original identity unique to Crease Analytics (CreaseLogo.tsx + icon.svg):
+  * Three ascending bar-chart pillars doubling as cricket stumps (white-to-cyan lead bar).
+  * Warm Gold rising telemetry trendline acting as the dynamic bails trajectory.
+  * Glowing Crimson Rose cricket ball serving as the peak live data node (with cyan halo ring).
+  * Precision laser popping crease along the base on an elevated Midnight Indigo glass squircle.
+  * Subtle horizontal grid ticks for unmistakable analytics character.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
