@@ -1,0 +1,16 @@
+After completing this module, provide a clear implementation report covering:
+
+1. Features implemented: List everything successfully built.
+2. Existing features preserved: Confirm what was retained without breaking existing functionality.
+3. Database changes: List any Supabase tables, columns, views, queries or functions added or modified.
+4. Data sources: Explain where each metric comes from and whether it uses actual data or calculated values.
+5. Calculations: Document the formulas used for batting, bowling and Player DNA metrics.
+6. AI integration: Explain what Gemini can analyse and which real database information it uses.
+7. Incomplete items: Clearly identify anything not implemented, partially implemented or blocked.
+8. Testing: Report the tests performed and their results.
+9. Known issues: List bugs, limitations, performance concerns or data-quality issues.
+10. Files changed: List the main files created or modified.
+
+Do not report a feature as completed unless it has actually been implemented and tested. Do not hide incomplete work or use sample data to demonstrate completion.
+
+Finally, provide a short manual testing checklist so I can verify the new functionality through the website without needing programming knowledge.

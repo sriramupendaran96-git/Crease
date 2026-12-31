@@ -604,6 +604,27 @@ STEP 47: BESPOKE "STUMPS-AS-TELEMETRY" VECTOR BRAND LOGO
   * Precision laser popping crease along the base on an elevated Midnight Indigo glass squircle.
   * Subtle horizontal grid ticks for unmistakable analytics character.
 
+STEP 48: PLAYER INTELLIGENCE & SCOUTING PLATFORM (/PLAYERS OVERHAUL)
+- Created pure analytics & DNA engine (web/src/lib/playerDna.ts):
+  * Auto role detection (batter | bowler | all-rounder) and sample tiering (established/moderate/emerging).
+  * Complete batting metrics (Avg, SR, BPD, BPB, Rotation Index, Dot%, Boundary%, Boundary Run%,
+    Phase Shift deltas, 30+/50+/100+ milestones) and bowling metrics (Overs, Econ, SR, Avg, Dot%,
+    Wkt%, Maidens, Wides/No-Balls, Best Figures, phase splits).
+  * 6-axis normalized 0-100 Player DNA radar scoring (Batting & Bowling lenses) and archetypes.
+  * Automated strengths, weaknesses, and tactical notes derived strictly from real metrics.
+- Created GET/POST /api/player-intelligence (web/src/app/api/player-intelligence/route.ts):
+  * Unified search across batters, bowlers, and all-rounders.
+  * Full profile endpoint pulling cricsheet_player_innings, player_batting_metrics,
+    cricsheet_bowler_overs, player_bowling_styles, cricsheet_matchups, and cricsheet_entry_points.
+  * POST endpoint generating prescriptive cached AI scouting briefings (engine: "crease-ai").
+- Created interactive SVG charts (web/src/components/PlayerCharts.tsx):
+  * PlayerDnaRadar (single + 2-player overlay), RollingFormSparkline, DismissalBreakdownBar,
+    and OverHeatmapGrid in Midnight Indigo & Electric Cyan + Warm Gold.
+- Created PlayerIntelligenceHub.tsx and wired web/src/app/players/page.tsx with 7 interactive
+  sections (Overview & DNA, Batting & Phases + Wagon Wheel, Bowling & Heatmap, Matchups,
+  Adaptability & Log, Compare side-by-side, AI Scouting Report) + dual URL/localStorage persistence.
+- Preserved legacy GET /api/players and PlayersDashboard.tsx untouched for backward compatibility.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
