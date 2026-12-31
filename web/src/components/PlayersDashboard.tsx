@@ -268,6 +268,8 @@ export function PlayersDashboard({
   const [league, setLeague] = useState<string>("all");
   const [mode, setMode] = useState<"batting" | "bowling">("batting");
   const [query, setQuery] = useState<string>("");
+  const [hydrated, setHydrated] = useState(false);
+  const [splitView, setSplitView] = useState<"team" | "tournament">("team");
   const [players, setPlayers] = useState<AggregatedPlayer[]>(initialPlayers);
   const [totalRows, setTotalRows] = useState<number>(initialTotalRows);
   const [totalPlayers, setTotalPlayers] = useState<number>(initialTotalPlayers);
@@ -277,6 +279,51 @@ export function PlayersDashboard({
   const [detailName, setDetailName] = useState<string | null>(null);
   const [detailRows, setDetailRows] = useState<PlayerInningRow[]>([]);
   const [detailLoading, setDetailLoading] = useState(false);
+
+  // Restore filters from URL params first, falling back to localStorage
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const urlLeague = params.get("league");
+    const urlMode = params.get("mode");
+    const urlQ = params.get("q");
+
+    if (urlLeague || urlMode || urlQ !== null) {
+      if (urlLeague) setLeague(urlLeague);
+      if (urlMode === "batting" || urlMode === "bowling") setMode(urlMode);
+      if (urlQ !== null) setQuery(urlQ);
+    } else {
+      try {
+        const saved = JSON.parse(localStorage.getItem("crease-players-state") || "{}");
+        if (typeof saved.league === "string") setLeague(saved.league);
+        if (saved.mode === "batting" || saved.mode === "bowling") setMode(saved.mode);
+        if (typeof saved.q === "string") setQuery(saved.q);
+      } catch {
+        // Ignore malformed localStorage
+      }
+    }
+    setHydrated(true);
+  }, []);
+
+  // Persist filters to URL query params + localStorage whenever they change
+  useEffect(() => {
+    if (!hydrated || typeof window === "undefined") return;
+    const params = new URLSearchParams();
+    if (league && league !== "all") params.set("league", league);
+    if (mode !== "batting") params.set("mode", mode);
+    if (query.trim()) params.set("q", query.trim());
+    const qs = params.toString();
+    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}`;
+    window.history.replaceState(null, "", nextUrl);
+    try {
+      localStorage.setItem(
+        "crease-players-state",
+        JSON.stringify({ league, mode, q: query })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [hydrated, league, mode, query]);
 
   const fetchPlayers = useCallback(
     async (nextLeague: string, nextMode: "batting" | "bowling", nextQ: string) => {
@@ -307,11 +354,81 @@ export function PlayersDashboard({
   );
 
   useEffect(() => {
+    if (!hydrated) return;
     const timer = setTimeout(() => {
       void fetchPlayers(league, mode, query);
     }, 260);
     return () => clearTimeout(timer);
-  }, [league, mode, query, fetchPlayers]);
+  }, [hydrated, league, mode, query, fetchPlayers]);
+
+  const groupedSplits = useMemo(() => {
+    const build = (by: "team" | "league") => {
+      const map = new Map<
+        string,
+        {
+          label: string;
+          formats: Set<string>;
+          matchIds: Set<string>;
+          runs: number;
+          balls: number;
+          fours: number;
+          sixes: number;
+          bowlBalls: number;
+          bowlRuns: number;
+          wickets: number;
+        }
+      >();
+      for (const r of detailRows) {
+        const label =
+          by === "team"
+            ? r.team || "Unknown"
+            : LEAGUE_LABELS[r.league] || r.league.toUpperCase();
+        const fmt = (r.match_type || "T20").toUpperCase();
+        const key = by === "team" ? `${label}|${fmt}` : label;
+        const cur = map.get(key) || {
+          label,
+          formats: new Set<string>(),
+          matchIds: new Set<string>(),
+          runs: 0,
+          balls: 0,
+          fours: 0,
+          sixes: 0,
+          bowlBalls: 0,
+          bowlRuns: 0,
+          wickets: 0,
+        };
+        cur.formats.add(fmt);
+        cur.matchIds.add(r.match_id);
+        cur.runs += r.bat_runs || 0;
+        cur.balls += r.bat_balls || 0;
+        cur.fours += r.fours || 0;
+        cur.sixes += r.sixes || 0;
+        cur.bowlBalls += r.bowl_balls || 0;
+        cur.bowlRuns += r.bowl_runs || 0;
+        cur.wickets += r.bowl_wickets || 0;
+        map.set(key, cur);
+      }
+      return Array.from(map.values())
+        .map((g) => ({
+          label: g.label,
+          format: Array.from(g.formats).sort().join("/"),
+          matches: g.matchIds.size,
+          runs: g.runs,
+          balls: g.balls,
+          sr: g.balls > 0 ? Number(((g.runs / g.balls) * 100).toFixed(1)) : null,
+          fours: g.fours,
+          sixes: g.sixes,
+          bowlBalls: g.bowlBalls,
+          wickets: g.wickets,
+          economy: g.bowlBalls > 0 ? Number(((g.bowlRuns * 6) / g.bowlBalls).toFixed(2)) : null,
+        }))
+        .sort((a, b) => b.matches - a.matches || b.runs - a.runs);
+    };
+    return {
+      byTeam: build("team"),
+      byTournament: build("league"),
+    };
+  }, [detailRows]);
 
   const openPlayerModal = async (name: string) => {
     setDetailName(name);
@@ -622,7 +739,7 @@ export function PlayersDashboard({
                             <p className="text-[10px] text-[#0F766E] dark:text-[#fbbf24]">
                               Death SR
                             </p>
-                            <p className="font-mono text-sm font-bold text-[#ea580c] dark:text-[#F59E0B]">
+                            <p className="font-mono text-sm font-bold text-[#B45309] dark:text-[#F59E0B]">
                               {report.deathSr}
                             </p>
                           </div>
@@ -681,6 +798,70 @@ export function PlayersDashboard({
                         </div>
                       </div>
                     </>
+                  )}
+
+                  {/* Multi-Format Adaptability Splits (By Team | By Tournament) */}
+                  {detailRows.length > 0 && (
+                    <div className="rounded-2xl border border-[#DFD6C7] bg-[#F3EFE7]/55 p-4 dark:border-[#222732] dark:bg-[#161920]">
+                      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#78716C] dark:text-[#D6CBB8]">
+                          Multi-Format Adaptability Splits
+                        </h3>
+                        <div className="inline-flex rounded-lg border border-[#DFD6C7] bg-white p-0.5 dark:border-white/10 dark:bg-[#0F1115]">
+                          {(["team", "tournament"] as const).map((k) => (
+                            <button
+                              key={k}
+                              type="button"
+                              onClick={() => setSplitView(k)}
+                              className={`rounded-md px-2.5 py-1 text-[11px] font-semibold capitalize transition ${
+                                splitView === k
+                                  ? "bg-[#B45309] text-white dark:bg-[#F59E0B] dark:text-[#0F1115]"
+                                  : "text-[#78716C] hover:text-[#161920] dark:text-[#D6CBB8]"
+                              }`}
+                            >
+                              By {k}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-[11.5px]">
+                          <thead className="border-b border-[#DFD6C7] font-mono text-[9.5px] uppercase tracking-wider text-[#78716C] dark:border-white/10 dark:text-[#D6CBB8]">
+                            <tr>
+                              <th className="py-1.5 pr-3">{splitView === "team" ? "Team" : "Tournament"}</th>
+                              <th className="px-2 py-1.5">Format</th>
+                              <th className="px-2 py-1.5 text-right">Mat</th>
+                              <th className="px-2 py-1.5 text-right">Runs</th>
+                              <th className="px-2 py-1.5 text-right">SR</th>
+                              <th className="px-2 py-1.5 text-right">4s/6s</th>
+                              <th className="py-1.5 pl-2 text-right">Wkts (Econ)</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#DFD6C7]/60 dark:divide-white/[0.06]">
+                            {(splitView === "team" ? groupedSplits.byTeam : groupedSplits.byTournament).map((g) => (
+                              <tr key={`${g.label}-${g.format}`}>
+                                <td className="py-2 pr-3 font-semibold text-[#161920] dark:text-white">
+                                  {g.label}
+                                </td>
+                                <td className="px-2 py-2">
+                                  <span className="rounded bg-[#B45309]/12 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-[#B45309] dark:text-[#F59E0B]">
+                                    {g.format}
+                                  </span>
+                                </td>
+                                <td className="px-2 py-2 text-right font-mono tabular-nums">{g.matches}</td>
+                                <td className="px-2 py-2 text-right font-mono font-semibold tabular-nums">{g.runs}</td>
+                                <td className="px-2 py-2 text-right font-mono tabular-nums">{g.sr ?? "—"}</td>
+                                <td className="px-2 py-2 text-right font-mono tabular-nums">{g.fours}/{g.sixes}</td>
+                                <td className="py-2 pl-2 text-right font-mono tabular-nums">
+                                  {g.bowlBalls > 0 ? `${g.wickets} (${g.economy ?? "—"})` : "—"}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
                   )}
 
                   {/* Match-by-Match Form Log */}

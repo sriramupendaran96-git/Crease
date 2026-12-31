@@ -567,6 +567,18 @@ STEP 43: GLOBAL "ASK AI" FLOATING FAB & SLIDE-OVER DRAWER
 - Removed the inline Tactical Chat tab/box from ScoutDashboard.tsx and replaced the tab item
   with an "Ask AI" drawer trigger plus ?tab=matchup deep-link support.
 
+STEP 44: MULTI-FORMAT TEAM/TOURNAMENT SPLITS & FILTER STATE PERSISTENCE
+- Upgraded GET /api/scout?mode=player to return splits: { byTeam, byTournament } grouped across
+  every team/franchise and competition a player has represented (format badge, matches, runs, SR,
+  4s/6s, wickets, economy).
+- Added interactive "By Team | By Tournament" Multi-Format Adaptability tables inside both
+  ScoutDashboard.tsx (Scouting Report) and PlayersDashboard.tsx (player profile modal — computed
+  client-side from existing match rows with zero extra API calls).
+- Added URL query param + localStorage persistence on both:
+  * PlayersDashboard ("crease-players-state"): persists { league, mode, q }.
+  * ScoutDashboard ("crease-scout-state"): persists { player, format, tab }.
+  Navigating away and returning (or refreshing/sharing a URL) restores the exact view intact.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

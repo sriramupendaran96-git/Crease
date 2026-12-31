@@ -87,10 +87,42 @@ export function ScoutDashboard() {
         economy: number | null;
       }>;
     } | null;
+    splits?: {
+      byTeam: Array<{
+        label: string;
+        league: string;
+        format: string;
+        matches: number;
+        runs: number;
+        balls: number;
+        sr: number | null;
+        fours: number;
+        sixes: number;
+        bowlBalls: number;
+        wickets: number;
+        economy: number | null;
+      }>;
+      byTournament: Array<{
+        label: string;
+        league: string;
+        format: string;
+        matches: number;
+        runs: number;
+        balls: number;
+        sr: number | null;
+        fours: number;
+        sixes: number;
+        bowlBalls: number;
+        wickets: number;
+        economy: number | null;
+      }>;
+    };
     report: PlayerScoutingReport;
     engine: string;
   } | null>(null);
   const [playerLoading, setPlayerLoading] = useState(false);
+  const [splitView, setSplitView] = useState<"team" | "tournament">("team");
+  const [stateHydrated, setStateHydrated] = useState(false);
 
   // Matchup state
   const [teamA, setTeamA] = useState("");
@@ -127,19 +159,64 @@ export function ScoutDashboard() {
     }
   }, [format, selectedPlayer, teamA, teamB, venue]);
 
-  // Read optional ?player=... or ?tab=matchup deep links
+  // Restore player, format & tab from URL params first, falling back to localStorage
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     const p = params.get("player");
-    if (p) {
-      setSelectedPlayer(p);
-      setPlayerQuery(p);
+    const f = params.get("format");
+    const t = params.get("tab");
+
+    if (p || f || t) {
+      if (p) {
+        setSelectedPlayer(p);
+        setPlayerQuery(p);
+      }
+      if (f && ["T20", "ODI", "TEST"].includes(f.toUpperCase())) {
+        setFormat(f.toUpperCase());
+      }
+      if (t === "matchup" || t === "player") {
+        setTab(t);
+      }
+    } else {
+      try {
+        const saved = JSON.parse(localStorage.getItem("crease-scout-state") || "{}");
+        if (typeof saved.player === "string" && saved.player) {
+          setSelectedPlayer(saved.player);
+          setPlayerQuery(saved.player);
+        }
+        if (typeof saved.format === "string" && ["T20", "ODI", "TEST"].includes(saved.format)) {
+          setFormat(saved.format);
+        }
+        if (saved.tab === "matchup" || saved.tab === "player") {
+          setTab(saved.tab);
+        }
+      } catch {
+        // Ignore malformed storage
+      }
     }
-    if (params.get("tab") === "matchup") {
-      setTab("matchup");
-    }
+    setStateHydrated(true);
   }, []);
+
+  // Persist selected player, format & tab to URL params + localStorage
+  useEffect(() => {
+    if (!stateHydrated || typeof window === "undefined") return;
+    const params = new URLSearchParams();
+    if (selectedPlayer) params.set("player", selectedPlayer);
+    if (format && format !== "T20") params.set("format", format);
+    if (tab !== "player") params.set("tab", tab);
+    const qs = params.toString();
+    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}`;
+    window.history.replaceState(null, "", nextUrl);
+    try {
+      localStorage.setItem(
+        "crease-scout-state",
+        JSON.stringify({ player: selectedPlayer, format, tab })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [stateHydrated, selectedPlayer, format, tab]);
 
   useEffect(() => {
     loadOptions();
@@ -658,6 +735,90 @@ export function ScoutDashboard() {
                       })()}
                     </div>
                   )}
+
+                  {/* Multi-Format Adaptability Splits (By Team | By Tournament) */}
+                  {playerData.splits &&
+                    (playerData.splits.byTeam.length > 0 ||
+                      playerData.splits.byTournament.length > 0) && (
+                      <div className="rounded-[16px] border border-[var(--card-border)] bg-[var(--card)] p-5">
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <h3 className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[var(--text-faint)]">
+                              Multi-Format Adaptability
+                            </h3>
+                            <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">
+                              Performance grouped across teams, franchises, and competitions.
+                            </p>
+                          </div>
+                          <div className="inline-flex rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] p-1">
+                            {(["team", "tournament"] as const).map((k) => (
+                              <button
+                                key={k}
+                                type="button"
+                                onClick={() => setSplitView(k)}
+                                className={`rounded-[7px] px-3 py-1 text-[11.5px] font-medium capitalize transition ${
+                                  splitView === k
+                                    ? "bg-gradient-to-r from-[#B45309] to-[#D97706] text-white dark:from-[#D97706] dark:to-[#F59E0B] dark:text-[#0F1115]"
+                                    : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                                }`}
+                              >
+                                By {k}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-left text-[12.5px]">
+                            <thead className="border-b border-[var(--card-border)] font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-faint)]">
+                              <tr>
+                                <th className="py-2 pr-3">
+                                  {splitView === "team" ? "Team / Franchise" : "Tournament"}
+                                </th>
+                                <th className="px-2.5 py-2">Format</th>
+                                <th className="px-2.5 py-2 text-right">Mat</th>
+                                <th className="px-2.5 py-2 text-right">Runs</th>
+                                <th className="px-2.5 py-2 text-right">SR</th>
+                                <th className="px-2.5 py-2 text-right">4s / 6s</th>
+                                <th className="py-2 pl-2.5 text-right">Wkts (Econ)</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[var(--card-border)]/50">
+                              {(splitView === "team"
+                                ? playerData.splits.byTeam
+                                : playerData.splits.byTournament
+                              ).map((g) => (
+                                <tr key={`${g.label}-${g.format}`} className="transition hover:bg-[var(--card-hover)]/45">
+                                  <td className="py-2.5 pr-3 font-semibold text-[var(--text)]">
+                                    {g.label}
+                                  </td>
+                                  <td className="px-2.5 py-2.5">
+                                    <span className="rounded-md bg-[#B45309]/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#B45309] dark:text-[#F59E0B]">
+                                      {g.format}
+                                    </span>
+                                  </td>
+                                  <td className="px-2.5 py-2.5 text-right font-mono tabular-nums">
+                                    {g.matches}
+                                  </td>
+                                  <td className="px-2.5 py-2.5 text-right font-mono font-semibold tabular-nums">
+                                    {g.runs}
+                                  </td>
+                                  <td className="px-2.5 py-2.5 text-right font-mono tabular-nums">
+                                    {g.sr ?? "—"}
+                                  </td>
+                                  <td className="px-2.5 py-2.5 text-right font-mono tabular-nums">
+                                    {g.fours} / {g.sixes}
+                                  </td>
+                                  <td className="py-2.5 pl-2.5 text-right font-mono tabular-nums">
+                                    {g.bowlBalls > 0 ? `${g.wickets} (${g.economy ?? "—"})` : "—"}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
 
                   {/* Strengths / Vulnerabilities / Tactical Plan (when available) */}
                   {(playerData.report.strengths.length > 0 ||

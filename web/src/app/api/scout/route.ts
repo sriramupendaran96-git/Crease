@@ -344,12 +344,106 @@ export async function GET(request: NextRequest) {
       ? `${player} profiles as a ${bowling.style ? `${bowling.style} ` : ""}bowler in ${effectiveFormat}, claiming ${bowling.wickets} wicket(s) across ${bowling.overs} overs at ${bowling.economy} economy (${bowling.dotPct}% dots).`
       : "";
 
+    // Pull player's multi-format / multi-team / multi-tournament adaptability splits
+    const splitRes = await safeSelect<{
+      match_id: string;
+      team: string | null;
+      league: string | null;
+      match_type: string | null;
+      bat_runs: number;
+      bat_balls: number;
+      fours: number;
+      sixes: number;
+      bowl_balls: number;
+      bowl_runs: number;
+      bowl_wickets: number;
+    }>(
+      supabase
+        .from("cricsheet_player_innings")
+        .select("match_id,team,league,match_type,bat_runs,bat_balls,fours,sixes,bowl_balls,bowl_runs,bowl_wickets")
+        .eq("player", player)
+        .order("match_date", { ascending: false })
+        .limit(500)
+    );
+
+    const buildSplit = (rows: typeof splitRes.rows, modeKey: "team" | "league") => {
+      const map = new Map<
+        string,
+        {
+          label: string;
+          league: string;
+          formats: Set<string>;
+          matchIds: Set<string>;
+          runs: number;
+          balls: number;
+          fours: number;
+          sixes: number;
+          bowlBalls: number;
+          bowlRuns: number;
+          wickets: number;
+        }
+      >();
+      for (const r of rows) {
+        const label =
+          modeKey === "team"
+            ? r.team || "Unknown"
+            : (r.league || r.match_type || "Other").toUpperCase();
+        const fmt = (r.match_type || "T20").toUpperCase();
+        const k = modeKey === "team" ? `${label}|${fmt}` : label;
+        const cur = map.get(k) || {
+          label,
+          league: (r.league || "").toLowerCase(),
+          formats: new Set<string>(),
+          matchIds: new Set<string>(),
+          runs: 0,
+          balls: 0,
+          fours: 0,
+          sixes: 0,
+          bowlBalls: 0,
+          bowlRuns: 0,
+          wickets: 0,
+        };
+        cur.formats.add(fmt);
+        cur.matchIds.add(r.match_id);
+        cur.runs += r.bat_runs || 0;
+        cur.balls += r.bat_balls || 0;
+        cur.fours += r.fours || 0;
+        cur.sixes += r.sixes || 0;
+        cur.bowlBalls += r.bowl_balls || 0;
+        cur.bowlRuns += r.bowl_runs || 0;
+        cur.wickets += r.bowl_wickets || 0;
+        map.set(k, cur);
+      }
+      return Array.from(map.values())
+        .map((g) => ({
+          label: g.label,
+          league: g.league,
+          format: Array.from(g.formats).sort().join("/"),
+          matches: g.matchIds.size,
+          runs: g.runs,
+          balls: g.balls,
+          sr: g.balls > 0 ? Number(((g.runs / g.balls) * 100).toFixed(1)) : null,
+          fours: g.fours,
+          sixes: g.sixes,
+          bowlBalls: g.bowlBalls,
+          wickets: g.wickets,
+          economy: g.bowlBalls > 0 ? Number(((g.bowlRuns * 6) / g.bowlBalls).toFixed(2)) : null,
+        }))
+        .sort((a, b) => b.matches - a.matches || b.runs - a.runs);
+    };
+
+    const splits = {
+      byTeam: buildSplit(splitRes.rows, "team"),
+      byTournament: buildSplit(splitRes.rows, "league"),
+    };
+
     return NextResponse.json({
       player,
       format: effectiveFormat,
       role: detectedRole,
       metric,
       bowling,
+      splits,
       report: baseReport
         ? llm
           ? { ...baseReport, summary: llm.text }
