@@ -11,6 +11,7 @@ import {
   Search,
   Sparkles,
   Swords,
+  Trophy,
   Users,
 } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
@@ -25,12 +26,13 @@ interface AppNavbarProps {
 
 const NAV_ITEMS = [
   { href: "/", label: "Overview", icon: Radio },
-  { href: "/lab", label: "Run Rates & Lab", icon: FlaskConical },
+  { href: "/matches", label: "Matches", icon: Trophy },
+  { href: "/lab", label: "Lab", icon: FlaskConical },
   { href: "/players", label: "Players", icon: Users },
   { href: "/matchups", label: "Matchups", icon: Swords },
-  { href: "/venues", label: "Pitch Reports", icon: MapPin },
+  { href: "/venues", label: "Venues", icon: MapPin },
   { href: "/analysis", label: "Pacing", icon: BarChart3 },
-  { href: "/scout", label: "AI Scout", icon: Sparkles },
+  { href: "/scout", label: "Scout", icon: Sparkles },
 ];
 
 export function AppNavbar({ onRefresh, isRefreshing, lastUpdated }: AppNavbarProps) {
@@ -65,7 +67,7 @@ export function AppNavbar({ onRefresh, isRefreshing, lastUpdated }: AppNavbarPro
               <Link
                 key={item.href}
                 href={item.href}
-                className={`inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[12px] font-medium transition ${
+                className={`inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md px-2 text-[11.5px] font-medium transition xl:gap-1.5 xl:px-3 xl:text-[12px] ${
                   active
                     ? "glow-active bg-white text-[#0E7490] dark:bg-[#1E293B] dark:text-[#22D3EE]"
                     : "text-[#475569] hover:text-[#11182C] dark:text-slate-200/60 dark:hover:text-cyan-50"

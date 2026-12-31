@@ -711,6 +711,25 @@ STEP 53: PROMPT 03 AUDIT FIXES — VENUE BIAS LIMIT, TRUE BATTER SR, DLS & INNIN
 - Saved full report to Prompt_03_Audit_Report.md (workspace root) and updated
   Implementation_Summaries/Prompt_03_Venue_Intelligence_Summary.md.
 
+STEP 54: MODULE 04 — MATCH INTELLIGENCE CENTRE (/matches)
+- Built web/src/lib/matchEngine.ts (reusing venueEngine & matchupEngine): team comparison,
+  over-delta worm progression, factual turning points (scoring bursts, wicket clusters,
+  dot-pressure spells, phase acceleration), DLS detector, scorecard reconciliation, and
+  deterministic Observed Facts vs Analytical Takeaways. No fake win probability.
+- Built web/src/app/api/match-intelligence/route.ts integrating Prompt 01 (player history &
+  last 5 form), Prompt 02 (opposing batter-bowler matchups), and Prompt 03 (strict same-format
+  venue intelligence); server-verified POST AI Match Brief (engine:"crease-ai",
+  aiStatus:"live"|"fallback").
+- Built web/src/components/MatchIntelligenceHub.tsx and web/src/app/matches/page.tsx with
+  search-first discovery, 7 tabs (Overview, Teams, Players, Matchups, Venue, Phases &
+  Momentum, Scorecard), SVG cumulative worm chart, deep links, and URL/localStorage state.
+- Added Matches link (Trophy icon) and tightened all 8 tab labels in AppNavbar.tsx for clean
+  1024px+ fit; added Match Intelligence to CommandPalette.tsx. Left /match/[id] intact.
+- Verified TSC_EXIT_CODE=0, BUILD_EXIT_CODE=0 (/matches 11.1 kB), zero UI vendor/DB leaks,
+  and 100% live reconciliation across ALL 655 matches / 1,548 innings (0 mismatches on both
+  innings totals and over_progression final totals).
+- Saved standalone summary to Implementation_Summaries/Prompt_04_Match_Intelligence_Summary.md.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

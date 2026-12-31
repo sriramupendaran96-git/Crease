@@ -10,6 +10,7 @@ import {
   Search,
   Sparkles,
   Swords,
+  Trophy,
   Users,
   X,
 } from "lucide-react";
@@ -25,6 +26,7 @@ interface PaletteItem {
 
 const STATIC_NAV: PaletteItem[] = [
   { id: "nav-home", group: "Navigate", label: "Match Center", sub: "Playable hero & live fixtures", href: "/" },
+  { id: "nav-matches", group: "Navigate", label: "Match Intelligence", sub: "Historical matches, teams, players, matchups & momentum", href: "/matches" },
   { id: "nav-lab", group: "Navigate", label: "Analytics Lab", sub: "BPD/BPB, Impact, Matchups & Heatmap", href: "/lab" },
   { id: "nav-analysis", group: "Navigate", label: "Pacing & Teams", sub: "Phase run rates & over progression", href: "/analysis" },
   { id: "nav-players", group: "Navigate", label: "Player Index", sub: "Full searchable batting & bowling stats", href: "/players" },
@@ -118,6 +120,7 @@ export function CommandPalette() {
     if (item.group === "Live Matches") return <Radio className="h-4 w-4 text-rose-400" />;
     if (item.group === "Players") return <Users className="h-4 w-4 text-cyan-400" />;
     if (item.href === "/lab") return <FlaskConical className="h-4 w-4 text-cyan-400" />;
+    if (item.href === "/matches") return <Trophy className="h-4 w-4 text-cyan-400" />;
     if (item.href === "/matchups") return <Swords className="h-4 w-4 text-cyan-400" />;
     if (item.href === "/venues") return <MapPin className="h-4 w-4 text-cyan-400" />;
     if (item.href === "/scout") return <Sparkles className="h-4 w-4 text-cyan-400" />;
