@@ -422,23 +422,85 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
                   {bowlerQuery} ({format})
                 </span>
                 {bowlerRole && (
-                  <span className="rounded-[8px] border border-[#1B5E3F]/35 bg-[#1B5E3F]/12 px-2.5 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#34d399]">
+                  <span className="rounded-[8px] border border-[#1B5E3F]/35 bg-[#1B5E3F]/12 px-2.5 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#1B5E3F] dark:text-[#34d399]">
                     {bowlerRole}
                   </span>
                 )}
               </div>
+
+              {/* Phase Wickets & Most-Bowled Summary (100% real over data) */}
+              {(() => {
+                const isT20Fmt = format === "T20";
+                const ranges = isT20Fmt
+                  ? [
+                      { label: "Powerplay (1–6)", lo: 1, hi: 6 },
+                      { label: "Middle (7–15)", lo: 7, hi: 15 },
+                      { label: "Death (16–20)", lo: 16, hi: 20 },
+                    ]
+                  : format === "ODI"
+                  ? [
+                      { label: "Powerplay (1–10)", lo: 1, hi: 10 },
+                      { label: "Middle (11–40)", lo: 11, hi: 40 },
+                      { label: "Death (41–50)", lo: 41, hi: 50 },
+                    ]
+                  : [
+                      { label: "Early (1–25)", lo: 1, hi: 25 },
+                      { label: "Middle (26–65)", lo: 26, hi: 65 },
+                      { label: "Late (66+)", lo: 66, hi: 99 },
+                    ];
+                const agg = ranges.map((r) => {
+                  const slice = overCells.filter((c) => c.over >= r.lo && c.over <= r.hi);
+                  const balls = slice.reduce((s, c) => s + c.balls, 0);
+                  const runs = slice.reduce((s, c) => s + c.runs, 0);
+                  const wkts = slice.reduce((s, c) => s + c.wickets, 0);
+                  const spells = slice.reduce((s, c) => s + c.spells, 0);
+                  return {
+                    ...r,
+                    balls,
+                    wkts,
+                    spells,
+                    econ: balls > 0 ? ((runs * 6) / balls).toFixed(2) : "—",
+                  };
+                });
+                return (
+                  <div className="mb-4 grid gap-2.5 sm:grid-cols-3">
+                    {agg.map((ph) => (
+                      <div
+                        key={ph.label}
+                        className="rounded-[12px] border border-[var(--card-border)] bg-[var(--bg)]/60 p-3"
+                      >
+                        <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[var(--text-faint)]">
+                          {ph.label}
+                        </div>
+                        <div className="mt-1 flex items-baseline justify-between gap-2">
+                          <span className="text-[18px] font-semibold tabular-nums text-[#1B5E3F] dark:text-[#34d399]">
+                            {ph.wkts} wkts
+                          </span>
+                          <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+                            Econ {ph.econ}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 font-mono text-[10px] text-[var(--text-faint)]">
+                          {ph.spells} spells · {ph.balls} balls
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
+
               <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
                 {overCells.map((cell) => {
                   const intensity = cell.spells / maxSpells;
                   const bg =
                     cell.spells === 0
-                      ? "rgba(100,116,139,0.08)"
-                      : `rgba(255,106,0,${(0.16 + intensity * 0.72).toFixed(2)})`;
+                      ? "rgba(27,94,63,0.05)"
+                      : `rgba(27,94,63,${(0.16 + intensity * 0.68).toFixed(2)})`;
                   return (
                     <div
                       key={cell.over}
                       style={{ backgroundColor: bg }}
-                      className="rounded-[10px] border border-[var(--card-border)] p-2 text-center"
+                      className="rounded-[10px] border border-[var(--card-border)] p-2 text-center transition hover:border-[#1B5E3F]"
                       title={`Over ${cell.over}: ${cell.spells} spells, ${cell.balls}b, ${cell.wickets} wkts, Econ ${cell.economy ?? "—"}`}
                     >
                       <div className="font-mono text-[10px] font-semibold text-[var(--text)]">

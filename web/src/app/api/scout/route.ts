@@ -99,80 +99,269 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  // 1b) Full-table server-side player search (no 300-row cutoff!)
+  // 1b) Full-table server-side player search across BOTH batters and bowlers
   if (mode === "search") {
     const q = (searchParams.get("q") || "").trim();
-    let req = supabase
+    let batReq = supabase
       .from("player_batting_metrics")
       .select("player,format,runs,balls")
       .order("runs", { ascending: false })
-      .limit(80);
+      .limit(60);
+    let bowlReq = supabase
+      .from("cricsheet_bowler_overs")
+      .select("bowler,format,balls,wickets")
+      .order("balls", { ascending: false })
+      .limit(60);
     if (format && format !== "ALL") {
-      req = req.eq("format", format);
+      batReq = batReq.eq("format", format);
+      bowlReq = bowlReq.eq("format", format);
     }
     if (q) {
-      req = req.ilike("player", `%${q}%`);
+      batReq = batReq.ilike("player", `%${q}%`);
+      bowlReq = bowlReq.ilike("bowler", `%${q}%`);
     }
-    const res = await safeSelect<{ player: string; format: string; runs: number; balls: number }>(req);
-    let rows = res.rows;
-    if (rows.length === 0 && q) {
-      const anyFmt = await safeSelect<{ player: string; format: string; runs: number; balls: number }>(
-        supabase
-          .from("player_batting_metrics")
-          .select("player,format,runs,balls")
-          .ilike("player", `%${q}%`)
-          .order("runs", { ascending: false })
-          .limit(80)
-      );
-      rows = anyFmt.rows;
+    const [batRes, bowlRes] = await Promise.all([
+      safeSelect<{ player: string; format: string; runs: number; balls: number }>(batReq),
+      safeSelect<{ bowler: string; format: string; balls: number; wickets: number }>(bowlReq),
+    ]);
+
+    const nameSet = new Set<string>();
+    batRes.rows.forEach((r) => nameSet.add(r.player));
+    bowlRes.rows.forEach((r) => nameSet.add(r.bowler));
+
+    // Fallback across all formats if empty in the selected format
+    if (nameSet.size === 0 && q) {
+      const [anyBat, anyBowl] = await Promise.all([
+        safeSelect<{ player: string }>(
+          supabase
+            .from("player_batting_metrics")
+            .select("player")
+            .ilike("player", `%${q}%`)
+            .order("runs", { ascending: false })
+            .limit(40)
+        ),
+        safeSelect<{ bowler: string }>(
+          supabase
+            .from("cricsheet_bowler_overs")
+            .select("bowler")
+            .ilike("bowler", `%${q}%`)
+            .order("balls", { ascending: false })
+            .limit(40)
+        ),
+      ]);
+      anyBat.rows.forEach((r) => nameSet.add(r.player));
+      anyBowl.rows.forEach((r) => nameSet.add(r.bowler));
     }
+
     return NextResponse.json({
-      players: Array.from(new Set(rows.map((r) => r.player))),
+      players: Array.from(nameSet).slice(0, 60),
     });
   }
 
-  // 2) Player Scouting Report
+  // 2) Auto-Detected Player Scouting Report (Batter / Bowler / All-Rounder)
   if (mode === "player") {
     const player = (searchParams.get("player") || "").trim();
     if (!player) {
       return NextResponse.json({ error: "player parameter is required" }, { status: 400 });
     }
 
-    const res = await safeSelect<PlayerBattingMetric>(
-      supabase
-        .from("player_batting_metrics")
-        .select("*")
-        .eq("player", player)
-        .eq("format", format)
-        .limit(1)
-    );
-
-    let metric = res.rows[0] || null;
-    if (!metric) {
-      const fallback = await safeSelect<PlayerBattingMetric>(
+    const [batRes, bowlRes, styleRes] = await Promise.all([
+      safeSelect<PlayerBattingMetric>(
         supabase
           .from("player_batting_metrics")
           .select("*")
           .eq("player", player)
-          .order("balls", { ascending: false })
+          .eq("format", format)
           .limit(1)
-      );
-      metric = fallback.rows[0] || null;
+      ),
+      safeSelect<{
+        over_number: number;
+        balls: number;
+        runs: number;
+        wickets: number;
+        dots: number;
+        spells: number;
+      }>(
+        supabase
+          .from("cricsheet_bowler_overs")
+          .select("over_number,balls,runs,wickets,dots,spells")
+          .eq("bowler", player)
+          .eq("format", format)
+          .order("over_number", { ascending: true })
+      ),
+      safeSelect<{ bowler_type: string }>(
+        supabase
+          .from("player_bowling_styles")
+          .select("bowler_type")
+          .eq("player", player)
+          .limit(1)
+      ),
+    ]);
+
+    let metric = batRes.rows[0] || null;
+    let overRows = bowlRes.rows;
+    let effectiveFormat = format;
+
+    // Fallback to player's highest-volume format if missing in the selected format
+    if (!metric && overRows.length === 0) {
+      const [anyBat, anyBowl] = await Promise.all([
+        safeSelect<PlayerBattingMetric>(
+          supabase
+            .from("player_batting_metrics")
+            .select("*")
+            .eq("player", player)
+            .order("balls", { ascending: false })
+            .limit(1)
+        ),
+        safeSelect<{
+          format: string;
+          over_number: number;
+          balls: number;
+          runs: number;
+          wickets: number;
+          dots: number;
+          spells: number;
+        }>(
+          supabase
+            .from("cricsheet_bowler_overs")
+            .select("format,over_number,balls,runs,wickets,dots,spells")
+            .eq("bowler", player)
+            .order("over_number", { ascending: true })
+            .limit(150)
+        ),
+      ]);
+      metric = anyBat.rows[0] || null;
+      if (metric) effectiveFormat = metric.format;
+      else if (anyBowl.rows.length > 0) effectiveFormat = anyBowl.rows[0].format;
+      overRows = anyBowl.rows.filter((r) => r.format === effectiveFormat);
     }
 
-    if (!metric) {
-      return NextResponse.json({ error: `No batting metrics found for ${player}` }, { status: 404 });
+    if (!metric && overRows.length === 0) {
+      return NextResponse.json({ error: `No stats found for ${player}` }, { status: 404 });
     }
 
-    const report = buildPlayerScoutingReport(metric);
+    // Aggregate bowling stats & detect player role automatically
+    const bowlBalls = overRows.reduce((s, r) => s + (r.balls || 0), 0);
+    const bowlRuns = overRows.reduce((s, r) => s + (r.runs || 0), 0);
+    const bowlWkts = overRows.reduce((s, r) => s + (r.wickets || 0), 0);
+    const bowlDots = overRows.reduce((s, r) => s + (r.dots || 0), 0);
+    const batBalls = metric?.balls || 0;
+
+    let detectedRole: "batter" | "bowler" | "all-rounder" = "batter";
+    if (!metric && bowlBalls > 0) {
+      detectedRole = "bowler";
+    } else if (bowlBalls >= 60 && batBalls >= 60) {
+      detectedRole = bowlBalls >= batBalls * 2.2 ? "bowler" : batBalls >= bowlBalls * 2.5 ? "batter" : "all-rounder";
+    } else if (bowlBalls >= 30 && bowlBalls > batBalls) {
+      detectedRole = "bowler";
+    } else if (bowlBalls >= 30 && batBalls >= 30) {
+      detectedRole = "all-rounder";
+    }
+
+    const bowlerStyle = styleRes.rows[0]?.bowler_type || null;
+    const isT20 = effectiveFormat === "T20" || effectiveFormat === "IT20";
+    const maxOver = isT20 ? 20 : 50;
+    const byOver = new Map(overRows.map((r) => [r.over_number, r]));
+    const overCells = Array.from({ length: maxOver }, (_, idx) => {
+      const o = idx + 1;
+      const row = byOver.get(o);
+      const b = row?.balls ?? 0;
+      const rn = row?.runs ?? 0;
+      const w = row?.wickets ?? 0;
+      return {
+        over: o,
+        balls: b,
+        runs: rn,
+        wickets: w,
+        spells: row?.spells ?? 0,
+        economy: b > 0 ? Number(((rn * 6) / b).toFixed(2)) : null,
+      };
+    });
+
+    const phaseRanges = isT20
+      ? [
+          { label: "Powerplay (1–6)", lo: 1, hi: 6 },
+          { label: "Middle (7–15)", lo: 7, hi: 15 },
+          { label: "Death (16–20)", lo: 16, hi: 20 },
+        ]
+      : effectiveFormat === "ODI"
+      ? [
+          { label: "Powerplay (1–10)", lo: 1, hi: 10 },
+          { label: "Middle (11–40)", lo: 11, hi: 40 },
+          { label: "Death (41–50)", lo: 41, hi: 50 },
+        ]
+      : [
+          { label: "Early (1–25)", lo: 1, hi: 25 },
+          { label: "Middle (26–65)", lo: 26, hi: 65 },
+          { label: "Late (66+)", lo: 66, hi: 99 },
+        ];
+
+    const bowlPhases = phaseRanges.map((pr) => {
+      const sl = overRows.filter((c) => c.over_number >= pr.lo && c.over_number <= pr.hi);
+      const b = sl.reduce((s, c) => s + (c.balls || 0), 0);
+      const rn = sl.reduce((s, c) => s + (c.runs || 0), 0);
+      const w = sl.reduce((s, c) => s + (c.wickets || 0), 0);
+      const sp = sl.reduce((s, c) => s + (c.spells || 0), 0);
+      return {
+        label: pr.label,
+        balls: b,
+        runs: rn,
+        wickets: w,
+        spells: sp,
+        economy: b > 0 ? Number(((rn * 6) / b).toFixed(2)) : null,
+      };
+    });
+
+    const bowling =
+      bowlBalls > 0
+        ? {
+            style: bowlerStyle,
+            balls: bowlBalls,
+            overs: `${Math.floor(bowlBalls / 6)}.${bowlBalls % 6}`,
+            runs: bowlRuns,
+            wickets: bowlWkts,
+            dots: bowlDots,
+            economy: Number(((bowlRuns * 6) / bowlBalls).toFixed(2)),
+            strikeRate: bowlWkts > 0 ? Number((bowlBalls / bowlWkts).toFixed(1)) : null,
+            dotPct: Number(((bowlDots / bowlBalls) * 100).toFixed(1)),
+            phases: bowlPhases,
+            overCells,
+          }
+        : null;
+
+    const baseReport = metric ? buildPlayerScoutingReport(metric) : null;
+    const promptPayload =
+      detectedRole === "bowler" && bowling
+        ? { player, format: effectiveFormat, role: detectedRole, bowling: { style: bowling.style, overs: bowling.overs, wickets: bowling.wickets, runs: bowling.runs, economy: bowling.economy, strikeRate: bowling.strikeRate, dotPct: bowling.dotPct, phases: bowling.phases } }
+        : { player, format: effectiveFormat, role: detectedRole, batting: metric, bowling: bowling ? { style: bowling.style, overs: bowling.overs, wickets: bowling.wickets, economy: bowling.economy } : null };
+
     const llm = await synthesizeWithLLM(
-      "You are Crease Analytics' cricket analyst. Write a sharp, concise 3-sentence plain-English scouting report using ONLY the exact pre-calculated JSON stats supplied. Never invent numbers.",
-      JSON.stringify({ player: metric.player, format: metric.format, stats: metric, base: report })
+      "You are Crease Analytics' cricket analyst. Write a sharp, concise 3-sentence plain-English scouting report using ONLY the exact JSON stats supplied. Never invent numbers and never mention databases, APIs, or AI models.",
+      JSON.stringify(promptPayload)
     );
 
+    const bowlerFallbackSummary = bowling
+      ? `${player} profiles as a ${bowling.style ? `${bowling.style} ` : ""}bowler in ${effectiveFormat}, claiming ${bowling.wickets} wicket(s) across ${bowling.overs} overs at ${bowling.economy} economy (${bowling.dotPct}% dots).`
+      : "";
+
     return NextResponse.json({
+      player,
+      format: effectiveFormat,
+      role: detectedRole,
       metric,
-      report: llm ? { ...report, summary: llm.text } : report,
+      bowling,
+      report: baseReport
+        ? llm
+          ? { ...baseReport, summary: llm.text }
+          : baseReport
+        : {
+            archetype: bowling?.style ? `${bowling.style.toUpperCase()} Bowler` : "Strike Bowler",
+            summary: llm ? llm.text : bowlerFallbackSummary,
+            strengths: [],
+            weaknesses: [],
+            tacticalPlan: [],
+            sampleNote: null,
+          },
       engine: "crease-ai",
     });
   }

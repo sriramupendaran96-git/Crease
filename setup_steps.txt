@@ -514,6 +514,23 @@ STEP 38: REMOVED ALL EXPOSED TECH STACK, VENDOR & SOURCE NAMES FROM UI/API RESPO
 - Instructed AI prompts never to mention databases, SQL, APIs, vendors, or AI model names.
 - All backend logic and pipelines remain completely intact internally.
 
+STEP 39: SEARCH-FIRST PLAYER SCOUTING & BOWLER PHASE BREAKDOWN
+- Replaced the cluttered player list sidebar in ScoutDashboard (Scouting Report tab) with a
+  centered prominent search bar + floating autocomplete dropdown and full-width report layout.
+  Added ?player= deep-link support from Command Palette.
+- Updated PlayersDashboard to stay clean & search-first (no batters/bowlers table shown until a
+  search query is entered).
+- Added a real-data Powerplay / Middle / Death bowler wickets, economy, spells, and balls summary
+  strip above the Over Heatmap in DeliveryLabPanel.tsx and swapped the last stray orange heatmap
+  tint to Crease emerald.
+
+STEP 40: EMBEDDED INTERACTIVE WAGON WHEEL INSIDE PLAYER SCOUTING
+- Added embedded?: boolean prop to WagonWheelPanel.tsx so it renders seamlessly inside any
+  searched player profile without redundant outer margins or filter dropdowns.
+- Embedded WagonWheelPanel right inside ScoutDashboard.tsx (Scouting Report tab) so searching
+  any batter immediately renders their interactive Wagon Wheel (4s, 6s, 1s-3s, wickets,
+  Off/Leg split, Replay animation, and hover zone inspector) with zero extra API calls.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

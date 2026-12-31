@@ -124,7 +124,13 @@ function buildShotLines(player: WagonPlayerMetric): ShotLine[] {
   return lines;
 }
 
-export function WagonWheelPanel({ players }: { players: WagonPlayerMetric[] }) {
+export function WagonWheelPanel({
+  players,
+  embedded = false,
+}: {
+  players: WagonPlayerMetric[];
+  embedded?: boolean;
+}) {
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [filter, setFilter] = useState<ShotFilter>("all");
   const [query, setQuery] = useState("");
@@ -180,8 +186,14 @@ export function WagonWheelPanel({ players }: { players: WagonPlayerMetric[] }) {
     o === "six" ? "#B83232" : o === "four" ? "#B7791F" : o === "wicket" ? "#f43f5e" : "#1B5E3F";
 
   return (
-    <section className="mx-auto max-w-[1440px] px-4 pb-6 sm:px-6 lg:px-8">
-      <div className="rounded-xl border border-[#D4DDD7] bg-white/88 p-5 backdrop-blur-md dark:border-white/10 dark:bg-[#131D19]/88">
+    <section
+      className={
+        embedded
+          ? "w-full"
+          : "mx-auto max-w-[1440px] px-4 pb-6 sm:px-6 lg:px-8"
+      }
+    >
+      <div className="rounded-2xl border border-[#D4DDD7] bg-white/88 p-5 backdrop-blur-md dark:border-white/10 dark:bg-[#131D19]/88">
         {/* Header */}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
@@ -198,36 +210,40 @@ export function WagonWheelPanel({ players }: { players: WagonPlayerMetric[] }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#5A6D64]" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setSelectedIdx(0);
-                }}
-                placeholder="Filter batter..."
-                className="h-8 w-40 rounded-lg border border-[#D4DDD7] bg-white pl-8 pr-2.5 text-[12px] outline-none focus:border-[#1B5E3F] dark:border-white/12 dark:bg-[#18231F] dark:text-emerald-50"
-              />
-            </div>
+            {!embedded && (
+              <>
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#5A6D64]" />
+                  <input
+                    type="text"
+                    value={query}
+                    onChange={(e) => {
+                      setQuery(e.target.value);
+                      setSelectedIdx(0);
+                    }}
+                    placeholder="Filter batter..."
+                    className="h-8 w-40 rounded-lg border border-[#D4DDD7] bg-white pl-8 pr-2.5 text-[12px] outline-none focus:border-[#1B5E3F] dark:border-white/12 dark:bg-[#18231F] dark:text-emerald-50"
+                  />
+                </div>
 
-            <select
-              value={activePlayer.player}
-              onChange={(e) => {
-                const idx = filteredList.findIndex((p) => p.player === e.target.value);
-                setSelectedIdx(idx >= 0 ? idx : 0);
-                setHovered(null);
-              }}
-              aria-label="Select batter for wagon wheel"
-              className="h-8 rounded-lg border border-[#D4DDD7] bg-white px-2.5 text-[12px] font-medium text-[#111D18] outline-none focus:border-[#1B5E3F] dark:border-white/12 dark:bg-[#18231F] dark:text-emerald-50"
-            >
-              {filteredList.slice(0, 40).map((p) => (
-                <option key={`${p.player}-${p.format}`} value={p.player}>
-                  {p.player} ({p.format} · {p.runs}r)
-                </option>
-              ))}
-            </select>
+                <select
+                  value={activePlayer.player}
+                  onChange={(e) => {
+                    const idx = filteredList.findIndex((p) => p.player === e.target.value);
+                    setSelectedIdx(idx >= 0 ? idx : 0);
+                    setHovered(null);
+                  }}
+                  aria-label="Select batter for wagon wheel"
+                  className="h-8 rounded-lg border border-[#D4DDD7] bg-white px-2.5 text-[12px] font-medium text-[#111D18] outline-none focus:border-[#1B5E3F] dark:border-white/12 dark:bg-[#18231F] dark:text-emerald-50"
+                >
+                  {filteredList.slice(0, 40).map((p) => (
+                    <option key={`${p.player}-${p.format}`} value={p.player}>
+                      {p.player} ({p.format} · {p.runs}r)
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
 
             <button
               type="button"

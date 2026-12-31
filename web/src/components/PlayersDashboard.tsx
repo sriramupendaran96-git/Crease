@@ -424,15 +424,25 @@ export function PlayersDashboard({
 
         <p className="mb-3 flex items-center gap-1.5 text-[11px] text-[#1B5E3F]/80 dark:text-[#34d399]/80">
           <Sparkles className="h-3.5 w-3.5" />
-          Click any player row to open their Strengths &amp; Weaknesses scouting report.
+          Search by player or team, then click any match to open their full scouting breakdown.
         </p>
 
         <div className="overflow-x-auto">
-          {players.length === 0 ? (
+          {!query.trim() ? (
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#d4ddd7] bg-[#f4f6f4]/60 px-6 py-14 text-center dark:border-white/10 dark:bg-[#0c1311]/40">
+              <Search className="mb-3 h-7 w-7 text-[#1B5E3F] dark:text-[#34d399]" />
+              <p className="text-sm font-semibold text-[#111d18] dark:text-emerald-50">
+                Search any player to inspect their full profile
+              </p>
+              <p className="mt-1 max-w-md text-xs text-[#5a6d64] dark:text-[#a7c4b5]">
+                Enter a surname or team above (e.g. Kohli, Bumrah, Sharma, Starc) to view phase rates, strengths &amp; watchouts, and match history.
+              </p>
+            </div>
+          ) : players.length === 0 ? (
             <p className="py-12 text-center text-xs text-[#5a6d64] dark:text-[#a7c4b5]">
               {loading
-                ? "Searching player database..."
-                : "No players matched your search across the loaded archives."}
+                ? "Searching player records..."
+                : "No players matched your search."}
             </p>
           ) : mode === "batting" ? (
             <table className="w-full text-left text-xs">

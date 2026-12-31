@@ -14,6 +14,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { AppNavbar } from "./AppNavbar";
+import { WagonWheelPanel } from "./WagonWheelPanel";
 import type {
   MatchupReport,
   MetricChip,
@@ -71,6 +72,7 @@ export function ScoutDashboard() {
 
   // Player scouting state
   const [playerQuery, setPlayerQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [searchResults, setSearchResults] = useState<string[] | null>(null);
   const [searchingPlayers, setSearchingPlayers] = useState(false);
   const [selectedPlayer, setSelectedPlayer] = useState("");
@@ -127,6 +129,16 @@ export function ScoutDashboard() {
       setLoadingOpts(false);
     }
   }, [format, selectedPlayer, teamA, teamB, venue]);
+
+  // Read optional ?player=... deep link from Command Palette
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const p = new URLSearchParams(window.location.search).get("player");
+    if (p) {
+      setSelectedPlayer(p);
+      setPlayerQuery(p);
+    }
+  }, []);
 
   useEffect(() => {
     loadOptions();
@@ -380,54 +392,90 @@ export function ScoutDashboard() {
           </div>
         </div>
 
-        {/* TAB 1: PLAYER SCOUTING REPORT */}
+        {/* TAB 1: PLAYER SCOUTING REPORT (Search-First, Full Width) */}
         {tab === "player" && (
-          <div className="grid gap-5 lg:grid-cols-12">
-            {/* Picker Sidebar */}
-            <div className="rounded-[16px] border border-[var(--card-border)] bg-[var(--card)] p-4 lg:col-span-3">
-              <label className="mb-2 block font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-faint)]">
-                Select Batter
-              </label>
-              <input
-                type="text"
-                value={playerQuery}
-                onChange={(e) => setPlayerQuery(e.target.value)}
-                placeholder="Search surname (e.g. Kohli, Dhoni, Sharma)..."
-                className="mb-3 w-full rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] text-[var(--text)] outline-none placeholder:text-[var(--text-faint)] focus:border-[#1B5E3F]"
-              />
-              <div className="max-h-[420px] space-y-1 overflow-y-auto pr-1">
-                {searchingPlayers && (
-                  <p className="py-2 text-center font-mono text-[10.5px] text-[var(--text-faint)]">
-                    Searching all players...
-                  </p>
-                )}
-                {filteredPlayers.slice(0, 60).map((name) => (
+          <div className="space-y-5">
+            {/* Clean Prominent Search Bar */}
+            <div className="relative z-20 mx-auto max-w-2xl">
+              <div className="flex items-center gap-2 rounded-[16px] border border-[var(--card-border)] bg-[var(--card)] p-2 shadow-sm focus-within:border-[#1B5E3F] focus-within:ring-2 focus-within:ring-[#1B5E3F]/20 dark:focus-within:border-[#34d399]/60 dark:focus-within:ring-[#34d399]/20">
+                <UserCheck className="ml-2.5 h-4 w-4 shrink-0 text-[#1B5E3F] dark:text-[#34d399]" />
+                <input
+                  type="text"
+                  value={playerQuery}
+                  onFocus={() => setSearchOpen(true)}
+                  onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
+                  onChange={(e) => {
+                    setPlayerQuery(e.target.value);
+                    setSearchOpen(true);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && filteredPlayers.length > 0) {
+                      setSelectedPlayer(filteredPlayers[0]);
+                      setPlayerQuery(filteredPlayers[0]);
+                      setSearchOpen(false);
+                    }
+                  }}
+                  placeholder="Search any player (e.g. Kohli, Bumrah, Sharma, Cummins)..."
+                  className="w-full bg-transparent py-1.5 text-[13.5px] text-[var(--text)] outline-none placeholder:text-[var(--text-faint)]"
+                />
+                {playerQuery && (
                   <button
-                    key={name}
                     type="button"
-                    onClick={() => setSelectedPlayer(name)}
-                    className={`flex w-full items-center justify-between rounded-[9px] px-3 py-2 text-left text-[12.5px] font-medium transition ${
-                      selectedPlayer === name
-                        ? "bg-[#1B5E3F]/15 text-[#34d399]"
-                        : "text-[var(--text-muted)] hover:bg-[var(--card-hover)] hover:text-[var(--text)]"
-                    }`}
+                    onClick={() => {
+                      setPlayerQuery("");
+                      setSearchResults(null);
+                    }}
+                    className="rounded-lg px-2 py-1 text-[11px] font-medium text-[var(--text-muted)] hover:bg-[var(--card-hover)] hover:text-[var(--text)]"
                   >
-                    <span className="truncate">{name}</span>
+                    Clear
                   </button>
-                ))}
-                {filteredPlayers.length === 0 && (
-                  <p className="py-4 text-center text-[12px] text-[var(--text-faint)]">
-                    No players match.
-                  </p>
                 )}
               </div>
+
+              {/* Floating Search Dropdown */}
+              {searchOpen && playerQuery.trim().length > 0 && (
+                <div className="absolute left-0 right-0 top-[calc(100%+6px)] max-h-[280px] overflow-y-auto rounded-[14px] border border-[var(--card-border)] bg-[var(--bg-soft)] p-1.5 shadow-xl backdrop-blur-xl">
+                  {searchingPlayers ? (
+                    <p className="py-3 text-center font-mono text-[11px] text-[var(--text-faint)]">
+                      Searching players...
+                    </p>
+                  ) : filteredPlayers.length > 0 ? (
+                    filteredPlayers.slice(0, 12).map((name) => (
+                      <button
+                        key={name}
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          setSelectedPlayer(name);
+                          setPlayerQuery(name);
+                          setSearchOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between rounded-[9px] px-3 py-2 text-left text-[13px] font-medium transition ${
+                          selectedPlayer === name
+                            ? "bg-[#1B5E3F]/15 text-[#1B5E3F] dark:text-[#34d399]"
+                            : "text-[var(--text)] hover:bg-[var(--card-hover)]"
+                        }`}
+                      >
+                        <span className="truncate">{name}</span>
+                        <span className="font-mono text-[10px] uppercase text-[var(--text-faint)]">
+                          Open Report
+                        </span>
+                      </button>
+                    ))
+                  ) : (
+                    <p className="py-3 text-center text-[12px] text-[var(--text-faint)]">
+                      No matching players found.
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
 
-            {/* Report Panel */}
-            <div className="space-y-5 lg:col-span-9">
+            {/* Full-Width Report Panel */}
+            <div className="space-y-5">
               {playerLoading ? (
                 <div className="rounded-[16px] border border-[var(--card-border)] bg-[var(--card)] p-10 text-center text-[13px] text-[var(--text-muted)]">
-                  Reading pre-calculated metrics for {selectedPlayer}...
+                  Loading scouting report for {selectedPlayer}...
                 </div>
               ) : playerData ? (
                 <>
@@ -542,6 +590,24 @@ export function ScoutDashboard() {
                     </div>
                   </div>
 
+                  {/* Interactive Wagon Wheel for searched batter */}
+                  <WagonWheelPanel
+                    embedded
+                    players={[
+                      {
+                        player: playerData.metric.player,
+                        format: playerData.metric.format,
+                        runs: playerData.metric.runs,
+                        balls: playerData.metric.balls,
+                        fours: playerData.metric.fours,
+                        sixes: playerData.metric.sixes,
+                        dots: playerData.metric.dots,
+                        dismissals: playerData.metric.dismissals,
+                        strike_rate: playerData.metric.strike_rate,
+                      },
+                    ]}
+                  />
+
                   {/* Strengths / Vulnerabilities / Tactical Plan */}
                   <div className="grid gap-4 md:grid-cols-3">
                     <div className="rounded-[16px] border border-[#1B5E3F]/25 bg-[#1B5E3F]/5 p-4">
@@ -583,7 +649,7 @@ export function ScoutDashboard() {
                 </>
               ) : (
                 <div className="rounded-[16px] border border-[var(--card-border)] bg-[var(--card)] p-10 text-center text-[13px] text-[var(--text-muted)]">
-                  Select a batter on the left to generate their scouting report.
+                  Use the search bar above to pull a player&apos;s scouting report.
                 </div>
               )}
             </div>
