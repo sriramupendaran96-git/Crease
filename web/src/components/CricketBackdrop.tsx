@@ -34,7 +34,7 @@ export function CricketBackdrop() {
           fill="none"
           stroke="currentColor"
           strokeWidth="1.25"
-          className="text-emerald-500"
+          className="text-amber-500"
         />
 
         {/* 30-yard fielding circle */}
@@ -47,7 +47,7 @@ export function CricketBackdrop() {
           stroke="currentColor"
           strokeWidth="1"
           strokeDasharray="6 10"
-          className="text-emerald-400"
+          className="text-amber-400"
         />
 
         {/* Center 22-yard pitch rectangle */}
@@ -61,7 +61,7 @@ export function CricketBackdrop() {
           fillOpacity="0.08"
           stroke="currentColor"
           strokeWidth="1"
-          className="text-emerald-300"
+          className="text-amber-300"
         />
         {/* Popping creases */}
         <line
@@ -71,7 +71,7 @@ export function CricketBackdrop() {
           y2="355"
           stroke="currentColor"
           strokeWidth="1"
-          className="text-emerald-300"
+          className="text-amber-300"
         />
         <line
           x1="686"
@@ -80,7 +80,7 @@ export function CricketBackdrop() {
           y2="505"
           stroke="currentColor"
           strokeWidth="1"
-          className="text-emerald-300"
+          className="text-amber-300"
         />
 
         {/* Stumps (top & bottom sets of 3) */}

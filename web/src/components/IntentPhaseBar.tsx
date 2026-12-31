@@ -37,9 +37,9 @@ function normalizeTriplet(dotPct: number, rotationPct: number, boundaryPct: numb
 }
 
 const TIER_STYLES: Record<string, string> = {
-  established: "border-[#1B5E3F]/35 bg-[#1B5E3F]/10 text-[#1B5E3F]",
-  moderate: "border-[#1B5E3F]/35 bg-[#1B5E3F]/10 text-[#34d399]",
-  emerging: "border-[#38bdf8]/35 bg-[#38bdf8]/10 text-[#38bdf8]",
+  established: "border-[#B45309]/35 bg-[#B45309]/10 text-[#B45309]",
+  moderate: "border-[#B45309]/35 bg-[#B45309]/10 text-[#F59E0B]",
+  emerging: "border-[#F59E0B]/35 bg-[#F59E0B]/10 text-[#F59E0B]",
 };
 
 export function MicroFormSparkline({ runs }: { runs: number[] }) {
@@ -81,12 +81,12 @@ export function MicroFormSparkline({ runs }: { runs: number[] }) {
       <path
         d={d}
         fill="none"
-        stroke="#1B5E3F"
+        stroke="#B45309"
         strokeWidth="1.75"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx={last.x} cy={last.y} r="2.5" fill="#34d399" />
+      <circle cx={last.x} cy={last.y} r="2.5" fill="#F59E0B" />
     </svg>
   );
 }
@@ -150,19 +150,19 @@ export function IntentPhaseBar({
 
               {/* Uniform 100%-scaled stacked intent bar */}
               <div
-                className="flex h-[12px] w-full overflow-hidden rounded-full bg-[#1e2b26]/80"
+                className="flex h-[12px] w-full overflow-hidden rounded-full bg-[#222732]/80"
                 title={`Dots ${phase.dotPct.toFixed(1)}% · Rotation ${phase.rotationPct.toFixed(1)}% · Attack/Boundary ${phase.boundaryPct.toFixed(1)}%`}
               >
                 <div
-                  className="h-full bg-[#64748b]/70 transition-[width] duration-300"
+                  className="h-full bg-[#78716C]/70 transition-[width] duration-300"
                   style={{ width: `${dot}%` }}
                 />
                 <div
-                  className="h-full bg-[#38bdf8] transition-[width] duration-300"
+                  className="h-full bg-[#F59E0B] transition-[width] duration-300"
                   style={{ width: `${rot}%` }}
                 />
                 <div
-                  className="h-full bg-gradient-to-r from-[#1B5E3F] to-[#2d7a55] transition-[width] duration-300"
+                  className="h-full bg-gradient-to-r from-[#B45309] to-[#F59E0B] transition-[width] duration-300"
                   style={{ width: `${bnd}%` }}
                 />
               </div>
@@ -180,15 +180,15 @@ export function IntentPhaseBar({
       <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-[var(--card-border)] pt-2.5 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[var(--text-faint)]">
         <div className="flex items-center gap-3 whitespace-nowrap">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#64748b]/70" />
+            <span className="h-2 w-2 rounded-full bg-[#78716C]/70" />
             Dots
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#38bdf8]" />
+            <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
             Rotation
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#1B5E3F]" />
+            <span className="h-2 w-2 rounded-full bg-[#B45309]" />
             Attack
           </span>
         </div>

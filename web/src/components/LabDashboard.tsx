@@ -78,11 +78,11 @@ interface PlayerDeepDive {
 }
 
 const DISMISSAL_COLORS: Record<string, string> = {
-  Caught: "#1B5E3F",
-  "Bowled / LBW": "#B83232",
+  Caught: "#B45309",
+  "Bowled / LBW": "#DC2626",
   "Run Out": "#f59e0b",
-  Stumped: "#38bdf8",
-  Other: "#64748b",
+  Stumped: "#F59E0B",
+  Other: "#78716C",
 };
 
 function fmt(n: number | null | undefined, d = 1, suffix = ""): string {
@@ -182,7 +182,7 @@ function BpdBpbScatter({
           x={W - P.right - 8}
           y={P.top + 14}
           textAnchor="end"
-          fill="#34d399"
+          fill="#F59E0B"
           fontSize="10"
           fontFamily="monospace"
         >
@@ -220,7 +220,7 @@ function BpdBpbScatter({
               cx={cx}
               cy={cy}
               r={r}
-              fill={active ? "#1B5E3F" : d.rotation_index && Number(d.rotation_index) >= 0.52 ? "#34d399" : "#64748b"}
+              fill={active ? "#B45309" : d.rotation_index && Number(d.rotation_index) >= 0.52 ? "#F59E0B" : "#78716C"}
               fillOpacity={active ? 1 : 0.72}
               stroke={active ? "#fff" : "transparent"}
               strokeWidth={active ? 1.5 : 0}
@@ -255,7 +255,7 @@ function BpdBpbScatter({
       </svg>
 
       {hovered && (
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#1B5E3F]/35 bg-[#1B5E3F]/10 px-3.5 py-2 text-[12px]">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#B45309]/35 bg-[#B45309]/10 px-3.5 py-2 text-[12px]">
           <span className="font-semibold text-[var(--text)]">{hovered.player}</span>
           <span className="font-mono text-[11px] text-[var(--text-muted)]">
             {hovered.runs} runs ({hovered.balls}b) · SR {fmt(hovered.strike_rate, 1)} · BPD{" "}
@@ -331,9 +331,9 @@ function RollingFormSparkline({
           </g>
         );
       })}
-      <path d={rollPath} fill="none" stroke="#1B5E3F" strokeWidth="2.5" strokeLinecap="round" />
+      <path d={rollPath} fill="none" stroke="#B45309" strokeWidth="2.5" strokeLinecap="round" />
       {points.map((p, i) => (
-        <circle key={`c-${i}`} cx={toX(i)} cy={toY(p.rollingAvg)} r={3.5} fill="#1B5E3F" />
+        <circle key={`c-${i}`} cx={toX(i)} cy={toY(p.rollingAvg)} r={3.5} fill="#B45309" />
       ))}
     </svg>
   );
@@ -431,7 +431,7 @@ export function LabDashboard() {
         {/* Header */}
         <div className="mb-6 flex flex-col gap-4 rounded-[18px] border border-[var(--card-border)] bg-[var(--card)]/90 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="mb-1 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#1B5E3F]">
+            <div className="mb-1 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#B45309]">
               <Sparkles className="h-3.5 w-3.5" />
               <span>Tiers 1–3 · Deep Cricket Intelligence</span>
             </div>
@@ -450,7 +450,7 @@ export function LabDashboard() {
                 onClick={() => setFormat(f)}
                 className={`rounded-[9px] border px-3 py-1.5 font-mono text-[11px] font-medium transition ${
                   format === f
-                    ? "border-[#1B5E3F] bg-[#1B5E3F]/15 text-[#34d399]"
+                    ? "border-[#B45309] bg-[#B45309]/15 text-[#F59E0B]"
                     : "border-[var(--card-border)] bg-[var(--bg)] text-[var(--text-muted)] hover:text-[var(--text)]"
                 }`}
               >
@@ -478,7 +478,7 @@ export function LabDashboard() {
                 onClick={() => setTab(item.id)}
                 className={`inline-flex h-8 items-center gap-1.5 rounded-[9px] px-3.5 text-[12px] font-medium transition ${
                   active
-                    ? "bg-gradient-to-r from-[#1B5E3F] to-[#2d7a55] text-white"
+                    ? "bg-gradient-to-r from-[#B45309] to-[#F59E0B] text-white"
                     : "text-[var(--text-muted)] hover:bg-[var(--card-hover)] hover:text-[var(--text)]"
                 }`}
               >
@@ -547,7 +547,7 @@ export function LabDashboard() {
                       onClick={() => setPhase(p.id)}
                       className={`rounded-[7px] px-2.5 py-1 text-[11px] font-medium transition ${
                         phase === p.id
-                          ? "bg-[#1B5E3F]/15 text-[#34d399]"
+                          ? "bg-[#B45309]/15 text-[#F59E0B]"
                           : "text-[var(--text-muted)] hover:text-[var(--text)]"
                       }`}
                     >
@@ -590,7 +590,7 @@ export function LabDashboard() {
                         <td className="px-2 py-2.5 text-right tabular-nums">{fmt(b.bpb, 1)}</td>
                         <td className="px-2 py-2.5 text-right tabular-nums">{fmt(b.dot_ball_pct, 1, "%")}</td>
                         <td className="px-2 py-2.5 text-right tabular-nums">{fmt(b.boundary_pct, 1, "%")}</td>
-                        <td className="px-2 py-2.5 text-right font-semibold tabular-nums text-[#34d399]">
+                        <td className="px-2 py-2.5 text-right font-semibold tabular-nums text-[#F59E0B]">
                           {fmt(b.rotation_index, 3)}
                         </td>
                         <td className="px-2 py-2.5 text-right tabular-nums">{fmt(b.pp_sr, 1)}</td>
@@ -613,10 +613,10 @@ export function LabDashboard() {
                 const bias = Number(v.venueBiasIndex ?? 1);
                 const biasColor =
                   bias >= 1.07
-                    ? "text-[#34d399] border-[#1B5E3F]/40 bg-[#1B5E3F]/10"
+                    ? "text-[#F59E0B] border-[#B45309]/40 bg-[#B45309]/10"
                     : bias <= 0.93
-                    ? "text-[#38bdf8] border-[#38bdf8]/40 bg-[#38bdf8]/10"
-                    : "text-[#1B5E3F] border-[#1B5E3F]/35 bg-[#1B5E3F]/10";
+                    ? "text-[#F59E0B] border-[#F59E0B]/40 bg-[#F59E0B]/10"
+                    : "text-[#B45309] border-[#B45309]/35 bg-[#B45309]/10";
                 return (
                   <div
                     key={v.venue}
@@ -638,7 +638,7 @@ export function LabDashboard() {
                     {/* Pace vs Spin Split */}
                     <div className="mt-3.5 grid grid-cols-2 gap-2.5 text-[11.5px]">
                       <div className="rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)]/60 p-2.5">
-                        <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#34d399]">
+                        <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#F59E0B]">
                           Pace
                         </div>
                         <div className="mt-0.5 font-semibold tabular-nums">
@@ -649,7 +649,7 @@ export function LabDashboard() {
                         </div>
                       </div>
                       <div className="rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)]/60 p-2.5">
-                        <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#38bdf8]">
+                        <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#F59E0B]">
                           Spin
                         </div>
                         <div className="mt-0.5 font-semibold tabular-nums">
@@ -670,11 +670,11 @@ export function LabDashboard() {
                         </div>
                         <div className="flex h-2 overflow-hidden rounded-full bg-[var(--card-border)]">
                           <div
-                            className="bg-gradient-to-r from-[#1B5E3F] to-[#2d7a55]"
+                            className="bg-gradient-to-r from-[#B45309] to-[#F59E0B]"
                             style={{ width: `${v.batFirstWinPct}%` }}
                           />
                           <div
-                            className="bg-[#38bdf8]"
+                            className="bg-[#F59E0B]"
                             style={{ width: `${v.chaseWinPct}%` }}
                           />
                         </div>
@@ -691,7 +691,7 @@ export function LabDashboard() {
         {!loading && tab === "impact" && (
           <div className="rounded-[16px] border border-[var(--card-border)] bg-[var(--card)] p-5">
             <div className="mb-4 flex items-center gap-2">
-              <Award className="h-4.5 w-4.5 text-[#1B5E3F]" />
+              <Award className="h-4.5 w-4.5 text-[#B45309]" />
               <div>
                 <h2 className="text-[16px] font-semibold">
                   Context-Adjusted Impact Knocks (0–100 · {format})
@@ -737,7 +737,7 @@ export function LabDashboard() {
                         {fmt(k.matchParRpo, 2)} RPO
                       </td>
                       <td className="pl-2 py-2.5 text-right">
-                        <span className="inline-flex rounded-[8px] bg-gradient-to-r from-[#1B5E3F] to-[#2d7a55] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-white">
+                        <span className="inline-flex rounded-[8px] bg-gradient-to-r from-[#B45309] to-[#F59E0B] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-white">
                           {k.impactScore}
                         </span>
                       </td>
@@ -761,13 +761,13 @@ export function LabDashboard() {
                   onChange={(e) => setPlayerSearch(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handlePlayerSearch()}
                   placeholder="Search surname (e.g. Kohli, Yadav, Allen, Gill) & press Enter"
-                  className="w-full rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] py-2 pl-9 pr-3 text-[12.5px] text-[var(--text)] outline-none focus:border-[#1B5E3F]"
+                  className="w-full rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] py-2 pl-9 pr-3 text-[12.5px] text-[var(--text)] outline-none focus:border-[#B45309]"
                 />
               </div>
               <button
                 type="button"
                 onClick={handlePlayerSearch}
-                className="rounded-[10px] bg-gradient-to-r from-[#1B5E3F] to-[#2d7a55] px-4 py-2 text-[12px] font-medium text-white"
+                className="rounded-[10px] bg-gradient-to-r from-[#B45309] to-[#F59E0B] px-4 py-2 text-[12px] font-medium text-white"
               >
                 Load Player
               </button>
@@ -782,7 +782,7 @@ export function LabDashboard() {
                 {/* Rolling Form Sparkline */}
                 <div className="rounded-[16px] border border-[var(--card-border)] bg-[var(--card)] p-5">
                   <div className="mb-3 flex items-center gap-2">
-                    <Activity className="h-4 w-4 text-[#1B5E3F]" />
+                    <Activity className="h-4 w-4 text-[#B45309]" />
                     <h2 className="text-[15px] font-semibold">
                       Rolling Form — {deepDive.player} ({format})
                     </h2>
@@ -815,7 +815,7 @@ export function LabDashboard() {
                                 key={label}
                                 style={{
                                   width: `${pct}%`,
-                                  backgroundColor: DISMISSAL_COLORS[label] || "#64748b",
+                                  backgroundColor: DISMISSAL_COLORS[label] || "#78716C",
                                 }}
                                 title={`${label}: ${count} (${pct.toFixed(1)}%)`}
                               />
@@ -873,13 +873,13 @@ export function LabDashboard() {
                         key={sim.player}
                         type="button"
                         onClick={() => setSelectedPlayer(sim.player)}
-                        className="rounded-[14px] border border-[var(--card-border)] bg-[var(--bg)]/60 p-3.5 text-left transition hover:border-[#1B5E3F]/60"
+                        className="rounded-[14px] border border-[var(--card-border)] bg-[var(--bg)]/60 p-3.5 text-left transition hover:border-[#B45309]/60"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="truncate text-[13px] font-semibold text-[var(--text)]">
                             {sim.player}
                           </span>
-                          <span className="shrink-0 font-mono text-[11px] font-semibold text-[#34d399]">
+                          <span className="shrink-0 font-mono text-[11px] font-semibold text-[#F59E0B]">
                             {sim.similarityPct}%
                           </span>
                         </div>
@@ -902,7 +902,7 @@ export function LabDashboard() {
 
         {/* Product Overview Footer */}
         <div className="mt-6 flex items-start gap-2.5 rounded-[12px] border border-[var(--card-border)] bg-[var(--card)]/60 px-4 py-3 text-[12px] text-[var(--text-muted)]">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#1B5E3F] dark:text-[#34d399]" />
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309] dark:text-[#F59E0B]" />
           <span>
             <strong className="text-[var(--text)]">Crease Analytics Lab:</strong>{" "}
             Explore <em>Batter × Bowler Matchup Matrix</em>, <em>Entry-Point Over Buckets</em>,{" "}

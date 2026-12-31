@@ -57,7 +57,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="cricket-motif-canvas relative font-sans antialiased selection:bg-[#1B5E3F]/20 selection:text-[#123E2A] dark:selection:bg-emerald-500/25 dark:selection:text-emerald-100">
+      <body className="cricket-motif-canvas relative font-sans antialiased selection:bg-[#B45309]/20 selection:text-[#123E2A] dark:selection:bg-amber-500/25 dark:selection:text-stone-200">
         <PitchlineBackdrop />
         <div className="relative z-10">
           <TelemetryProvider>

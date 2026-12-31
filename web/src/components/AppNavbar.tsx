@@ -37,21 +37,21 @@ export function AppNavbar({ onRefresh, isRefreshing, lastUpdated }: AppNavbarPro
   const dashboardHref = activeMatchId ? `/match/${activeMatchId}` : "/lab";
 
   return (
-    <header className="sticky top-[38px] z-40 h-[62px] border-b border-[#D4DDD7] bg-white/82 backdrop-blur-md dark:border-white/10 dark:bg-[#0C1311]/82">
+    <header className="sticky top-[38px] z-40 h-[62px] border-b border-[#DFD6C7] bg-white/82 backdrop-blur-md dark:border-white/10 dark:bg-[#0F1115]/82">
       <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Brand */}
         <Link href="/" className="group flex shrink-0 items-center gap-2.5">
           <CreaseLogo className="h-8 w-8 shrink-0 transition duration-200 group-hover:scale-105" />
           <div className="leading-none">
-            <span className="font-display text-[17px] font-bold tracking-[-0.03em] text-[#111D18] dark:text-emerald-50">
+            <span className="font-display text-[17px] font-bold tracking-[-0.03em] text-[#161920] dark:text-amber-50">
               Crease{" "}
-              <span className="text-[#1B5E3F] dark:text-emerald-400">Analytics</span>
+              <span className="text-[#B45309] dark:text-amber-400">Analytics</span>
             </span>
           </div>
         </Link>
 
         {/* Zone 2: Clean Segmented Tabs */}
-        <nav className="hidden items-center gap-1 rounded-lg bg-[#EAEFEA] p-1 lg:flex dark:bg-white/[0.06]">
+        <nav className="hidden items-center gap-1 rounded-lg bg-[#F3EFE7] p-1 lg:flex dark:bg-white/[0.06]">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active =
@@ -62,8 +62,8 @@ export function AppNavbar({ onRefresh, isRefreshing, lastUpdated }: AppNavbarPro
                 href={item.href}
                 className={`inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[12px] font-medium transition ${
                   active
-                    ? "glow-active bg-white text-[#1B5E3F] dark:bg-[#1E2B26] dark:text-[#34d399]"
-                    : "text-[#4F6159] hover:text-[#111D18] dark:text-emerald-100/60 dark:hover:text-emerald-50"
+                    ? "glow-active bg-white text-[#B45309] dark:bg-[#222732] dark:text-[#F59E0B]"
+                    : "text-[#57534E] hover:text-[#161920] dark:text-stone-200/60 dark:hover:text-amber-50"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -78,18 +78,18 @@ export function AppNavbar({ onRefresh, isRefreshing, lastUpdated }: AppNavbarPro
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="inline-flex h-8 items-center gap-2 rounded-lg border border-[#D4DDD7] bg-white px-2.5 text-[12px] text-[#4F6159] transition hover:border-[#1B5E3F] hover:text-[#111D18] dark:border-white/12 dark:bg-[#18231F] dark:text-emerald-100/70 dark:hover:border-emerald-400/50 dark:hover:text-emerald-50"
+            className="inline-flex h-8 items-center gap-2 rounded-lg border border-[#DFD6C7] bg-white px-2.5 text-[12px] text-[#57534E] transition hover:border-[#B45309] hover:text-[#161920] dark:border-white/12 dark:bg-[#1C2029] dark:text-stone-200/70 dark:hover:border-amber-400/50 dark:hover:text-amber-50"
             aria-label="Search players, matches, venues"
           >
             <Search className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Search</span>
-            <kbd className="hidden rounded border border-[#D4DDD7] bg-[#F4F6F4] px-1 font-mono text-[9.5px] text-[#5A6D64] sm:inline dark:border-white/12 dark:bg-[#0C1311] dark:text-emerald-100/55">
+            <kbd className="hidden rounded border border-[#DFD6C7] bg-[#FAF8F4] px-1 font-mono text-[9.5px] text-[#78716C] sm:inline dark:border-white/12 dark:bg-[#0F1115] dark:text-stone-200/55">
               ⌘K
             </kbd>
           </button>
 
           {lastUpdated && (
-            <span className="hidden font-mono text-[10.5px] text-[#5A6D64] xl:inline dark:text-emerald-100/50">
+            <span className="hidden font-mono text-[10.5px] text-[#78716C] xl:inline dark:text-stone-200/50">
               {lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
             </span>
           )}
@@ -99,7 +99,7 @@ export function AppNavbar({ onRefresh, isRefreshing, lastUpdated }: AppNavbarPro
               type="button"
               onClick={onRefresh}
               disabled={isRefreshing}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#1B5E3F] px-3 text-[12px] font-semibold text-white transition hover:bg-[#154A31] disabled:opacity-60 dark:bg-emerald-500 dark:text-[#0C1311] dark:hover:bg-emerald-400"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#B45309] px-3 text-[12px] font-semibold text-white transition hover:bg-[#92400E] disabled:opacity-60 dark:bg-amber-500 dark:text-[#0F1115] dark:hover:bg-amber-400"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
               <span className="hidden sm:inline">{isRefreshing ? "Syncing" : "Refresh"}</span>
@@ -107,7 +107,7 @@ export function AppNavbar({ onRefresh, isRefreshing, lastUpdated }: AppNavbarPro
           ) : (
             <Link
               href={dashboardHref}
-              className="hidden h-8 items-center rounded-lg bg-[#1B5E3F] px-3 text-[12px] font-semibold text-white transition hover:bg-[#154A31] sm:inline-flex dark:bg-emerald-500 dark:text-[#0C1311]"
+              className="hidden h-8 items-center rounded-lg bg-[#B45309] px-3 text-[12px] font-semibold text-white transition hover:bg-[#92400E] sm:inline-flex dark:bg-amber-500 dark:text-[#0F1115]"
             >
               Live Match
             </Link>
@@ -117,7 +117,7 @@ export function AppNavbar({ onRefresh, isRefreshing, lastUpdated }: AppNavbarPro
       </div>
 
       {/* Mobile Compact Nav */}
-      <div className="flex items-center gap-1 overflow-x-auto border-b border-[#D4DDD7] bg-[#F4F6F4]/95 px-3 py-1.5 backdrop-blur-md lg:hidden dark:border-white/10 dark:bg-[#0C1311]/95 [scrollbar-width:none]">
+      <div className="flex items-center gap-1 overflow-x-auto border-b border-[#DFD6C7] bg-[#FAF8F4]/95 px-3 py-1.5 backdrop-blur-md lg:hidden dark:border-white/10 dark:bg-[#0F1115]/95 [scrollbar-width:none]">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active =
@@ -128,8 +128,8 @@ export function AppNavbar({ onRefresh, isRefreshing, lastUpdated }: AppNavbarPro
               href={item.href}
               className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[11px] font-medium transition ${
                 active
-                  ? "bg-[#1B5E3F] text-white dark:bg-emerald-500 dark:text-[#0C1311]"
-                  : "text-[#4F6159] dark:text-emerald-100/60"
+                  ? "bg-[#B45309] text-white dark:bg-amber-500 dark:text-[#0F1115]"
+                  : "text-[#57534E] dark:text-stone-200/60"
               }`}
             >
               <Icon className="h-3 w-3" />

@@ -542,6 +542,16 @@ STEP 41: AUTOMATIC ROLE DETECTION IN GLOBAL PLAYER SEARCH (BATTER / BOWLER / ALL
   * All-Rounder -> Both Batting Wagon Wheel and Bowling Phase + Over Heatmap
   Zero manual role toggles required — just type any player name.
 
+STEP 42: BROADCAST SLATE, BURNT COPPER & WARM IVORY PALETTE
+- Transitioned entire Crease Analytics platform (20 components/pages, globals.css, CreaseLogo.tsx,
+  and icon.svg) from emerald green to Option 4: Broadcast Slate (#0F1115 / #161920) & Burnt Copper
+  (#B45309 Day / #F59E0B Night) with Warm Ivory (#FAF8F4), muted Teal accent (#0F766E / #2DD4BF),
+  and crimson leather danger (#DC2626 / #F87171).
+- Updated interactive hover/click/focus glows, .glow-active pills, scrollbar, Wagon Wheel,
+  and Over Heatmap intensity scale to warm burnt copper / amber.
+- Retained Day/Night stadium backdrops, Crease Analytics brand name, and white stumps + gold/copper
+  bails crest.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

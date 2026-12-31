@@ -183,7 +183,7 @@ export function WagonWheelPanel({
   const boundaryR = 178;
 
   const lineColor = (o: ShotLine["outcome"]) =>
-    o === "six" ? "#B83232" : o === "four" ? "#B7791F" : o === "wicket" ? "#f43f5e" : "#1B5E3F";
+    o === "six" ? "#DC2626" : o === "four" ? "#0F766E" : o === "wicket" ? "#f43f5e" : "#B45309";
 
   return (
     <section
@@ -193,16 +193,16 @@ export function WagonWheelPanel({
           : "mx-auto max-w-[1440px] px-4 pb-6 sm:px-6 lg:px-8"
       }
     >
-      <div className="rounded-2xl border border-[#D4DDD7] bg-white/88 p-5 backdrop-blur-md dark:border-white/10 dark:bg-[#131D19]/88">
+      <div className="rounded-2xl border border-[#DFD6C7] bg-white/88 p-5 backdrop-blur-md dark:border-white/10 dark:bg-[#161920]/88">
         {/* Header */}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1B5E3F] dark:text-emerald-400">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#B45309] dark:text-amber-400">
               Interactive Wagon Wheel
             </div>
-            <h2 className="mt-0.5 font-display text-[20px] font-bold tracking-[-0.02em] text-[#101D18] dark:text-emerald-50">
+            <h2 className="mt-0.5 font-display text-[20px] font-bold tracking-[-0.02em] text-[#161920] dark:text-amber-50">
               {activePlayer.player}{" "}
-              <span className="font-mono text-[12px] font-normal text-[#5A6D64] dark:text-emerald-100/55">
+              <span className="font-mono text-[12px] font-normal text-[#78716C] dark:text-stone-200/55">
                 {activePlayer.format} · {activePlayer.runs}r ({activePlayer.balls}b) · SR{" "}
                 {activePlayer.strike_rate ?? "—"}
               </span>
@@ -213,7 +213,7 @@ export function WagonWheelPanel({
             {!embedded && (
               <>
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#5A6D64]" />
+                  <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#78716C]" />
                   <input
                     type="text"
                     value={query}
@@ -222,7 +222,7 @@ export function WagonWheelPanel({
                       setSelectedIdx(0);
                     }}
                     placeholder="Filter batter..."
-                    className="h-8 w-40 rounded-lg border border-[#D4DDD7] bg-white pl-8 pr-2.5 text-[12px] outline-none focus:border-[#1B5E3F] dark:border-white/12 dark:bg-[#18231F] dark:text-emerald-50"
+                    className="h-8 w-40 rounded-lg border border-[#DFD6C7] bg-white pl-8 pr-2.5 text-[12px] outline-none focus:border-[#B45309] dark:border-white/12 dark:bg-[#1C2029] dark:text-amber-50"
                   />
                 </div>
 
@@ -234,7 +234,7 @@ export function WagonWheelPanel({
                     setHovered(null);
                   }}
                   aria-label="Select batter for wagon wheel"
-                  className="h-8 rounded-lg border border-[#D4DDD7] bg-white px-2.5 text-[12px] font-medium text-[#111D18] outline-none focus:border-[#1B5E3F] dark:border-white/12 dark:bg-[#18231F] dark:text-emerald-50"
+                  className="h-8 rounded-lg border border-[#DFD6C7] bg-white px-2.5 text-[12px] font-medium text-[#161920] outline-none focus:border-[#B45309] dark:border-white/12 dark:bg-[#1C2029] dark:text-amber-50"
                 >
                   {filteredList.slice(0, 40).map((p) => (
                     <option key={`${p.player}-${p.format}`} value={p.player}>
@@ -248,7 +248,7 @@ export function WagonWheelPanel({
             <button
               type="button"
               onClick={() => setReplaySeed((s) => s + 1)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#D4DDD7] bg-white px-2.5 text-[12px] font-medium text-[#111D18] transition hover:border-[#1B5E3F] dark:border-white/12 dark:bg-[#18231F] dark:text-emerald-50"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#DFD6C7] bg-white px-2.5 text-[12px] font-medium text-[#161920] transition hover:border-[#B45309] dark:border-white/12 dark:bg-[#1C2029] dark:text-amber-50"
               title="Replay animated shot spray"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -261,7 +261,7 @@ export function WagonWheelPanel({
         <div className="mt-4 grid items-center gap-6 lg:grid-cols-12">
           {/* SVG Canvas */}
           <div className="flex flex-col items-center lg:col-span-6">
-            <div className="mb-3 flex flex-wrap items-center justify-center gap-1 rounded-lg bg-[#EAEFEA] p-1 dark:bg-white/[0.06]">
+            <div className="mb-3 flex flex-wrap items-center justify-center gap-1 rounded-lg bg-[#F3EFE7] p-1 dark:bg-white/[0.06]">
               {(
                 [
                   ["all", "All Shots"],
@@ -278,8 +278,8 @@ export function WagonWheelPanel({
                   onClick={() => setFilter(key)}
                   className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
                     filter === key
-                      ? "bg-white text-[#111D18] shadow-xs dark:bg-[#1E2B26] dark:text-emerald-50"
-                      : "text-[#4F6159] hover:text-[#111D18] dark:text-emerald-100/60 dark:hover:text-emerald-50"
+                      ? "bg-white text-[#161920] shadow-xs dark:bg-[#222732] dark:text-amber-50"
+                      : "text-[#57534E] hover:text-[#161920] dark:text-stone-200/60 dark:hover:text-amber-50"
                   }`}
                 >
                   {label}
@@ -299,7 +299,7 @@ export function WagonWheelPanel({
                 cx={cx}
                 cy={cy}
                 r={boundaryR + 12}
-                className="fill-[#E6EEE8] dark:fill-[#11201A]"
+                className="fill-[#EFE9DE] dark:fill-[#14171E]"
               />
               {/* Boundary rope */}
               <circle
@@ -307,7 +307,7 @@ export function WagonWheelPanel({
                 cy={cy}
                 r={boundaryR}
                 fill="none"
-                className="stroke-[#1B5E3F]/50 dark:stroke-emerald-400/45"
+                className="stroke-[#B45309]/50 dark:stroke-amber-400/45"
                 strokeWidth="1.5"
               />
               {/* 30-yard circle */}
@@ -317,7 +317,7 @@ export function WagonWheelPanel({
                 r={86}
                 fill="none"
                 strokeDasharray="6 6"
-                className="stroke-[#1B5E3F]/35 dark:stroke-emerald-300/30"
+                className="stroke-[#B45309]/35 dark:stroke-amber-300/30"
                 strokeWidth="1.2"
               />
               {/* 22-yard pitch strip */}
@@ -345,7 +345,7 @@ export function WagonWheelPanel({
                     dominantBaseline="middle"
                     fontSize="9"
                     fontFamily="monospace"
-                    className="fill-[#4F6159]/75 dark:fill-emerald-100/45"
+                    className="fill-[#57534E]/75 dark:fill-stone-200/45"
                   >
                     {fp.label}
                   </text>
@@ -391,7 +391,7 @@ export function WagonWheelPanel({
               })}
 
               {/* Batter center dot */}
-              <circle cx={cx} cy={cy} r="4.5" className="fill-[#101D18] dark:fill-emerald-50" />
+              <circle cx={cx} cy={cy} r="4.5" className="fill-[#161920] dark:fill-amber-50" />
             </svg>
           </div>
 
@@ -399,16 +399,16 @@ export function WagonWheelPanel({
           <div className="space-y-4 lg:col-span-6">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[
-                { label: "Total 4s", value: activePlayer.fours, tone: "text-[#B7791F] dark:text-amber-400" },
-                { label: "Total 6s", value: activePlayer.sixes, tone: "text-[#B83232] dark:text-rose-400" },
-                { label: "Dots", value: activePlayer.dots, tone: "text-[#4F6159] dark:text-emerald-100/70" },
-                { label: "Dismissals", value: activePlayer.dismissals, tone: "text-[#1B5E3F] dark:text-emerald-400" },
+                { label: "Total 4s", value: activePlayer.fours, tone: "text-[#0F766E] dark:text-amber-400" },
+                { label: "Total 6s", value: activePlayer.sixes, tone: "text-[#DC2626] dark:text-rose-400" },
+                { label: "Dots", value: activePlayer.dots, tone: "text-[#57534E] dark:text-stone-200/70" },
+                { label: "Dismissals", value: activePlayer.dismissals, tone: "text-[#B45309] dark:text-amber-400" },
               ].map((kpi) => (
                 <div
                   key={kpi.label}
-                  className="rounded-lg border border-[#E3EAE5] bg-[#F8FAF8] p-3 dark:border-white/10 dark:bg-[#0C1311]/70"
+                  className="rounded-lg border border-[#E6DEC9] bg-[#FFFDF9] p-3 dark:border-white/10 dark:bg-[#0F1115]/70"
                 >
-                  <div className="font-mono text-[9.5px] uppercase tracking-wider text-[#5A6D64] dark:text-emerald-100/50">
+                  <div className="font-mono text-[9.5px] uppercase tracking-wider text-[#78716C] dark:text-stone-200/50">
                     {kpi.label}
                   </div>
                   <div className={`mt-1 font-mono text-[20px] font-bold tabular-nums ${kpi.tone}`}>
@@ -419,40 +419,40 @@ export function WagonWheelPanel({
             </div>
 
             {/* Off-side vs Leg-side Split */}
-            <div className="rounded-lg border border-[#E3EAE5] bg-[#F8FAF8] p-4 dark:border-white/10 dark:bg-[#0C1311]/70">
+            <div className="rounded-lg border border-[#E6DEC9] bg-[#FFFDF9] p-4 dark:border-white/10 dark:bg-[#0F1115]/70">
               <div className="mb-1.5 flex justify-between font-mono text-[11px] font-semibold tabular-nums">
-                <span className="text-[#1B5E3F] dark:text-emerald-400">
+                <span className="text-[#B45309] dark:text-amber-400">
                   Off-Side {offLeg.offPct}%
                 </span>
-                <span className="text-[#B7791F] dark:text-amber-400">
+                <span className="text-[#0F766E] dark:text-amber-400">
                   Leg-Side {offLeg.legPct}%
                 </span>
               </div>
-              <div className="flex h-2.5 overflow-hidden rounded-full bg-[#DCE3DE] dark:bg-white/10">
+              <div className="flex h-2.5 overflow-hidden rounded-full bg-[#DFD6C7] dark:bg-white/10">
                 <div
-                  className="bg-[#1B5E3F] transition-[width] duration-300 dark:bg-emerald-400"
+                  className="bg-[#B45309] transition-[width] duration-300 dark:bg-amber-400"
                   style={{ width: `${offLeg.offPct}%` }}
                 />
                 <div
-                  className="bg-[#B7791F] transition-[width] duration-300 dark:bg-amber-400"
+                  className="bg-[#0F766E] transition-[width] duration-300 dark:bg-amber-400"
                   style={{ width: `${offLeg.legPct}%` }}
                 />
               </div>
             </div>
 
             {/* Hover Shot Inspector */}
-            <div className="rounded-lg border border-[#E3EAE5] bg-[#F8FAF8] p-3.5 text-[12.5px] dark:border-white/10 dark:bg-[#0C1311]/70">
+            <div className="rounded-lg border border-[#E6DEC9] bg-[#FFFDF9] p-3.5 text-[12.5px] dark:border-white/10 dark:bg-[#0F1115]/70">
               {hovered ? (
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-[#111D18] dark:text-emerald-50">
+                  <span className="font-semibold text-[#161920] dark:text-amber-50">
                     {hovered.zone}
                   </span>
-                  <span className="font-mono text-[11.5px] text-[#4F6159] dark:text-emerald-100/70">
+                  <span className="font-mono text-[11.5px] text-[#57534E] dark:text-stone-200/70">
                     {hovered.label}
                   </span>
                 </div>
               ) : (
-                <p className="text-[#5A6D64] dark:text-emerald-100/55">
+                <p className="text-[#78716C] dark:text-stone-200/55">
                   Hover any shot ray on the wheel to inspect zone &amp; outcome. Showing{" "}
                   <strong>{visibleLines.length}</strong> plotted events.
                 </p>
@@ -460,21 +460,21 @@ export function WagonWheelPanel({
             </div>
 
             {/* Legend + honest data provenance note */}
-            <div className="flex flex-wrap items-center gap-4 font-mono text-[10px] uppercase tracking-[0.08em] text-[#5A6D64] dark:text-emerald-100/55">
+            <div className="flex flex-wrap items-center gap-4 font-mono text-[10px] uppercase tracking-[0.08em] text-[#78716C] dark:text-stone-200/55">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#B83232]" /> Six (6)
+                <span className="h-2.5 w-2.5 rounded-full bg-[#DC2626]" /> Six (6)
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#B7791F]" /> Four (4)
+                <span className="h-2.5 w-2.5 rounded-full bg-[#0F766E]" /> Four (4)
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#1B5E3F]" /> 1s–3s
+                <span className="h-2.5 w-2.5 rounded-full bg-[#B45309]" /> 1s–3s
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#f43f5e]" /> Wicket
               </span>
             </div>
-            <p className="text-[11px] leading-relaxed text-[#5A6D64] dark:text-emerald-100/50">
+            <p className="text-[11px] leading-relaxed text-[#78716C] dark:text-stone-200/50">
               Boundary (4s, 6s), dot, ball, and dismissal counts reflect live match records. Shot
               directions are distributed consistently across scoring zones for visual exploration.
             </p>
