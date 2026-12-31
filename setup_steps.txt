@@ -531,6 +531,17 @@ STEP 40: EMBEDDED INTERACTIVE WAGON WHEEL INSIDE PLAYER SCOUTING
   any batter immediately renders their interactive Wagon Wheel (4s, 6s, 1s-3s, wickets,
   Off/Leg split, Replay animation, and hover zone inspector) with zero extra API calls.
 
+STEP 41: AUTOMATIC ROLE DETECTION IN GLOBAL PLAYER SEARCH (BATTER / BOWLER / ALL-ROUNDER)
+- Expanded GET /api/scout?mode=search to search both batters and bowlers across formats.
+- Upgraded GET /api/scout?mode=player to auto-detect role (batter | bowler | all-rounder) from
+  batting & bowling ball volume and return full bowling metrics, pace/spin style, phase breakdown
+  (Powerplay/Middle/Death), and over-by-over heatmap data.
+- Updated ScoutDashboard to automatically render:
+  * Batter -> Batting KPIs + Phase Strike-Rate Curve + Interactive Wagon Wheel
+  * Bowler -> Bowling KPIs + Phase Wickets/Economy + Emerald Over-Distribution Heatmap
+  * All-Rounder -> Both Batting Wagon Wheel and Bowling Phase + Over Heatmap
+  Zero manual role toggles required — just type any player name.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

@@ -77,7 +77,37 @@ export function ScoutDashboard() {
   const [searchingPlayers, setSearchingPlayers] = useState(false);
   const [selectedPlayer, setSelectedPlayer] = useState("");
   const [playerData, setPlayerData] = useState<{
-    metric: PlayerBattingMetric;
+    player: string;
+    format: string;
+    role: "batter" | "bowler" | "all-rounder";
+    metric: PlayerBattingMetric | null;
+    bowling: {
+      style: string | null;
+      balls: number;
+      overs: string;
+      runs: number;
+      wickets: number;
+      dots: number;
+      economy: number;
+      strikeRate: number | null;
+      dotPct: number;
+      phases: Array<{
+        label: string;
+        balls: number;
+        runs: number;
+        wickets: number;
+        spells: number;
+        economy: number | null;
+      }>;
+      overCells: Array<{
+        over: number;
+        balls: number;
+        runs: number;
+        wickets: number;
+        spells: number;
+        economy: number | null;
+      }>;
+    } | null;
     report: PlayerScoutingReport;
     engine: string;
   } | null>(null);
@@ -479,22 +509,36 @@ export function ScoutDashboard() {
                 </div>
               ) : playerData ? (
                 <>
-                  {/* Narrative Card */}
+                  {/* Narrative Card (Auto-detected: Batter / Bowler / All-Rounder) */}
                   <div className="rounded-[16px] border border-[var(--card-border)] bg-[var(--card)] p-6">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#1B5E3F]/35 bg-[#1B5E3F]/12 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#34d399]">
-                          {playerData.report.archetype}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="glow-active inline-flex items-center gap-1.5 rounded-[8px] border border-[#1B5E3F]/40 bg-[#1B5E3F]/14 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#1B5E3F] dark:text-[#34d399]">
+                            {playerData.role === "bowler"
+                              ? "Bowler"
+                              : playerData.role === "all-rounder"
+                              ? "All-Rounder"
+                              : "Batter"}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--card-border)] bg-[var(--bg)]/60 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--text-muted)]">
+                            {playerData.report.archetype}
+                          </span>
+                        </div>
                         <h2 className="mt-2 text-[24px] font-semibold tracking-[-0.03em] text-[var(--text)]">
-                          {playerData.metric.player}
+                          {playerData.player || playerData.metric?.player}
                           <span className="ml-2 font-mono text-[12px] font-normal text-[var(--text-faint)]">
-                            {playerData.metric.format} · {playerData.metric.innings} inn
+                            {playerData.format || playerData.metric?.format}
+                            {playerData.metric ? ` · ${playerData.metric.innings} inn` : ""}
                           </span>
                         </h2>
                       </div>
                       <div className="text-right font-mono text-[11px] text-[var(--text-faint)]">
-                        {playerData.metric.runs} runs ({playerData.metric.balls} balls)
+                        {playerData.role === "bowler" && playerData.bowling
+                          ? `${playerData.bowling.wickets} wkts (${playerData.bowling.overs} ov)`
+                          : playerData.metric
+                          ? `${playerData.metric.runs} runs (${playerData.metric.balls} balls)`
+                          : ""}
                       </div>
                     </div>
 
@@ -502,113 +546,217 @@ export function ScoutDashboard() {
                       {playerData.report.summary}
                     </p>
                     {playerData.report.sampleNote && (
-                      <p className="mt-2 font-mono text-[11px] text-[#34d399]">
+                      <p className="mt-2 font-mono text-[11px] text-[#1B5E3F] dark:text-[#34d399]">
                         Note: {playerData.report.sampleNote}
                       </p>
                     )}
 
-                    {/* 6 Metric KPI Tiles */}
-                    <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                      {[
-                        { label: "Strike Rate", val: fmtVal(playerData.metric.strike_rate, 1) },
-                        { label: "BPD", val: fmtVal(playerData.metric.bpd, 1) },
-                        { label: "BPB", val: fmtVal(playerData.metric.bpb, 1) },
-                        { label: "Rotation Idx", val: fmtVal(playerData.metric.rotation_index, 3) },
-                        { label: "Dot %", val: fmtVal(playerData.metric.dot_ball_pct, 1, "%") },
-                        {
-                          label: "Phase Δ (D-PP)",
-                          val:
-                            playerData.metric.phase_shift_death_vs_pp !== null
-                              ? `${Number(playerData.metric.phase_shift_death_vs_pp) >= 0 ? "+" : ""}${fmtVal(playerData.metric.phase_shift_death_vs_pp, 1)}`
-                              : "—",
-                        },
-                      ].map((kpi) => (
-                        <div
-                          key={kpi.label}
-                          className="rounded-[12px] border border-[var(--card-border)] bg-[var(--bg)]/60 p-3"
-                        >
-                          <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[var(--text-faint)]">
-                            {kpi.label}
+                    {/* Primary KPIs tailored to auto-detected role */}
+                    {playerData.role === "bowler" && playerData.bowling ? (
+                      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                        {[
+                          { label: "Wickets", val: String(playerData.bowling.wickets) },
+                          { label: "Overs", val: playerData.bowling.overs },
+                          { label: "Economy", val: fmtVal(playerData.bowling.economy, 2) },
+                          { label: "Bowl SR", val: fmtVal(playerData.bowling.strikeRate, 1) },
+                          { label: "Dot %", val: fmtVal(playerData.bowling.dotPct, 1, "%") },
+                          { label: "Style", val: playerData.bowling.style ? playerData.bowling.style.toUpperCase() : "—" },
+                        ].map((kpi) => (
+                          <div
+                            key={kpi.label}
+                            className="rounded-[12px] border border-[var(--card-border)] bg-[var(--bg)]/60 p-3"
+                          >
+                            <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[var(--text-faint)]">
+                              {kpi.label}
+                            </div>
+                            <div className="mt-1 text-[18px] font-semibold tabular-nums text-[var(--text)]">
+                              {kpi.val}
+                            </div>
                           </div>
-                          <div className="mt-1 text-[18px] font-semibold tabular-nums text-[var(--text)]">
-                            {kpi.val}
+                        ))}
+                      </div>
+                    ) : playerData.metric ? (
+                      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                        {[
+                          { label: "Strike Rate", val: fmtVal(playerData.metric.strike_rate, 1) },
+                          { label: "BPD", val: fmtVal(playerData.metric.bpd, 1) },
+                          { label: "BPB", val: fmtVal(playerData.metric.bpb, 1) },
+                          { label: "Rotation Idx", val: fmtVal(playerData.metric.rotation_index, 3) },
+                          { label: "Dot %", val: fmtVal(playerData.metric.dot_ball_pct, 1, "%") },
+                          {
+                            label: "Phase Δ (D-PP)",
+                            val:
+                              playerData.metric.phase_shift_death_vs_pp !== null
+                                ? `${Number(playerData.metric.phase_shift_death_vs_pp) >= 0 ? "+" : ""}${fmtVal(playerData.metric.phase_shift_death_vs_pp, 1)}`
+                                : "—",
+                          },
+                        ].map((kpi) => (
+                          <div
+                            key={kpi.label}
+                            className="rounded-[12px] border border-[var(--card-border)] bg-[var(--bg)]/60 p-3"
+                          >
+                            <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[var(--text-faint)]">
+                              {kpi.label}
+                            </div>
+                            <div className="mt-1 text-[18px] font-semibold tabular-nums text-[var(--text)]">
+                              {kpi.val}
+                            </div>
                           </div>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
 
-                  {/* Phase Acceleration Bars */}
-                  <div className="rounded-[16px] border border-[var(--card-border)] bg-[var(--card)] p-5">
-                    <h3 className="mb-3 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[var(--text-faint)]">
-                      Innings Phase Strike-Rate Curve
-                    </h3>
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      {[
-                        {
-                          label: "Powerplay",
-                          sr: playerData.metric.pp_sr,
-                          balls: playerData.metric.pp_balls,
-                        },
-                        {
-                          label: "Middle",
-                          sr: playerData.metric.mid_sr,
-                          balls: playerData.metric.mid_balls,
-                        },
-                        {
-                          label: "Death",
-                          sr: playerData.metric.death_sr,
-                          balls: playerData.metric.death_balls,
-                        },
-                      ].map((ph) => {
-                        const pct = Math.min(100, Math.max(4, (Number(ph.sr ?? 0) / 220) * 100));
-                        return (
+                  {/* BATTING SECTION (shown for Batters & All-Rounders) */}
+                  {playerData.metric && (playerData.role === "batter" || playerData.role === "all-rounder") && (
+                    <>
+                      <div className="rounded-[16px] border border-[var(--card-border)] bg-[var(--card)] p-5">
+                        <h3 className="mb-3 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[var(--text-faint)]">
+                          Innings Phase Strike-Rate Curve
+                        </h3>
+                        <div className="grid gap-3 sm:grid-cols-3">
+                          {[
+                            {
+                              label: "Powerplay",
+                              sr: playerData.metric.pp_sr,
+                              balls: playerData.metric.pp_balls,
+                            },
+                            {
+                              label: "Middle",
+                              sr: playerData.metric.mid_sr,
+                              balls: playerData.metric.mid_balls,
+                            },
+                            {
+                              label: "Death",
+                              sr: playerData.metric.death_sr,
+                              balls: playerData.metric.death_balls,
+                            },
+                          ].map((ph) => {
+                            const pct = Math.min(100, Math.max(4, (Number(ph.sr ?? 0) / 220) * 100));
+                            return (
+                              <div
+                                key={ph.label}
+                                className="rounded-[12px] border border-[var(--card-border)] bg-[var(--bg)]/50 p-3.5"
+                              >
+                                <div className="flex items-baseline justify-between">
+                                  <span className="text-[12px] font-medium text-[var(--text-muted)]">
+                                    {ph.label}
+                                  </span>
+                                  <span className="text-[16px] font-semibold tabular-nums text-[var(--text)]">
+                                    {fmtVal(ph.sr, 1)} SR
+                                  </span>
+                                </div>
+                                <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--card-border)]">
+                                  <div
+                                    className="h-full rounded-full bg-gradient-to-r from-[#1B5E3F] to-[#2d7a55]"
+                                    style={{ width: `${ph.sr !== null ? pct : 0}%` }}
+                                  />
+                                </div>
+                                <div className="mt-1.5 font-mono text-[10px] text-[var(--text-faint)]">
+                                  {ph.balls} balls faced
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <WagonWheelPanel
+                        embedded
+                        players={[
+                          {
+                            player: playerData.metric.player,
+                            format: playerData.metric.format,
+                            runs: playerData.metric.runs,
+                            balls: playerData.metric.balls,
+                            fours: playerData.metric.fours,
+                            sixes: playerData.metric.sixes,
+                            dots: playerData.metric.dots,
+                            dismissals: playerData.metric.dismissals,
+                            strike_rate: playerData.metric.strike_rate,
+                          },
+                        ]}
+                      />
+                    </>
+                  )}
+
+                  {/* BOWLING SECTION (shown for Bowlers & All-Rounders) */}
+                  {playerData.bowling && (playerData.role === "bowler" || playerData.role === "all-rounder") && (
+                    <div className="rounded-[16px] border border-[var(--card-border)] bg-[var(--card)] p-5">
+                      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[var(--text-faint)]">
+                          Bowling Phase Breakdown &amp; Over Heatmap ({playerData.format})
+                        </h3>
+                        {playerData.bowling.style && (
+                          <span className="rounded-[8px] border border-[#1B5E3F]/35 bg-[#1B5E3F]/12 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#1B5E3F] dark:text-[#34d399]">
+                            {playerData.bowling.style}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="mb-4 grid gap-3 sm:grid-cols-3">
+                        {playerData.bowling.phases.map((ph) => (
                           <div
                             key={ph.label}
-                            className="rounded-[12px] border border-[var(--card-border)] bg-[var(--bg)]/50 p-3.5"
+                            className="rounded-[12px] border border-[var(--card-border)] bg-[var(--bg)]/60 p-3.5"
                           >
-                            <div className="flex items-baseline justify-between">
-                              <span className="text-[12px] font-medium text-[var(--text-muted)]">
-                                {ph.label}
+                            <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[var(--text-faint)]">
+                              {ph.label}
+                            </div>
+                            <div className="mt-1 flex items-baseline justify-between gap-2">
+                              <span className="text-[19px] font-semibold tabular-nums text-[#1B5E3F] dark:text-[#34d399]">
+                                {ph.wickets} wkts
                               </span>
-                              <span className="text-[16px] font-semibold tabular-nums text-[var(--text)]">
-                                {fmtVal(ph.sr, 1)} SR
+                              <span className="font-mono text-[11.5px] tabular-nums text-[var(--text-muted)]">
+                                Econ {ph.economy !== null ? ph.economy.toFixed(2) : "—"}
                               </span>
                             </div>
-                            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--card-border)]">
-                              <div
-                                className="h-full rounded-full bg-gradient-to-r from-[#1B5E3F] to-[#2d7a55]"
-                                style={{ width: `${ph.sr !== null ? pct : 0}%` }}
-                              />
-                            </div>
-                            <div className="mt-1.5 font-mono text-[10px] text-[var(--text-faint)]">
-                              {ph.balls} balls faced
+                            <div className="mt-0.5 font-mono text-[10px] text-[var(--text-faint)]">
+                              {ph.spells} spells · {ph.balls} balls
                             </div>
                           </div>
+                        ))}
+                      </div>
+
+                      {(() => {
+                        const maxSp = Math.max(...playerData.bowling.overCells.map((c) => c.spells), 1);
+                        return (
+                          <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
+                            {playerData.bowling.overCells.map((cell) => {
+                              const intensity = cell.spells / maxSp;
+                              const bg =
+                                cell.spells === 0
+                                  ? "rgba(27,94,63,0.05)"
+                                  : `rgba(27,94,63,${(0.16 + intensity * 0.68).toFixed(2)})`;
+                              return (
+                                <div
+                                  key={cell.over}
+                                  style={{ backgroundColor: bg }}
+                                  className="rounded-[10px] border border-[var(--card-border)] p-2 text-center transition hover:border-[#1B5E3F]"
+                                  title={`Over ${cell.over}: ${cell.spells} spells, ${cell.balls}b, ${cell.wickets} wkts, Econ ${cell.economy ?? "—"}`}
+                                >
+                                  <div className="font-mono text-[10px] font-semibold text-[var(--text)]">
+                                    Ov {cell.over}
+                                  </div>
+                                  <div className="mt-0.5 text-[11px] font-semibold tabular-nums text-[var(--text)]">
+                                    {cell.spells}x
+                                  </div>
+                                  <div className="font-mono text-[9.5px] text-[var(--text)]/75">
+                                    {cell.wickets}w · {cell.economy ?? "—"}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
                         );
-                      })}
+                      })()}
                     </div>
-                  </div>
+                  )}
 
-                  {/* Interactive Wagon Wheel for searched batter */}
-                  <WagonWheelPanel
-                    embedded
-                    players={[
-                      {
-                        player: playerData.metric.player,
-                        format: playerData.metric.format,
-                        runs: playerData.metric.runs,
-                        balls: playerData.metric.balls,
-                        fours: playerData.metric.fours,
-                        sixes: playerData.metric.sixes,
-                        dots: playerData.metric.dots,
-                        dismissals: playerData.metric.dismissals,
-                        strike_rate: playerData.metric.strike_rate,
-                      },
-                    ]}
-                  />
-
-                  {/* Strengths / Vulnerabilities / Tactical Plan */}
+                  {/* Strengths / Vulnerabilities / Tactical Plan (when available) */}
+                  {(playerData.report.strengths.length > 0 ||
+                    playerData.report.weaknesses.length > 0 ||
+                    playerData.report.tacticalPlan.length > 0) && (
                   <div className="grid gap-4 md:grid-cols-3">
                     <div className="rounded-[16px] border border-[#1B5E3F]/25 bg-[#1B5E3F]/5 p-4">
                       <div className="mb-2 flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#1B5E3F]">
@@ -646,6 +794,7 @@ export function ScoutDashboard() {
                       </ul>
                     </div>
                   </div>
+                  )}
                 </>
               ) : (
                 <div className="rounded-[16px] border border-[var(--card-border)] bg-[var(--card)] p-10 text-center text-[13px] text-[var(--text-muted)]">
