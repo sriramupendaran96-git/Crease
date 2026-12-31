@@ -29,7 +29,7 @@ const STATIC_NAV: PaletteItem[] = [
   { id: "nav-analysis", group: "Navigate", label: "Pacing & Teams", sub: "Phase run rates & over progression", href: "/analysis" },
   { id: "nav-players", group: "Navigate", label: "Player Index", sub: "Full searchable batting & bowling stats", href: "/players" },
   { id: "nav-matchups", group: "Navigate", label: "Matchups Engine", sub: "Batter vs bowler, pace vs spin & situations", href: "/matchups" },
-  { id: "nav-venues", group: "Navigate", label: "Pitch Reports", sub: "Venue Bias Index & Pace vs Spin", href: "/venues" },
+  { id: "nav-venues", group: "Navigate", label: "Pitch Reports", sub: "Venue intelligence, toss bias, pace vs spin & chases", href: "/venues" },
   { id: "nav-scout", group: "Navigate", label: "AI Scout", sub: "Instant scouting reports & cricket Q&A", href: "/scout" },
 ];
 

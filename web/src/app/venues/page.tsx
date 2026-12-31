@@ -1,13 +1,17 @@
-import { MapPin } from "lucide-react";
-import { AppNavbar } from "@/components/AppNavbar";
+import { Suspense } from "react";
+import {
+  DirectoryVenueCard,
+  VenueIntelligenceHub,
+} from "@/components/VenueIntelligenceHub";
 import { createBrowserSupabaseClient } from "@/lib/supabase";
 import type { VenueBiasIndex, VenueBowlerTypeStat } from "@/lib/tacticalEngine";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Pitch Reports — CREASE.",
-  description: "Venue Bias Index, par scoring rates, and pace vs spin splits across grounds.",
+  title: "Venue & Pitch Intelligence — Crease Analytics",
+  description:
+    "Search-first venue intelligence covering scoring averages, pace vs spin conditions, toss vs outcome associations, and reconciled chase difficulty.",
 };
 
 export default async function VenuesPage() {
@@ -15,21 +19,29 @@ export default async function VenuesPage() {
 
   let biasRows: VenueBiasIndex[] = [];
   let bowlerRows: VenueBowlerTypeStat[] = [];
+  let totalMatches = 0;
 
   if (supabase) {
-    const [bRes, bwRes] = await Promise.all([
+    const [bRes, bwRes, mCount] = await Promise.all([
       supabase
         .from("venue_bias_index")
         .select("*")
         .order("matches_played", { ascending: false })
-        .limit(60),
+        .limit(250),
       supabase.from("venue_bowler_type_stats").select("*").limit(400),
+      supabase
+        .from("cricsheet_matches")
+        .select("match_id", { count: "exact", head: true }),
     ]);
     biasRows = (bRes.data as VenueBiasIndex[]) || [];
     bowlerRows = (bwRes.data as VenueBowlerTypeStat[]) || [];
+    totalMatches = mCount.count ?? 0;
   }
 
-  const bwMap = new Map<string, { pace?: VenueBowlerTypeStat; spin?: VenueBowlerTypeStat }>();
+  const bwMap = new Map<
+    string,
+    { pace?: VenueBowlerTypeStat; spin?: VenueBowlerTypeStat }
+  >();
   for (const r of bowlerRows) {
     const k = `${r.venue}|${r.format}`;
     const entry = bwMap.get(k) || {};
@@ -38,81 +50,36 @@ export default async function VenuesPage() {
     bwMap.set(k, entry);
   }
 
+  const uniqueVenues = new Set(biasRows.map((b) => b.venue)).size;
+  const directoryCards: DirectoryVenueCard[] = biasRows.map((v) => {
+    const bw = bwMap.get(`${v.venue}|${v.format}`);
+    return {
+      venue: v.venue,
+      format: v.format,
+      matches_played: v.matches_played,
+      avg_total_runs: v.avg_total_runs,
+      global_format_avg_runs: v.global_format_avg_runs,
+      venue_bias_index: v.venue_bias_index,
+      paceRpo: bw?.pace?.runs_per_over ?? null,
+      paceWktPct: bw?.pace?.wicket_pct ?? null,
+      spinRpo: bw?.spin?.runs_per_over ?? null,
+      spinWktPct: bw?.spin?.wicket_pct ?? null,
+    };
+  });
+
   return (
-    <div className="min-h-screen">
-      <AppNavbar />
-      <main className="mx-auto max-w-[1440px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
-        <div className="mb-6 rounded-2xl border border-[#D3DCE8] bg-white/85 p-5 backdrop-blur-xl dark:border-white/10 dark:bg-[#11182C]/88">
-          <div className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-cyan-500">
-            <MapPin className="h-3.5 w-3.5" />
-            Pitch Intelligence
-          </div>
-          <h1 className="mt-1 text-[24px] font-bold tracking-[-0.03em] text-[#11182C] dark:text-cyan-50">
-            Venue &amp; Surface Reports
-          </h1>
-          <p className="mt-1 text-[13px] text-[#475569] dark:text-slate-200/65">
-            Live Venue Bias Index vs global format average paired with Pace vs Spin economy and wicket rates.
-          </p>
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
+          <div className="skeleton-shimmer h-40 rounded-2xl border border-[#D3DCE8] dark:border-white/10" />
         </div>
-
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {biasRows.map((v) => {
-            const bw = bwMap.get(`${v.venue}|${v.format}`);
-            const idx = Number(v.venue_bias_index ?? 1);
-            const badge =
-              idx >= 1.07
-                ? "border-cyan-500/35 bg-cyan-500/12 text-cyan-500"
-                : idx <= 0.93
-                ? "border-rose-500/35 bg-rose-500/12 text-rose-500"
-                : "border-cyan-500/35 bg-cyan-500/12 text-cyan-500";
-            return (
-              <div
-                key={`${v.venue}-${v.format}`}
-                className="rounded-2xl border border-[#D3DCE8] bg-white/85 p-4 backdrop-blur-xl dark:border-white/10 dark:bg-[#11182C]/88"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-slate-200/55">
-                      {v.format} · {v.matches_played} matches
-                    </div>
-                    <h2 className="mt-0.5 truncate text-[15px] font-semibold text-[#11182C] dark:text-cyan-50">
-                      {v.venue}
-                    </h2>
-                  </div>
-                  <span className={`shrink-0 rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums ${badge}`}>
-                    {idx.toFixed(3)}
-                  </span>
-                </div>
-
-                <div className="mt-2 font-mono text-[11.5px] text-[#64748B] dark:text-slate-200/55 tabular-nums">
-                  Avg {v.avg_total_runs ?? "—"} runs vs par {v.global_format_avg_runs ?? "—"}
-                </div>
-
-                <div className="mt-3 grid grid-cols-2 gap-2.5">
-                  <div className="rounded-xl border border-[#D3DCE8] bg-[#F4F7FB] p-2.5 dark:border-white/10 dark:bg-[#0A0F1E]/70">
-                    <div className="font-mono text-[9.5px] uppercase text-cyan-500">Pace</div>
-                    <div className="font-mono text-[14px] font-bold tabular-nums">
-                      {bw?.pace?.runs_per_over ?? "—"} RPO
-                    </div>
-                    <div className="font-mono text-[10px] text-[#64748B] dark:text-slate-200/55">
-                      {bw?.pace?.wicket_pct ?? "—"}% wkt
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-[#D3DCE8] bg-[#F4F7FB] p-2.5 dark:border-white/10 dark:bg-[#0A0F1E]/70">
-                    <div className="font-mono text-[9.5px] uppercase text-cyan-500">Spin</div>
-                    <div className="font-mono text-[14px] font-bold tabular-nums">
-                      {bw?.spin?.runs_per_over ?? "—"} RPO
-                    </div>
-                    <div className="font-mono text-[10px] text-[#64748B] dark:text-slate-200/55">
-                      {bw?.spin?.wicket_pct ?? "—"}% wkt
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </main>
-    </div>
+      }
+    >
+      <VenueIntelligenceHub
+        totalUniqueVenues={uniqueVenues}
+        totalIndexedMatches={totalMatches}
+        directoryCards={directoryCards}
+      />
+    </Suspense>
   );
 }

@@ -678,6 +678,24 @@ STEP 51: PROMPT 02 AUDIT FIXES — TEST OVERS BACKFILL, RETIREMENT PARITY & SMOO
 - Saved full audit & fix report to Prompt_02_Audit_Report.md (workspace root) and updated
   Implementation_Summaries/Prompt_02_Matchup_Intelligence_Summary.md.
 
+STEP 52: MODULE 03 — VENUE & PITCH INTELLIGENCE ENGINE (/venues)
+- Created web/src/lib/venueEngine.ts: pure 5-lens analytics engine covering Venue Overview,
+  Batting Conditions (trends, high/low freq), Bowling Conditions (Pace/Spin/Unknown +
+  phase splits + team boundary concession note), Toss & Outcomes (correlation disclaimer +
+  format splits), and Innings & Chase (super-over & DLS exclusions, target ranges, chase
+  phase RRs). Ground profile strictly gated on >= 4 matches.
+- Created web/src/app/api/venue-intelligence/route.ts (GET search/venue + server-verified
+  POST AI ground brief returning engine:"crease-ai" and aiStatus:"live"|"fallback").
+- Created web/src/components/VenueIntelligenceHub.tsx (search-first discovery + quick Pitch
+  Index preserving existing /venues reports across all 107 venues, 5 tabs, dual URL &
+  localStorage persistence, Year filter, Ask AI drawer launch).
+- Upgraded web/src/app/venues/page.tsx with <Suspense> and limit(250) covering all 107
+  unique venues; updated CommandPalette.tsx /venues subtitle.
+- Verified TSC_EXIT_CODE=0, BUILD_EXIT_CODE=0 (/venues 12.2 kB), zero UI vendor/DB leaks,
+  and live reconciliation (Dubai T20: 25m, 1 super-over tie excluded, bias 0.860, 38.6%
+  style classified; max 30m/venue & 365 bowler rows/venue).
+- Saved standalone summary to Implementation_Summaries/Prompt_03_Venue_Intelligence_Summary.md.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
