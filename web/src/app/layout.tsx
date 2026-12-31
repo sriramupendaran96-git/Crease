@@ -25,9 +25,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Pitchline · CREASE — Interactive Cricket Analytics",
+  title: "Crease Analytics — Interactive Cricket Intelligence",
   description:
-    "Interactive cricket analytics workspace with live score updates, animated run-rate charts, dynamic SVG wagon wheel and pitch maps, and player intelligence.",
+    "Interactive cricket analytics workspace with live score updates, animated run-rate charts, dynamic SVG wagon wheel, pitch maps, and AI scouting.",
 };
 
 const themeInitScript = `

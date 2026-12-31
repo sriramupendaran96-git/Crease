@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { useTelemetry } from "./TelemetryProvider";
+import { CreaseLogo } from "./CreaseLogo";
 
 interface AppNavbarProps {
   onRefresh?: () => void;
@@ -40,15 +41,11 @@ export function AppNavbar({ onRefresh, isRefreshing, lastUpdated }: AppNavbarPro
       <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Brand */}
         <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1B5E3F] font-mono text-xs font-bold text-white shadow-sm dark:bg-emerald-500 dark:text-[#0C1311]">
-            PL
-          </span>
+          <CreaseLogo className="h-8 w-8 shrink-0 transition duration-200 group-hover:scale-105" />
           <div className="leading-none">
             <span className="font-display text-[17px] font-bold tracking-[-0.03em] text-[#111D18] dark:text-emerald-50">
-              Pitchline
-            </span>
-            <span className="ml-1.5 hidden font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#4F6159] sm:inline dark:text-emerald-100/50">
-              by CREASE
+              Crease{" "}
+              <span className="text-[#1B5E3F] dark:text-emerald-400">Analytics</span>
             </span>
           </div>
         </Link>

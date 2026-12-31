@@ -13,7 +13,7 @@ export function LiveTelemetryBar() {
       <div className="mx-auto flex h-full max-w-[1440px] items-center gap-2 overflow-x-auto px-3 sm:px-6 lg:px-8 [scrollbar-width:none]">
         <div className="flex shrink-0 items-center gap-1.5 pr-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#1B5E3F] dark:text-emerald-400">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#B83232] dark:bg-rose-400" />
-          Pitchline
+          Crease
         </div>
 
         {loading && ribbonMatches.length === 0 ? (

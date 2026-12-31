@@ -5,6 +5,10 @@ import {
 } from "@/components/RunRateTelemetryChart";
 import { Scoreboard } from "@/components/Scoreboard";
 import { TacticalHero } from "@/components/TacticalHero";
+import {
+  WagonPlayerMetric,
+  WagonWheelPanel,
+} from "@/components/WagonWheelPanel";
 import { createBrowserSupabaseClient } from "@/lib/supabase";
 import { MatchRecord } from "@/lib/types";
 
@@ -23,7 +27,7 @@ export default async function HomePage() {
     );
   }
 
-  const [matchesRes, csCountRes, muCountRes, chartMatchesRes] = await Promise.all([
+  const [matchesRes, csCountRes, muCountRes, chartMatchesRes, wagonRes] = await Promise.all([
     supabase
       .from("matches")
       .select("*")
@@ -37,6 +41,12 @@ export default async function HomePage() {
       .in("match_type", ["T20", "IT20", "ODI"])
       .order("match_date", { ascending: false })
       .limit(8),
+    supabase
+      .from("player_batting_metrics")
+      .select("player,format,runs,balls,fours,sixes,dots,dismissals,strike_rate")
+      .gte("balls", 30)
+      .order("runs", { ascending: false })
+      .limit(60),
   ]);
 
   const matchesCount = csCountRes.count ?? 655;
@@ -45,6 +55,7 @@ export default async function HomePage() {
   const chartMatches = ((chartMatchesRes.data as TelemetryChartMatch[]) || []).filter(
     (m) => Array.isArray(m.over_progression) && m.over_progression.length > 0
   );
+  const wagonPlayers = (wagonRes.data as WagonPlayerMetric[]) || [];
 
   return (
     <Scoreboard
@@ -57,6 +68,7 @@ export default async function HomePage() {
             deliveriesLabel={deliveriesLabel}
           />
           <RunRateTelemetryChart matches={chartMatches} />
+          <WagonWheelPanel players={wagonPlayers} />
           <AnalyticsShowcase />
         </>
       }

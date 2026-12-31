@@ -451,6 +451,16 @@ STEP 33: PITCHLINE FULL DESIGN SYSTEM ADOPTION (FROM pitchline-source_(2).zip)
 - Added Pitchline SVG keyframes (animate-draw-path, animate-pop-point, animate-rise-bar,
   animate-ripple-ring, animate-score-flash).
 
+STEP 34: RESTORED CREASE ANALYTICS BRAND, LOGO, STADIUM BACKDROP & WAGON WHEEL
+- Restored "Crease Analytics" branding and iconic <CreaseLogo /> crest (emerald-to-obsidian
+  gradient, white stumps, championship gold bails, crimson leather ball) in CreaseLogo.tsx,
+  icon.svg, AppNavbar.tsx, LiveTelemetryBar.tsx, and layout.tsx metadata.
+- Restored original Day/Night stadium backdrop images (/stadium-day.jpg & /stadium-night.jpg)
+  inside PitchlineBackdrop.tsx with balanced light/dark atmospheric veils.
+- Built interactive animated WagonWheelPanel.tsx backed by real Supabase player_batting_metrics
+  (4s, 6s, dots, balls, dismissals, strike rate) with shot-type filter pills, batter search,
+  Off/Leg split bar, replay button, and transparent provenance note, mounted on /.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
