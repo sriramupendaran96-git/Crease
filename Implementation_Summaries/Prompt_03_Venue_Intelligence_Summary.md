@@ -152,3 +152,16 @@ After pushing to GitHub and waiting for Vercel to redeploy:
 8. **Check Filters & Persistence:** Select a specific **Year**, switch tabs, refresh (`F5`), and confirm your selected venue, format, year, and tab stay intact.
 9. **Test Small-Sample Guard:** Search a venue with 1–3 matches and confirm it displays **`Small sample`** and **`Insufficient Sample`** rather than guessing a ground profile.
 10. **Test AI Brief & Ask AI:** Click **Generate AI Brief** (verify `Live AI` or `Structured Fallback`) and click **Ask AI** to confirm the slide-over drawer opens with a venue question.
+
+---
+
+## Post-Audit Fixes Addendum (2026-12-31)
+
+Following the Independent Venue Intelligence Integrity Audit (full report in `Prompt_03_Audit_Report.md`), all 5 identified defects were resolved with **zero extra Sportmonks/CricketData API calls**:
+
+- **`.limit(50) → .limit(250)` on `venue_bias_index` (`GET` & `POST` in `api/venue-intelligence/route.ts`):** Confirmed all `194` rows & all `3` global format pars returned (`ODI 478.69`, `T20 322.18`, `TEST 997.99`), restoring real `venueBiasIndex` and ground profiles for every `T20` and `TEST` venue.
+- **True Batter `strikeRate` & `dotPct` (`venueEngine.ts`):** Switched from `phase_pacing` team totals (with extras) to `cricsheet_player_innings` (`bat_runs`, `bat_balls`, `bat_dots`, chunked at `20` matches `< 1,000` rows). Verified `Dubai T20` = **`116.9` SR / `42.2%` dot %**.
+- **Team 1 DLS / adjusted-win detector (`isDlsOrAdjusted()`):** Now catches run-margin mismatches (`statedMargin !== inn1Runs - inn2Runs`) in addition to Team 2 adjusted wins.
+- **Abandoned / shortened innings hygiene:** Excluded `1`-innings `no result` matches from averages/distributions and excluded abandoned drawn Test innings & heavily shortened limited-overs innings (`<15` ov T20 / `<40` ov ODI, `<10` wkts) from `lowestInnings`.
+- **Label fix (`VenueIntelligenceHub.tsx`):** Relabeled Tab 2 chart heading to **"Scoring Trends by Year"**.
+- **Re-verified:** `TSC_EXIT_CODE=0`, `BUILD_EXIT_CODE=0`. Status upgraded to **READY FOR DEPLOYMENT**.

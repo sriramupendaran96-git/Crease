@@ -696,6 +696,21 @@ STEP 52: MODULE 03 — VENUE & PITCH INTELLIGENCE ENGINE (/venues)
   style classified; max 30m/venue & 365 bowler rows/venue).
 - Saved standalone summary to Implementation_Summaries/Prompt_03_Venue_Intelligence_Summary.md.
 
+STEP 53: PROMPT 03 AUDIT FIXES — VENUE BIAS LIMIT, TRUE BATTER SR, DLS & INNINGS HYGIENE
+- Fixed venue_bias_index .limit(50) -> .limit(250) in BOTH GET (line 125) and POST (line 223)
+  of web/src/app/api/venue-intelligence/route.ts so T20 (322.18 par) and TEST (997.99 par)
+  receive real venueBiasIndex values instead of null (zero external API rate-limit impact).
+- Switched Batting strikeRate and dotPct in venueEngine.ts from phase_pacing team totals
+  (with extras) to true cricsheet_player_innings batter totals (20-match chunks < 1,000 rows;
+  verified Dubai T20 = 116.9 SR / 42.2% dot%).
+- Extended isDlsOrAdjusted() to detect Team 1 DLS run-margin mismatches (stated != inn1-inn2).
+- Excluded incomplete 1-innings no-result matches from scoring/wicket averages & distributions
+  and excluded drawn incomplete Test / heavily shortened limited-overs innings from lowestInnings.
+- Relabeled Tab 2 trend heading to "Scoring Trends by Year" in VenueIntelligenceHub.tsx.
+- Verified TSC_EXIT_CODE=0, BUILD_EXIT_CODE=0.
+- Saved full report to Prompt_03_Audit_Report.md (workspace root) and updated
+  Implementation_Summaries/Prompt_03_Venue_Intelligence_Summary.md.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

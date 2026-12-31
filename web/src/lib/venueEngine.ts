@@ -49,15 +49,20 @@ export interface RawVenueMatch {
   phase_pacing: RawPhasePacing[] | null;
 }
 
-export interface RawVenueBowlerInning {
+export interface RawVenuePlayerInning {
   match_id: string;
   match_type: string | null;
   player: string;
+  bat_runs: number;
+  bat_balls: number;
+  bat_dots: number;
   bowl_balls: number;
   bowl_runs: number;
   bowl_wickets: number;
   bowl_dots: number;
 }
+
+export type RawVenueBowlerInning = RawVenuePlayerInning;
 
 export interface VenueStyleStats {
   style: VenueStyleLabel;
@@ -363,10 +368,32 @@ function determineBatFirstTeam(m: RawVenueMatch): string | null {
   return null;
 }
 
-function isDlsOrAdjusted(m: RawVenueMatch, inn1Runs: number, inn2Runs: number, inn2Won: boolean): boolean {
+function isDlsOrAdjusted(
+  m: RawVenueMatch,
+  inn1Runs: number,
+  inn2Runs: number,
+  inn2Won: boolean
+): boolean {
   const rt = (m.result_text || "").toLowerCase();
   if (rt.includes("d/l") || rt.includes("dls") || rt.includes("duckworth")) return true;
   if (inn2Won && inn2Runs <= inn1Runs) return true;
+  // Detect Team 1 DLS / rain-adjusted wins where official run margin != inn1 - inn2
+  if (!inn2Won) {
+    const marginMatch = rt.match(/won by (\d+) run/);
+    if (marginMatch) {
+      const statedMargin = Number(marginMatch[1]);
+      if (Number.isFinite(statedMargin) && statedMargin !== inn1Runs - inn2Runs) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function isShortenedInnings(fmt: string, overs: number | null, wickets: number): boolean {
+  if (overs === null || !Number.isFinite(overs) || wickets >= 10) return false;
+  if (fmt === "T20" && overs > 0 && overs < 15) return true;
+  if (fmt === "ODI" && overs > 0 && overs < 40) return true;
   return false;
 }
 
@@ -478,11 +505,9 @@ export function computeVenueIntelligence(params: {
     death: { innings: 0, runs: 0, balls: 0, wickets: 0, dots: 0, fours: 0, sixes: 0 },
   };
 
-  let totalBatRunsFromPhases = 0;
-  let totalBatBallsFromPhases = 0;
-  let totalDotsFromPhases = 0;
   let totalFoursFromPhases = 0;
   let totalSixesFromPhases = 0;
+  let totalBatBallsFromPhases = 0;
 
   // Chase tracking (for single limited-overs format)
   const chaseAttempts: Array<{
@@ -566,6 +591,10 @@ export function computeVenueIntelligence(params: {
     };
     sRow.matches += 1;
 
+    const rt = (m.result_text || "").toLowerCase();
+    const isAbandonedNoResult =
+      !m.winner && !rt.includes("draw") && !rt.includes("tie") && inns.length < 2;
+
     let matchRunTotal = 0;
     inns.forEach((inn, idx) => {
       const r = Number(inn.runs ?? 0);
@@ -573,22 +602,27 @@ export function computeVenueIntelligence(params: {
       const innNo = Number(inn.inning ?? idx + 1);
       const ov = inn.overs !== undefined && inn.overs !== null ? Number(inn.overs) : null;
       matchRunTotal += r;
-      allInningsRuns.push(r);
-      allInningsWkts.push(w);
       sRow.innings += 1;
       sRow.runs += r;
 
-      if (innNo === 1) {
-        firstInningsScores.push(r);
-        sRow.firstRuns += r;
-        sRow.firstCount += 1;
-      } else if (innNo === 2) {
-        secondInningsScores.push(r);
+      // Exclude incomplete 1-innings no-result matches from scoring/wicket averages & distributions
+      if (!isAbandonedNoResult) {
+        allInningsRuns.push(r);
+        allInningsWkts.push(w);
+        if (innNo === 1) {
+          firstInningsScores.push(r);
+          sRow.firstRuns += r;
+          sRow.firstCount += 1;
+        } else if (innNo === 2) {
+          secondInningsScores.push(r);
+        }
       }
 
-      // Exclude incomplete no-result single innings from "lowest recorded team innings"
-      const rt = (m.result_text || "").toLowerCase();
-      const validLow = m.winner || rt.includes("draw") || rt.includes("tie") || w >= 10;
+      // Exclude abandoned/drawn incomplete innings & heavily shortened limited-overs innings from lowest completed
+      const validLow =
+        !isAbandonedNoResult &&
+        !isShortenedInnings(fmt, ov, w) &&
+        ((m.winner && !(fmt === "TEST" && w < 10)) || w >= 10 || rt.includes("tie"));
       if (!highestInnings || r > highestInnings.score) {
         highestInnings = {
           score: r,
@@ -638,9 +672,7 @@ export function computeVenueIntelligence(params: {
         pa.sixes += Number(b.sixes || 0);
 
         sRow.balls += Number(b.balls || 0);
-        totalBatRunsFromPhases += Number(b.runs || 0);
         totalBatBallsFromPhases += Number(b.balls || 0);
-        totalDotsFromPhases += Number(b.dots || 0);
         totalFoursFromPhases += Number(b.fours || 0);
         totalSixesFromPhases += Number(b.sixes || 0);
       }
@@ -652,7 +684,6 @@ export function computeVenueIntelligence(params: {
     if (dec === "bat") choseBat += 1;
     else if (dec === "field") choseField += 1;
 
-    const rt = (m.result_text || "").toLowerCase();
     if (!m.winner) {
       if (rt.includes("draw")) draws += 1;
       else if (rt.includes("tie")) ties += 1;
@@ -747,15 +778,22 @@ export function computeVenueIntelligence(params: {
     }
   }
 
+  // True Batter Strike Rate & Dot % from cricsheet_player_innings (excludes team extras)
+  const scopedPlayerRows = bowlerInnings.filter((r) => scopedMatchIds.has(r.match_id));
+  let trueBatRuns = 0;
+  let trueBatBalls = 0;
+  let trueBatDots = 0;
+  for (const r of scopedPlayerRows) {
+    trueBatRuns += Number(r.bat_runs || 0);
+    trueBatBalls += Number(r.bat_balls || 0);
+    trueBatDots += Number(r.bat_dots || 0);
+  }
+
   // Batting Conditions
   const strikeRate =
-    totalBatBallsFromPhases > 0
-      ? round1((totalBatRunsFromPhases / totalBatBallsFromPhases) * 100)
-      : null;
+    trueBatBalls > 0 ? round1((trueBatRuns / trueBatBalls) * 100) : null;
   const dotPct =
-    totalBatBallsFromPhases > 0
-      ? round1((totalDotsFromPhases / totalBatBallsFromPhases) * 100)
-      : null;
+    trueBatBalls > 0 ? round1((trueBatDots / trueBatBalls) * 100) : null;
   const totalBoundaries = totalFoursFromPhases + totalSixesFromPhases;
   const boundaryPct =
     totalBatBallsFromPhases > 0
@@ -795,7 +833,7 @@ export function computeVenueIntelligence(params: {
     }));
 
   // Bowling Conditions: Pace vs Spin vs Unknown from cricsheet_player_innings
-  const scopedBowlerRows = bowlerInnings.filter((r) => scopedMatchIds.has(r.match_id));
+  const scopedBowlerRows = scopedPlayerRows.filter((r) => Number(r.bowl_balls || 0) > 0);
   const styleAcc: Record<
     VenueStyleLabel,
     { bowlers: Set<string>; matches: Set<string>; balls: number; runs: number; wickets: number; dots: number }

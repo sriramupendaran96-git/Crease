@@ -1129,7 +1129,7 @@ export function VenueIntelligenceHub({
                   <div className="mb-4 flex items-center gap-2">
                     <TrendingUp className="h-4 w-4 text-[#0E7490] dark:text-[#22D3EE]" />
                     <h3 className="font-display text-sm font-bold text-[#0F172A] dark:text-cyan-50">
-                      Scoring Trends Across Seasons
+                      Scoring Trends by Year
                     </h3>
                   </div>
                   {data.batting.seasonTrends.length === 0 ? (

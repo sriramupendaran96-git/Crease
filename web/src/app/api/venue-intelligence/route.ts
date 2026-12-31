@@ -122,7 +122,7 @@ export async function GET(request: NextRequest) {
           .limit(300)
       ),
       safeSelect<{ format: string; global_format_avg_runs: number }>(
-        supabase.from("venue_bias_index").select("format,global_format_avg_runs").limit(50)
+        supabase.from("venue_bias_index").select("format,global_format_avg_runs").limit(250)
       ),
     ]);
 
@@ -140,24 +140,25 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // Fetch bowling innings for matches at this venue (chunked safely)
+    // Fetch player-innings (batting + bowling) for matches at this venue (chunked at 20 matches < 1000 rows)
     const matchIds = matchRows.map((m) => m.match_id);
     const bowlerInnings: RawVenueBowlerInning[] = [];
-    for (let i = 0; i < matchIds.length; i += 40) {
-      const chunk = matchIds.slice(i, i + 40);
+    for (let i = 0; i < matchIds.length; i += 20) {
+      const chunk = matchIds.slice(i, i + 20);
       const rows = await safeSelect<RawVenueBowlerInning>(
         supabase
           .from("cricsheet_player_innings")
-          .select("match_id,match_type,player,bowl_balls,bowl_runs,bowl_wickets,bowl_dots")
+          .select("match_id,match_type,player,bat_runs,bat_balls,bat_dots,bowl_balls,bowl_runs,bowl_wickets,bowl_dots")
           .in("match_id", chunk)
-          .gt("bowl_balls", 0)
           .limit(1000)
       );
       bowlerInnings.push(...rows);
     }
 
     // Fetch verified pace/spin style classifications ONLY for bowlers who bowled here
-    const bowlerNames = Array.from(new Set(bowlerInnings.map((r) => r.player)));
+    const bowlerNames = Array.from(
+      new Set(bowlerInnings.filter((r) => Number(r.bowl_balls || 0) > 0).map((r) => r.player))
+    );
     const styleMap = new Map<string, VenueStyleLabel>();
     for (let i = 0; i < bowlerNames.length; i += 100) {
       const chunk = bowlerNames.slice(i, i + 100);
@@ -219,7 +220,7 @@ export async function POST(request: NextRequest) {
         .limit(300)
     ),
     safeSelect<{ format: string; global_format_avg_runs: number }>(
-      supabase.from("venue_bias_index").select("format,global_format_avg_runs").limit(50)
+      supabase.from("venue_bias_index").select("format,global_format_avg_runs").limit(250)
     ),
   ]);
 
@@ -236,20 +237,21 @@ export async function POST(request: NextRequest) {
 
   const matchIds = matchRows.map((m) => m.match_id);
   const bowlerInnings: RawVenueBowlerInning[] = [];
-  for (let i = 0; i < matchIds.length; i += 40) {
-    const chunk = matchIds.slice(i, i + 40);
+  for (let i = 0; i < matchIds.length; i += 20) {
+    const chunk = matchIds.slice(i, i + 20);
     const rows = await safeSelect<RawVenueBowlerInning>(
       supabase
         .from("cricsheet_player_innings")
-        .select("match_id,match_type,player,bowl_balls,bowl_runs,bowl_wickets,bowl_dots")
+        .select("match_id,match_type,player,bat_runs,bat_balls,bat_dots,bowl_balls,bowl_runs,bowl_wickets,bowl_dots")
         .in("match_id", chunk)
-        .gt("bowl_balls", 0)
         .limit(1000)
     );
     bowlerInnings.push(...rows);
   }
 
-  const bowlerNames = Array.from(new Set(bowlerInnings.map((r) => r.player)));
+  const bowlerNames = Array.from(
+    new Set(bowlerInnings.filter((r) => Number(r.bowl_balls || 0) > 0).map((r) => r.player))
+  );
   const styleMap = new Map<string, VenueStyleLabel>();
   for (let i = 0; i < bowlerNames.length; i += 100) {
     const chunk = bowlerNames.slice(i, i + 100);
