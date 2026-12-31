@@ -337,12 +337,12 @@ export function PlayersDashboard({
       <AppNavbar />
       <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:px-8">
         {/* Compact Title & League Filter Bar */}
-        <header className="mb-5 flex flex-col gap-3 rounded-2xl border border-white/75 bg-white/80 p-4 shadow-sm backdrop-blur-xl dark:border-[#1e2b26] dark:bg-[#0b1834]/74">
+        <header className="mb-5 flex flex-col gap-3 rounded-2xl border border-white/75 bg-white/80 p-4 shadow-sm backdrop-blur-xl dark:border-[#1e2b26] dark:bg-[#131d19]/85">
           <div>
             <h1 className="text-xl font-extrabold tracking-tight text-[#111d18] dark:text-white">
               Player Stats &amp; Scouting Hub
             </h1>
-            <p className="text-xs text-slate-600 dark:text-[#a7c4b5]">
+            <p className="text-xs text-[#4f6159] dark:text-[#a7c4b5]">
               Full-database player search, phase strike rates &amp; strengths/weaknesses analysis.
             </p>
           </div>
@@ -356,7 +356,7 @@ export function PlayersDashboard({
                   onClick={() => setLeague(lg)}
                   className={`key-pill rounded-full px-3 py-1 text-[11px] font-semibold ${
                     active
-                      ? "border border-amber-400 bg-[#1B5E3F]/8 text-[#9a3412] dark:border-amber-400/60 dark:bg-amber-400/20 dark:text-[#34d399]"
+                      ? "border glow-active border-[#1B5E3F] bg-[#1B5E3F]/14 text-[#1B5E3F] dark:border-[#34d399]/60 dark:bg-[#34d399]/18 dark:text-[#34d399]"
                       : "border border-white/75 bg-white/82 text-slate-700 dark:border-[#1e2b26] dark:bg-[#131d19] dark:text-[#a7c4b5]"
                   }`}
                 >
@@ -368,8 +368,8 @@ export function PlayersDashboard({
         </header>
 
       {error && (
-        <div className="mb-5 flex items-start gap-3 rounded-2xl border border-amber-300 bg-[#1B5E3F]/8 p-4 text-sm text-[#9a3412] dark:border-amber-400/35 dark:bg-[#1B5E3F]/12 dark:text-[#34d399]">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-[#34d399]" />
+        <div className="mb-5 flex items-start gap-3 rounded-2xl border border-[#B7791F]/35 bg-[#B7791F]/10 p-4 text-sm text-[#8a5a12] dark:border-[#fbbf24]/35 dark:bg-[#fbbf24]/10 dark:text-[#fbbf24]">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#B7791F] dark:text-[#fbbf24]" />
           <div>
             <p className="font-semibold">Unable to load player stats</p>
             <p className="mt-1 text-xs opacity-90">{error}</p>
@@ -378,10 +378,10 @@ export function PlayersDashboard({
       )}
 
       {/* Search + Mode Card */}
-      <div className="rounded-3xl border border-white/80 bg-white/86 p-5 shadow-sm backdrop-blur-xl dark:border-[#1e2b26] dark:bg-[#0b1834]/82">
+      <div className="rounded-3xl border border-white/80 bg-white/86 p-5 shadow-sm backdrop-blur-xl dark:border-[#1e2b26] dark:bg-[#131d19]/82">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative max-w-md flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1B5E3F] dark:text-[#34d399]" />
             <input
               type="text"
               value={query}
@@ -393,7 +393,7 @@ export function PlayersDashboard({
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#1B5E3F]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5a6d64] hover:text-[#1B5E3F]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -401,7 +401,7 @@ export function PlayersDashboard({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-[#a7c4b5]">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#5a6d64] dark:text-[#a7c4b5]">
               {loading && <RefreshCw className="h-3 w-3 animate-spin text-[#1B5E3F]" />}
               {totalPlayers.toLocaleString()} players • {totalRows.toLocaleString()} records
             </span>
@@ -412,7 +412,7 @@ export function PlayersDashboard({
                 onClick={() => setMode(m)}
                 className={`key-pill rounded-full px-4 py-1.5 text-xs font-semibold capitalize ${
                   mode === m
-                    ? "key-pill-active bg-gradient-to-b from-blue-600 to-blue-900 text-white dark:from-amber-400 dark:to-amber-600 dark:text-[#111d18]"
+                    ? "key-pill-active bg-gradient-to-b from-[#1B5E3F] to-[#2d7a55] text-white dark:from-emerald-500 dark:to-emerald-600 dark:text-[#0c1311]"
                     : "border border-[#d4ddd7] bg-[#f4f6f4] text-[#1B5E3F] dark:border-[#1e2b26] dark:bg-[#131d19] dark:text-[#f8fafc]"
                 }`}
               >
@@ -429,7 +429,7 @@ export function PlayersDashboard({
 
         <div className="overflow-x-auto">
           {players.length === 0 ? (
-            <p className="py-12 text-center text-xs text-slate-500 dark:text-[#a7c4b5]">
+            <p className="py-12 text-center text-xs text-[#5a6d64] dark:text-[#a7c4b5]">
               {loading
                 ? "Searching player database..."
                 : "No players matched your search across the loaded archives."}
@@ -449,7 +449,7 @@ export function PlayersDashboard({
                   <th className="px-3 py-2 text-right">Death SR</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-blue-50 dark:divide-blue-300/10">
+              <tbody className="divide-y divide-[#eaefea] dark:divide-white/[0.06]">
                 {players.map((p) => (
                   <tr
                     key={p.player}
@@ -460,7 +460,7 @@ export function PlayersDashboard({
                       <p className="font-semibold text-[#111d18] dark:text-white">
                         {p.player}
                       </p>
-                      <p className="text-[10.5px] text-slate-500 dark:text-[#a7c4b5]/60">
+                      <p className="text-[10.5px] text-[#5a6d64] dark:text-[#a7c4b5]/60">
                         {p.team} •{" "}
                         {p.leagues.map((l) => LEAGUE_LABELS[l] || l.toUpperCase()).join(", ")}
                       </p>
@@ -480,7 +480,7 @@ export function PlayersDashboard({
                     <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#f8fafc]">
                       {p.fours}/{p.sixes}
                     </td>
-                    <td className="px-2 py-2.5 text-right font-mono text-[#1B5E3F] tabular-nums dark:text-blue-300">
+                    <td className="px-2 py-2.5 text-right font-mono text-[#1B5E3F] tabular-nums dark:text-[#34d399]">
                       {p.ppSr ?? "—"}
                     </td>
                     <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#f8fafc]">
@@ -507,7 +507,7 @@ export function PlayersDashboard({
                   <th className="px-3 py-2 text-right">Maidens</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-blue-50 dark:divide-blue-300/10">
+              <tbody className="divide-y divide-[#eaefea] dark:divide-white/[0.06]">
                 {players.map((p) => (
                   <tr
                     key={p.player}
@@ -518,7 +518,7 @@ export function PlayersDashboard({
                       <p className="font-semibold text-[#111d18] dark:text-white">
                         {p.player}
                       </p>
-                      <p className="text-[10.5px] text-slate-500 dark:text-[#a7c4b5]/60">
+                      <p className="text-[10.5px] text-[#5a6d64] dark:text-[#a7c4b5]/60">
                         {p.team} •{" "}
                         {p.leagues.map((l) => LEAGUE_LABELS[l] || l.toUpperCase()).join(", ")}
                       </p>
@@ -555,14 +555,14 @@ export function PlayersDashboard({
       {/* Player Scouting Report + Match-by-Match Form Modal */}
       {detailName && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-blue-950/55 p-4 backdrop-blur-sm dark:bg-black/75"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0c1311]/60 p-4 backdrop-blur-sm dark:bg-black/75"
           onClick={() => setDetailName(null)}
         >
           <div
-            className="relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#d4ddd7] bg-white shadow-2xl dark:border-[#1e2b26] dark:bg-[#0b1834]"
+            className="relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#d4ddd7] bg-white shadow-2xl dark:border-[#1e2b26] dark:bg-[#131d19]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="h-1.5 w-full bg-gradient-to-r from-blue-800 via-blue-500 to-amber-400" />
+            <div className="h-1.5 w-full bg-gradient-to-r from-[#1B5E3F] via-[#2d7a55] to-[#B7791F]" />
             <div className="relative border-b border-[#d4ddd7] px-6 py-4 dark:border-[#1e2b26]">
               <button
                 type="button"
@@ -576,7 +576,7 @@ export function PlayersDashboard({
                   Scouting Report
                 </p>
                 {report && (
-                  <span className="rounded-full border border-[#d4ddd7] bg-[#eaefea] px-2 py-0.5 text-[10px] font-bold text-[#1B5E3F] dark:border-amber-400/35 dark:bg-amber-400/15 dark:text-[#34d399]">
+                  <span className="rounded-full border border-[#d4ddd7] bg-[#eaefea] px-2 py-0.5 text-[10px] font-bold text-[#1B5E3F] dark:border-[#34d399]/35 dark:bg-[#34d399]/15 dark:text-[#34d399]">
                     {report.role}
                   </span>
                 )}
@@ -588,7 +588,7 @@ export function PlayersDashboard({
 
             <div className="overflow-y-auto px-6 py-5 space-y-5">
               {detailLoading ? (
-                <p className="py-10 text-center text-xs text-slate-500 dark:text-[#a7c4b5]">
+                <p className="py-10 text-center text-xs text-[#5a6d64] dark:text-[#a7c4b5]">
                   Analyzing career records...
                 </p>
               ) : (
@@ -599,7 +599,7 @@ export function PlayersDashboard({
                       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 text-center text-xs">
                         {report.ppSr !== null && (
                           <div className="rounded-2xl bg-[#eaefea]/80 p-2.5 dark:bg-[#131d19]">
-                            <p className="text-[10px] text-slate-500 dark:text-[#a7c4b5]">
+                            <p className="text-[10px] text-[#5a6d64] dark:text-[#a7c4b5]">
                               Powerplay SR
                             </p>
                             <p className="font-mono text-sm font-bold text-[#111d18] dark:text-white">
@@ -608,8 +608,8 @@ export function PlayersDashboard({
                           </div>
                         )}
                         {report.deathSr !== null && (
-                          <div className="rounded-2xl bg-[#1B5E3F]/8/80 p-2.5 dark:bg-[#1B5E3F]/12">
-                            <p className="text-[10px] text-[#c2410c] dark:text-[#34d399]">
+                          <div className="rounded-2xl bg-[#1B5E3F]/8 p-2.5 dark:bg-[#1B5E3F]/12">
+                            <p className="text-[10px] text-[#B7791F] dark:text-[#fbbf24]">
                               Death SR
                             </p>
                             <p className="font-mono text-sm font-bold text-[#ea580c] dark:text-[#34d399]">
@@ -619,7 +619,7 @@ export function PlayersDashboard({
                         )}
                         {report.bestBowling && (
                           <div className="rounded-2xl bg-[#eaefea]/80 p-2.5 dark:bg-[#131d19]">
-                            <p className="text-[10px] text-slate-500 dark:text-[#a7c4b5]">
+                            <p className="text-[10px] text-[#5a6d64] dark:text-[#a7c4b5]">
                               Best Bowling
                             </p>
                             <p className="font-mono text-sm font-bold text-[#111d18] dark:text-[#34d399]">
@@ -629,14 +629,14 @@ export function PlayersDashboard({
                         )}
                         {report.topVenue && (
                           <div className="col-span-2 rounded-2xl border border-[#d4ddd7] bg-white px-3 py-2 text-left sm:col-span-3 dark:border-[#1e2b26] dark:bg-[#131d19]">
-                            <span className="text-[10px] font-semibold uppercase text-slate-400">
+                            <span className="text-[10px] font-semibold uppercase text-[#5a6d64]">
                               Top Venue:
                             </span>{" "}
                             <span className="font-semibold text-[#111d18] dark:text-white">
                               {report.topVenue}
                             </span>
                             {report.commonDismissal && (
-                              <span className="ml-3 text-[10.5px] text-slate-500 dark:text-[#a7c4b5]">
+                              <span className="ml-3 text-[10.5px] text-[#5a6d64] dark:text-[#a7c4b5]">
                                 • Common dismissal: {report.commonDismissal}
                               </span>
                             )}
@@ -646,7 +646,7 @@ export function PlayersDashboard({
 
                       {/* Strengths & Weaknesses */}
                       <div className="grid gap-3 sm:grid-cols-2">
-                        <div className="rounded-2xl border border-[#d4ddd7] bg-[#eaefea]/80 p-4 dark:border-blue-400/25 dark:bg-[#131d19]">
+                        <div className="rounded-2xl border border-[#d4ddd7] bg-[#eaefea]/80 p-4 dark:border-[#34d399]/25 dark:bg-[#131d19]">
                           <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1B5E3F] dark:text-[#a7c4b5]">
                             <TrendingUp className="h-3.5 w-3.5 text-[#1B5E3F] dark:text-[#34d399]" />
                             Strengths (Positives)
@@ -658,9 +658,9 @@ export function PlayersDashboard({
                           </ul>
                         </div>
 
-                        <div className="rounded-2xl border border-[#1B5E3F]/25 bg-[#1B5E3F]/8/80 p-4 dark:border-amber-400/25 dark:bg-[#1B5E3F]/80/12">
-                          <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#c2410c] dark:text-[#34d399]">
-                            <TrendingDown className="h-3.5 w-3.5 text-amber-600 dark:text-[#34d399]" />
+                        <div className="rounded-2xl border border-[#1B5E3F]/25 bg-[#1B5E3F]/8 p-4 dark:border-[#B7791F]/30 dark:bg-[#1B5E3F]/12">
+                          <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#B7791F] dark:text-[#fbbf24]">
+                            <TrendingDown className="h-3.5 w-3.5 text-[#B7791F] dark:text-[#fbbf24]" />
                             Weaknesses (Watchouts)
                           </h3>
                           <ul className="space-y-1.5 text-xs font-medium text-[#111d18] dark:text-[#34d399]">
@@ -675,11 +675,11 @@ export function PlayersDashboard({
 
                   {/* Match-by-Match Form Log */}
                   <div>
-                    <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#a7c4b5]">
+                    <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-[#5a6d64] dark:text-[#a7c4b5]">
                       Recent Match Log ({detailRows.length})
                     </h3>
                     {detailRows.length === 0 ? (
-                      <p className="py-6 text-center text-xs text-slate-500 dark:text-[#a7c4b5]">
+                      <p className="py-6 text-center text-xs text-[#5a6d64] dark:text-[#a7c4b5]">
                         No individual innings records found.
                       </p>
                     ) : (
@@ -692,11 +692,11 @@ export function PlayersDashboard({
                             <div>
                               <p className="font-semibold text-[#111d18] dark:text-white">
                                 vs {r.opponent}{" "}
-                                <span className="font-normal text-slate-500 dark:text-[#a7c4b5]/65">
+                                <span className="font-normal text-[#5a6d64] dark:text-[#a7c4b5]/65">
                                   • {LEAGUE_LABELS[r.league] || r.league.toUpperCase()}
                                 </span>
                               </p>
-                              <p className="text-[10.5px] text-slate-500 dark:text-[#a7c4b5]/65">
+                              <p className="text-[10.5px] text-[#5a6d64] dark:text-[#a7c4b5]/65">
                                 {r.match_date || "Date N/A"} • {r.venue || "Venue N/A"}
                               </p>
                             </div>
@@ -708,7 +708,7 @@ export function PlayersDashboard({
                                 </p>
                               )}
                               {r.bowl_balls > 0 && (
-                                <p className="text-[#1B5E3F] dark:text-blue-300">
+                                <p className="text-[#1B5E3F] dark:text-[#34d399]">
                                   Bowl: {r.bowl_wickets}/{r.bowl_runs} (
                                   {Math.floor(r.bowl_balls / 6)}.{r.bowl_balls % 6})
                                 </p>

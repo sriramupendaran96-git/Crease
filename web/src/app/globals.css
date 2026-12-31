@@ -175,7 +175,76 @@ body {
 
 .key-pill-active {
   border-color: var(--accent) !important;
-  box-shadow: 0 4px 14px -6px rgba(27, 94, 63, 0.45);
+  box-shadow: 0 0 0 1px rgba(27, 94, 63, 0.25), 0 4px 16px -4px rgba(27, 94, 63, 0.5);
+}
+
+.dark .key-pill-active {
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35), 0 0 18px -4px rgba(52, 211, 153, 0.5);
+}
+
+/* Interactive glowing feedback on buttons, nav links, tabs, pills & icons */
+button,
+a[class*="rounded"],
+.key-pill {
+  transition:
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 120ms ease;
+}
+
+button:not(:disabled):hover,
+a[class*="rounded"]:hover,
+.key-pill:hover {
+  box-shadow: 0 0 14px -3px rgba(27, 94, 63, 0.35);
+}
+
+.dark button:not(:disabled):hover,
+.dark a[class*="rounded"]:hover,
+.dark .key-pill:hover {
+  box-shadow: 0 0 16px -3px rgba(52, 211, 153, 0.38);
+}
+
+button:not(:disabled):active,
+button:not(:disabled):focus-visible,
+a[class*="rounded"]:active,
+a[class*="rounded"]:focus-visible,
+.key-pill:active,
+.key-pill:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px rgba(27, 94, 63, 0.32),
+    0 0 22px -2px rgba(27, 94, 63, 0.55) !important;
+}
+
+.dark button:not(:disabled):active,
+.dark button:not(:disabled):focus-visible,
+.dark a[class*="rounded"]:active,
+.dark a[class*="rounded"]:focus-visible,
+.dark .key-pill:active,
+.dark .key-pill:focus-visible {
+  box-shadow:
+    0 0 0 2px rgba(52, 211, 153, 0.42),
+    0 0 24px -2px rgba(52, 211, 153, 0.62) !important;
+}
+
+button:not(:disabled):active svg,
+a[class*="rounded"]:active svg,
+button:not(:disabled):focus-visible svg {
+  filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.75));
+}
+
+.glow-active {
+  box-shadow:
+    0 0 0 1px rgba(27, 94, 63, 0.35),
+    0 0 18px -3px rgba(27, 94, 63, 0.48);
+}
+
+.dark .glow-active {
+  box-shadow:
+    0 0 0 1px rgba(52, 211, 153, 0.45),
+    0 0 20px -2px rgba(52, 211, 153, 0.55);
 }
 
 /* Pitchline SVG animations */

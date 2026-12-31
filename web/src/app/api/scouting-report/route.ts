@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createBrowserSupabaseClient } from "@/lib/supabase";
+import { callLlmFast } from "@/lib/sqlSafety";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -231,73 +232,17 @@ async function callPrescriptiveLlm(
     }
   };
 
-  const geminiKey = process.env.GEMINI_API_KEY;
-  if (geminiKey) {
-    const geminiModels = [
-      process.env.GEMINI_MODEL || "gemini-3.8-flash",
-      "gemini-2.5-flash",
-    ];
-    for (const model of geminiModels) {
-      try {
-        const resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: PRESCRIPTIVE_SYSTEM_PROMPT }] },
-              contents: [{ role: "user", parts: [{ text: userPayload }] }],
-              generationConfig: {
-                temperature: 0.25,
-                maxOutputTokens: 700,
-                responseMimeType: "application/json",
-              },
-            }),
-          }
-        );
-        if (resp.ok) {
-          const j = await resp.json();
-          const text = j?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          const report = parseJsonReport(text);
-          if (report) return { report, provider: "gemini" };
-        } else if (resp.status !== 404 && resp.status !== 503 && resp.status !== 429) {
-          break;
-        }
-      } catch {
-        // Try next model or fall through cleanly
-      }
-    }
-  }
-
-  const openaiKey = process.env.OPENAI_API_KEY;
-  if (openaiKey) {
-    try {
-      const resp = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${openaiKey}`,
-        },
-        body: JSON.stringify({
-          model: "gpt-4o-mini",
-          temperature: 0.25,
-          max_tokens: 700,
-          response_format: { type: "json_object" },
-          messages: [
-            { role: "system", content: PRESCRIPTIVE_SYSTEM_PROMPT },
-            { role: "user", content: userPayload },
-          ],
-        }),
-      });
-      if (resp.ok) {
-        const j = await resp.json();
-        const text = j?.choices?.[0]?.message?.content || "";
-        const report = parseJsonReport(text);
-        if (report) return { report, provider: "openai" };
-      }
-    } catch {
-      // Fall through cleanly
-    }
+  const llm = await callLlmFast({
+    systemPrompt: PRESCRIPTIVE_SYSTEM_PROMPT,
+    userPrompt: userPayload,
+    temperature: 0.25,
+    maxOutputTokens: 700,
+    timeoutMs: 6500,
+    jsonMode: true,
+  });
+  if (llm.ok) {
+    const report = parseJsonReport(llm.text);
+    if (report) return { report, provider: llm.provider };
   }
 
   return null;
@@ -306,7 +251,7 @@ async function callPrescriptiveLlm(
 async function handleRequest(player: string, format: string, force: boolean) {
   const supabase = createBrowserSupabaseClient();
   if (!supabase) {
-    return NextResponse.json({ error: "Supabase client is not configured." }, { status: 500 });
+    return NextResponse.json({ error: "Analytics service is temporarily unavailable." }, { status: 500 });
   }
   if (!player) {
     return NextResponse.json({ error: "Provide a 'player' parameter." }, { status: 400 });
@@ -352,7 +297,7 @@ async function handleRequest(player: string, format: string, force: boolean) {
         cached: true,
         cacheReason: "hash_match",
         cachedAt: cached.updated_at,
-        provider: cached.provider,
+        provider: "crease-ai",
         dataHash,
         sampleTier: metric.sample_tier || "moderate",
         metrics: metric,
@@ -386,7 +331,7 @@ async function handleRequest(player: string, format: string, force: boolean) {
     cached: false,
     cacheReason: force ? "forced_refresh" : savedToCache ? "generated_and_cached" : "cache_table_pending",
     savedToCache,
-    provider,
+    provider: "crease-ai",
     dataHash,
     sampleTier: metric.sample_tier || "moderate",
     metrics: metric,

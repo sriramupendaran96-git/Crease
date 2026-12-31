@@ -1,3 +1,5 @@
+import { callLlmFast } from "./sqlSafety";
+
 export interface PlayerBattingMetric {
   player: string;
   format: string;
@@ -385,70 +387,16 @@ export function buildMatchupReport(
 export async function synthesizeWithLLM(
   systemPrompt: string,
   userPrompt: string
-): Promise<{ text: string; provider: "gemini" | "openai" } | null> {
-  const geminiKey = process.env.GEMINI_API_KEY;
-  if (geminiKey) {
-    const geminiModels = [
-      process.env.GEMINI_MODEL || "gemini-3.8-flash",
-      "gemini-2.5-flash",
-    ];
-    for (const model of geminiModels) {
-      try {
-        const resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemPrompt }] },
-              contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-              generationConfig: { temperature: 0.35, maxOutputTokens: 450 },
-            }),
-          }
-        );
-        if (resp.ok) {
-          const json = await resp.json();
-          const text = json?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-          if (text) return { text, provider: "gemini" };
-        } else if (resp.status !== 404 && resp.status !== 503 && resp.status !== 429) {
-          break;
-        }
-      } catch {
-        // Try next model or fall through cleanly
-      }
-    }
-  }
-
-  const openaiKey = process.env.OPENAI_API_KEY;
-  if (openaiKey) {
-    try {
-      const resp = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${openaiKey}`,
-        },
-        body: JSON.stringify({
-          model: "gpt-4o-mini",
-          temperature: 0.35,
-          max_tokens: 450,
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: userPrompt },
-          ],
-        }),
-      });
-      if (resp.ok) {
-        const json = await resp.json();
-        const text = json?.choices?.[0]?.message?.content?.trim();
-        if (text) return { text, provider: "openai" };
-      }
-    } catch {
-      // Fall through to deterministic engine
-    }
-  }
-
-  return null;
+): Promise<{ text: string; provider: "gemini" | "openai"; model?: string } | null> {
+  const res = await callLlmFast({
+    systemPrompt,
+    userPrompt,
+    temperature: 0.3,
+    maxOutputTokens: 450,
+    timeoutMs: 5500,
+  });
+  if (!res.ok) return null;
+  return { text: res.text, provider: res.provider, model: res.model };
 }
 
 export function activeAIProvider(): "gemini" | "openai" | "engine" {

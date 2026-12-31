@@ -45,17 +45,23 @@ export function LiveTelemetryBar() {
                   <span className="opacity-45">v</span>
                   <span className="font-semibold">{m.visitorcode}</span>
                   <span className="opacity-70">{m.visitorScore}</span>
-                  <span
-                    className={`rounded px-1 text-[9px] font-semibold ${
-                      m.winProbHome >= 55
-                        ? "bg-[#1B5E3F]/14 text-[#12452D] dark:bg-emerald-400/20 dark:text-emerald-300"
-                        : m.winProbHome <= 45
-                        ? "bg-[#B83232]/15 text-[#B83232] dark:bg-rose-500/20 dark:text-rose-300"
-                        : "bg-[#B7791F]/15 text-[#8A5A12] dark:bg-amber-400/20 dark:text-amber-300"
-                    }`}
-                  >
-                    {m.winProbHome}%
-                  </span>
+                  {m.localScore !== "—" || m.visitorScore !== "—" ? (
+                    <span
+                      className={`rounded px-1 text-[9px] font-semibold ${
+                        m.winProbHome >= 55
+                          ? "bg-[#1B5E3F]/14 text-[#12452D] dark:bg-emerald-400/20 dark:text-emerald-300"
+                          : m.winProbHome <= 45
+                          ? "bg-[#B83232]/15 text-[#B83232] dark:bg-rose-500/20 dark:text-rose-300"
+                          : "bg-[#B7791F]/15 text-[#8A5A12] dark:bg-amber-400/20 dark:text-amber-300"
+                      }`}
+                    >
+                      {m.winProbHome}%
+                    </span>
+                  ) : (
+                    <span className="rounded bg-[#EAEFEA] px-1 text-[9px] font-medium text-[#5A6D64] dark:bg-white/[0.06] dark:text-emerald-100/50">
+                      NS
+                    </span>
+                  )}
                 </button>
                 <Link
                   href={`/match/${m.match_id}`}

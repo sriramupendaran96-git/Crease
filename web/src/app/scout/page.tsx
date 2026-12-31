@@ -1,9 +1,9 @@
 import { ScoutDashboard } from "@/components/ScoutDashboard";
 
 export const metadata = {
-  title: "AI Scout — Crease Pulse",
+  title: "AI Scout — Crease Analytics",
   description:
-    "Plain-English scouting reports, tactical matchups, and Q&A powered by pre-calculated Supabase views.",
+    "Actionable scouting reports, tactical matchups, and instant cricket Q&A.",
 };
 
 export default function ScoutPage() {

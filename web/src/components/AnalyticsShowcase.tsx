@@ -210,7 +210,7 @@ export function AnalyticsShowcase() {
             href="/lab"
             className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#1B5E3F] hover:opacity-80 dark:text-emerald-400"
           >
-            Open Live Supabase Analytics Lab
+            Open Analytics Lab
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>

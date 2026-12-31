@@ -29,7 +29,7 @@ interface OptionsPayload {
   teams: string[];
   venues: string[];
   formats: string[];
-  aiProvider: "gemini" | "openai" | "engine";
+  aiProvider: string;
   viewsLive: {
     player_batting_metrics: boolean;
     team_phase_shift_metrics: boolean;
@@ -44,6 +44,8 @@ interface ChatMessage {
   sources?: string[];
   metrics?: MetricChip[];
   engine?: string;
+  model?: string;
+  durationMs?: number;
   sql?: string;
   rows?: Record<string, unknown>[];
 }
@@ -100,13 +102,8 @@ export function ScoutDashboard() {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
-      text: "Ask me anything grounded in your pre-calculated Supabase views — player BPD/BPB/Rotation profiles, Phase Shift deltas, pace vs spin venue edges, or head-to-head team pacing.",
-      sources: [
-        "player_batting_metrics",
-        "team_phase_shift_metrics",
-        "venue_bowler_type_stats",
-      ],
-      engine: "engine",
+      text: "Ask me anything about players, teams, venues, phase pacing, matchups, or match results across T20, ODI, and Test cricket.",
+      engine: "crease-ai",
     },
   ]);
 
@@ -207,9 +204,8 @@ export function ScoutDashboard() {
             ...prev,
             {
               role: "assistant",
-              text: json.error || "Text-to-SQL query failed.",
-              sql: json.sql,
-              engine: json.provider || "ask-crease",
+              text: "Unable to complete that query right now. Please try rephrasing.",
+              engine: "crease-ai",
             },
           ]);
         } else {
@@ -217,11 +213,9 @@ export function ScoutDashboard() {
             ...prev,
             {
               role: "assistant",
-              text: `Returned ${json.rowCount} row(s) via ${json.provider} Text-to-SQL.`,
-              sql: json.sql,
+              text: `Returned ${json.rowCount} matching result(s).`,
               rows: Array.isArray(json.rows) ? json.rows : [],
-              sources: ["exec_readonly_sql"],
-              engine: json.provider,
+              engine: "crease-ai",
             },
           ]);
         }
@@ -242,6 +236,10 @@ export function ScoutDashboard() {
           sources: json.sources,
           metrics: json.metrics,
           engine: json.engine,
+          model: json.model,
+          durationMs: json.durationMs,
+          sql: json.sql,
+          rows: Array.isArray(json.rows) ? json.rows : undefined,
         },
       ]);
     } catch {
@@ -289,12 +287,7 @@ export function ScoutDashboard() {
     ? Object.values(options.viewsLive).filter(Boolean).length
     : 0;
 
-  const engineLabel =
-    options?.aiProvider === "gemini"
-      ? "Gemini AI + SQL Views"
-      : options?.aiProvider === "openai"
-      ? "OpenAI + SQL Views"
-      : "Tactical Engine + SQL Views";
+  const engineLabel = "Crease AI Ready";
 
   return (
     <div className="min-h-screen text-[var(--text)]">
@@ -312,32 +305,28 @@ export function ScoutDashboard() {
               AI Scout &amp; Tactical Briefing
             </h1>
             <p className="mt-1 text-[13px] text-[var(--text-muted)]">
-              Plain-English scouting reports, head-to-head matchups, and Q&amp;A strictly grounded in your pre-calculated PostgreSQL views.
+              Actionable scouting reports, head-to-head matchups, and instant cricket Q&amp;A.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)]/60 px-3 py-1.5 font-mono text-[10.5px] text-[var(--text-muted)]">
               <Database className="h-3.5 w-3.5 text-[#1B5E3F]" />
-              {liveViewsCount}/4 Views Live
+              {liveViewsCount >= 4 ? "Live Metrics Ready" : `${liveViewsCount}/4 Modules Ready`}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#1B5E3F]/30 bg-[#1B5E3F]/10 px-3 py-1.5 font-mono text-[10.5px] text-[#34d399]">
+            <span className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#1B5E3F]/30 bg-[#1B5E3F]/10 px-3 py-1.5 font-mono text-[10.5px] text-[#1B5E3F] dark:text-[#34d399]">
               <Sparkles className="h-3 w-3" />
               {engineLabel}
             </span>
           </div>
         </div>
 
-        {/* Missing Venue Bias reminder (only if not yet executed) */}
+        {/* Optional ground bias sync notice */}
         {options && !options.viewsLive.venue_bias_index && (
           <div className="mb-5 flex items-center gap-2.5 rounded-[12px] border border-[#1B5E3F]/30 bg-[#1B5E3F]/8 px-4 py-2.5 text-[12px] text-[var(--text-muted)]">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-[#34d399]" />
+            <AlertTriangle className="h-4 w-4 shrink-0 text-[#1B5E3F] dark:text-[#34d399]" />
             <span>
-              <strong className="text-[var(--text)]">3 of 4 views live.</strong> Run the{" "}
-              <code className="rounded bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[11px] text-[#34d399]">
-                venue_bias_index
-              </code>{" "}
-              view SQL in Supabase to enable par-score ground bias context inside matchups and chat.
+              Ground bias context is currently syncing and will appear automatically inside matchups and chat.
             </span>
           </div>
         )}
@@ -780,11 +769,11 @@ export function ScoutDashboard() {
                       : "text-[var(--text-muted)] hover:text-[var(--text)]"
                   }`}
                 >
-                  Ask SQL (AI)
+                  Deep Query
                 </button>
               </div>
               <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--text-faint)]">
-                {chatMode === "sql" ? "Routes to POST /api/ask-crease" : "Routes to POST /api/scout"}
+                {chatMode === "sql" ? "Structured Table Mode" : "Natural Language Mode"}
               </span>
             </div>
 
@@ -812,12 +801,40 @@ export function ScoutDashboard() {
                   }`}
                 >
                   <p>{msg.text}</p>
-                  {msg.sql && (
-                    <pre className="mt-2.5 overflow-x-auto rounded-[10px] border border-[var(--card-border)] bg-[var(--card)] p-3 font-mono text-[11px] leading-snug text-[#34d399]">
-                      {msg.sql}
-                    </pre>
+                  {msg.rows && msg.rows.length > 0 && chatMode === "scout" && (
+                    <details className="mt-2.5 rounded-[10px] border border-[var(--card-border)] bg-[var(--card)]/70 px-3 py-1.5">
+                      <summary className="cursor-pointer select-none font-mono text-[10px] uppercase tracking-[0.08em] text-[#1B5E3F] hover:opacity-85 dark:text-[#34d399]">
+                        View Breakdown ({msg.rows.length} rows)
+                      </summary>
+                      <div className="mt-2 overflow-x-auto rounded-[8px] border border-[var(--card-border)] bg-[var(--bg)]/60">
+                        <table className="w-full text-left text-[11px]">
+                          <thead className="border-b border-[var(--card-border)] font-mono text-[9.5px] uppercase tracking-[0.08em] text-[var(--text-faint)]">
+                            <tr>
+                              {Object.keys(msg.rows[0]).map((col) => (
+                                <th key={col} className="whitespace-nowrap px-2.5 py-1.5">
+                                  {col}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[var(--card-border)]/50">
+                            {msg.rows.slice(0, 10).map((row, rIdx) => (
+                              <tr key={rIdx}>
+                                {Object.keys(msg.rows![0]).map((col) => (
+                                  <td key={col} className="whitespace-nowrap px-2.5 py-1 tabular-nums">
+                                    {row[col] === null || row[col] === undefined
+                                      ? "—"
+                                      : String(row[col])}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </details>
                   )}
-                  {msg.rows && msg.rows.length > 0 && (
+                  {msg.rows && msg.rows.length > 0 && chatMode === "sql" && (
                     <div className="mt-2.5 overflow-x-auto rounded-[10px] border border-[var(--card-border)] bg-[var(--card)]">
                       <table className="w-full text-left text-[11.5px]">
                         <thead className="border-b border-[var(--card-border)] font-mono text-[9.5px] uppercase tracking-[0.08em] text-[var(--text-faint)]">
@@ -858,16 +875,19 @@ export function ScoutDashboard() {
                       ))}
                     </div>
                   )}
-                  {msg.sources && msg.sources.length > 0 && (
+                  {msg.durationMs ? (
                     <div className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[var(--text-faint)]">
-                      Sources: {msg.sources.join(", ")}
+                      Answered in {(msg.durationMs / 1000).toFixed(1)}s
                     </div>
-                  )}
+                  ) : null}
                 </div>
               ))}
               {chatLoading && (
-                <div className="max-w-[60%] rounded-[14px] border border-[var(--card-border)] bg-[var(--bg)]/70 p-3.5 text-[12.5px] text-[var(--text-muted)]">
-                  Querying pre-calculated views...
+                <div className="max-w-[65%] rounded-[14px] border border-[#1B5E3F]/25 bg-[var(--bg)]/70 p-3.5 text-[12.5px] text-[#1B5E3F] dark:border-[#34d399]/25 dark:text-[#34d399]">
+                  <span className="inline-flex items-center gap-2">
+                    <Sparkles className="h-3.5 w-3.5 animate-pulse" />
+                    Analyzing match data...
+                  </span>
                 </div>
               )}
             </div>

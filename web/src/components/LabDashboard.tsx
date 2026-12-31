@@ -433,7 +433,7 @@ export function LabDashboard() {
           <div>
             <div className="mb-1 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#1B5E3F]">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>Tiers 1–3 · Zero Extra API Calls</span>
+              <span>Tiers 1–3 · Deep Cricket Intelligence</span>
             </div>
             <h1 className="text-[22px] font-semibold tracking-[-0.03em]">
               Crease Analytics Lab
@@ -491,7 +491,7 @@ export function LabDashboard() {
 
         {loading && (
           <div className="rounded-[16px] border border-[var(--card-border)] bg-[var(--card)] p-10 text-center text-[13px] text-[var(--text-muted)]">
-            Calculating {format} analytics from Supabase...
+            Calculating {format} analytics...
           </div>
         )}
 
@@ -900,14 +900,13 @@ export function LabDashboard() {
         {/* TAB 5: DELIVERY-LEVEL LAB (MATCHUPS, ENTRY POINTS, OVER HEATMAP) */}
         {!loading && tab === "deliveries" && <DeliveryLabPanel format={format} />}
 
-        {/* Transparent Data Roadmap Note */}
+        {/* Product Overview Footer */}
         <div className="mt-6 flex items-start gap-2.5 rounded-[12px] border border-[var(--card-border)] bg-[var(--card)]/60 px-4 py-3 text-[12px] text-[var(--text-muted)]">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#34d399]" />
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#1B5E3F] dark:text-[#34d399]" />
           <span>
-            <strong className="text-[var(--text)]">Next ingestion upgrade (delivery-level):</strong>{" "}
-            <em>Batter × Bowler Individual Matchup Matrix</em>, <em>Entry-Point Over Buckets</em>,{" "}
-            <em>Archetype Splits (RHB vs LHB × pace/spin)</em>, and the{" "}
-            <em>Bowling Over-Distribution 1–20 Heatmap</em> only need one compact Cricsheet re-parse into Supabase — zero extra API calls.
+            <strong className="text-[var(--text)]">Crease Analytics Lab:</strong>{" "}
+            Explore <em>Batter × Bowler Matchup Matrix</em>, <em>Entry-Point Over Buckets</em>,{" "}
+            <em>Similarity Scouting</em>, and the <em>Bowling Over-Distribution Heatmap</em> across T20, ODI, and Test formats.
           </span>
         </div>
       </main>

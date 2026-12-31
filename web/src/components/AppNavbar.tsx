@@ -62,7 +62,7 @@ export function AppNavbar({ onRefresh, isRefreshing, lastUpdated }: AppNavbarPro
                 href={item.href}
                 className={`inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[12px] font-medium transition ${
                   active
-                    ? "bg-white text-[#111D18] shadow-xs dark:bg-[#1E2B26] dark:text-emerald-50"
+                    ? "glow-active bg-white text-[#1B5E3F] dark:bg-[#1E2B26] dark:text-[#34d399]"
                     : "text-[#4F6159] hover:text-[#111D18] dark:text-emerald-100/60 dark:hover:text-emerald-50"
                 }`}
               >

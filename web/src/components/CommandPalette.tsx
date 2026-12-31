@@ -28,7 +28,7 @@ const STATIC_NAV: PaletteItem[] = [
   { id: "nav-analysis", group: "Navigate", label: "Pacing & Teams", sub: "Phase run rates & over progression", href: "/analysis" },
   { id: "nav-players", group: "Navigate", label: "Player Index", sub: "Full searchable batting & bowling stats", href: "/players" },
   { id: "nav-venues", group: "Navigate", label: "Pitch Reports", sub: "Venue Bias Index & Pace vs Spin", href: "/venues" },
-  { id: "nav-scout", group: "Navigate", label: "AI Scout", sub: "Quick Scout & Ask SQL (Gemini AI)", href: "/scout" },
+  { id: "nav-scout", group: "Navigate", label: "AI Scout", sub: "Instant scouting reports & cricket Q&A", href: "/scout" },
 ];
 
 export function CommandPalette() {

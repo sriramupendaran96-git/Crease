@@ -476,6 +476,44 @@ STEP 36: UNIVERSAL CRICKET Q&A, TEAM ALIASES & HEAD-TO-HEAD STRUGGLE LOOKUPS
 - Upgraded Gemini system prompt in /api/scout to answer ANY cricket question (DB stats first,
   general cricket knowledge clearly labeled when outside the current DB slice).
 
+STEP 37: FAST UNIVERSAL AI+SQL TACTICAL CHAT, ODI TIMEOUT FIX, PALETTE HARMONIZATION & GLOW
+- Created shared d:\Crease\web\src\lib\sqlSafety.ts (single source of truth for schema context,
+  phase_pacing/innings_summary JSONB notes, TEAM_ALIASES, read-only SQL allowlist validator, and
+  callLlmFast with fast-first Gemini ordering: gemini-2.5-flash -> gemini-2.5-flash-lite ->
+  gemini-3.8-flash, thinkingConfig thinkingBudget=0 for sub-second responses, AbortSignal.timeout,
+  and OpenAI gpt-4o-mini fallback).
+- Re-architected POST /api/scout into a universal 2-step AI + dynamic Text-to-SQL engine via
+  public.exec_readonly_sql (1 automatic SQL self-repair retry + concise grounded answer +
+  NO_SQL_NEEDED branch for general cricket questions). Removed brittle per-question regex branches
+  and wasted pre-queries.
+- Updated /api/ask-crease, /api/scouting-report, and tacticalEngine.ts to share callLlmFast,
+  fixing the 15s Gemini timeouts hit on ODI/T20 player & matchup scouting reports.
+- Audited ODI data in Supabase: 145 ODIs, 568 ODI batters (74,545 balls), 20 teams, 54 venues,
+  5,648 matchups, 2,597 entry points, 6,830 bowler-over rows, and 24 live/recent ODIs are all live
+  (zero extra API needed). Unclipped computeOverCurve() to 50 overs for ODI and raised
+  analysis/page.tsx query limit from 500 to 700 so older ODIs are included.
+- Added collapsible SQL query + row preview and response timer inside Quick Scout messages.
+- Harmonized Pitchline heritage emerald/gold/crimson palette across AnalyticsDashboard,
+  PlayersDashboard, /venues, and /match/[id] (0 legacy blue/orange/navy classes remaining).
+- Added subtle interactive emerald glowing effect on hover/click/focus across buttons, nav links,
+  tabs, pills, and icons in globals.css, plus glow-active nav pills in AppNavbar.
+- Replaced placeholder 52% badge on unstarted (NS) fixtures in LiveTelemetryBar.tsx.
+- Verified clean build: TSC_EXIT_CODE=0 and BUILD_EXIT_CODE=0.
+
+STEP 38: REMOVED ALL EXPOSED TECH STACK, VENDOR & SOURCE NAMES FROM UI/API RESPONSES
+- Removed visible mentions of Sportmonks, CricketData, Cricsheet, Supabase, Gemini, OpenAI,
+  PostgreSQL, SQL Views, exec_readonly_sql, Sources footers, and internal route names across
+  ScoutDashboard, AnalyticsDashboard, AnalyticsShowcase, CommandPalette, DeliveryLabPanel,
+  LabDashboard, WagonWheelPanel, /scout metadata, and / error states.
+- Renamed "Ask SQL (AI)" to "Deep Query" (Structured Table Mode) and replaced raw SQL dumps in
+  Quick Scout with a clean collapsible "View Breakdown (N rows)" table.
+- Replaced "Gemini AI + SQL Views" / "4/4 Views Live" badges with "Crease AI Ready" and
+  "Live Metrics Ready".
+- Sanitized /api/scout, /api/ask-crease, and /api/scouting-report JSON responses to return
+  engine/provider: "crease-ai" and hide internal SQL, model names, table names, and error internals.
+- Instructed AI prompts never to mention databases, SQL, APIs, vendors, or AI model names.
+- All backend logic and pipelines remain completely intact internally.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

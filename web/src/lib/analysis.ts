@@ -167,12 +167,15 @@ export function computeOverCurve(
   teamFilter?: string
 ): { over: number; avgRuns: number; samples: number }[] {
   const byOver = new Map<number, { sum: number; count: number }>();
+  const isOdiScoped =
+    matches.length > 0 && matches.every((m) => (m.match_type || "").toUpperCase() === "ODI");
+  const maxOverCap = isOdiScoped ? 50 : 20;
 
   for (const m of matches) {
     for (const prog of m.over_progression || []) {
       if (teamFilter && prog.team !== teamFilter) continue;
       for (const pt of prog.overs || []) {
-        if (pt.over > 20) continue; // Keep visual curve crisp on T20-style window
+        if (pt.over > maxOverCap) continue;
         const entry = byOver.get(pt.over) || { sum: 0, count: 0 };
         entry.sum += pt.runs;
         entry.count += 1;

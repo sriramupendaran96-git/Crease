@@ -21,7 +21,7 @@ export default async function HomePage() {
     return (
       <Scoreboard
         initialMatches={[]}
-        initialError="Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in web/.env.local (and in Vercel Project Settings)."
+        initialError="Live match analytics are temporarily unavailable. Please try again shortly."
         heroContent={<TacticalHero />}
       />
     );

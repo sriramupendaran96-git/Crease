@@ -459,10 +459,8 @@ export function WagonWheelPanel({ players }: { players: WagonPlayerMetric[] }) {
               </span>
             </div>
             <p className="text-[11px] leading-relaxed text-[#5A6D64] dark:text-emerald-100/50">
-              Counts (4s, 6s, dots, balls, dismissals) are live from your Supabase{" "}
-              <code className="font-mono text-[10.5px]">player_batting_metrics</code> view. Because
-              Cricsheet does not publish ball-tracking X/Y angles, shot directions are distributed
-              deterministically across scoring zones for visual exploration.
+              Boundary (4s, 6s), dot, ball, and dismissal counts reflect live match records. Shot
+              directions are distributed consistently across scoring zones for visual exploration.
             </p>
           </div>
         </div>

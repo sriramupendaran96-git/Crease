@@ -165,12 +165,10 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#34d399]" />
           <div>
             <h3 className="text-[15px] font-semibold text-[var(--text)]">
-              Delivery-level tables not activated in Supabase yet
+              Delivery-level analytics unavailable right now
             </h3>
             <p className="mt-1 text-[13px] text-[var(--text-muted)]">
-              Run <code className="rounded bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[11px] text-[#34d399]">delivery_analytics_schema.sql</code> in Supabase SQL Editor, then run{" "}
-              <code className="rounded bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[11px] text-[#34d399]">.\.venv\Scripts\python.exe sync_cricsheet_deliveries.py</code>{" "}
-              to unlock Individual Matchup Matrix, Entry-Point Analysis, and the Bowling Over-Distribution Heatmap.
+              Individual Matchup Matrix, Entry-Point Analysis, and the Bowling Over-Distribution Heatmap are currently syncing. Please check back shortly.
             </p>
           </div>
         </div>
@@ -222,7 +220,7 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
                 value={batterQuery}
                 onChange={(e) => setBatterQuery(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && loadMatchups(batterQuery)}
-                placeholder="Exact Cricsheet batter name (e.g. V Kohli, RG Sharma, SA Yadav)"
+                placeholder="Search batter name (e.g. V Kohli, RG Sharma, SA Yadav)"
                 className="w-full rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] py-2 pl-9 pr-3 text-[12.5px] outline-none focus:border-[#1B5E3F]"
               />
             </div>

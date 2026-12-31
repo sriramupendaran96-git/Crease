@@ -80,7 +80,7 @@ function PacingBar({
 
       <div className="relative h-3 w-full overflow-hidden rounded-full bg-[#eaefea] dark:bg-[#1e2b26]">
         <div
-          className="absolute inset-y-0 left-0 rounded-full bg-slate-300/70 dark:bg-slate-600/50"
+          className="absolute inset-y-0 left-0 rounded-full bg-[#d4ddd7] dark:bg-white/15"
           style={{ width: `${baseWidth}%` }}
           title={`League avg: ${baselineValue} RR`}
         />
@@ -90,7 +90,7 @@ function PacingBar({
         />
       </div>
 
-      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-[#a7c4b5]">
+      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#4f6159] dark:text-[#a7c4b5]">
         <span>Dot balls: {dotPct}%</span>
         <span>Boundaries: {boundaryPct}%</span>
         <span>Wickets: {wickets}</span>
@@ -110,7 +110,7 @@ function OverProgressionChart({
 }) {
   if (baseline.length === 0) {
     return (
-      <p className="py-10 text-center text-xs text-slate-500 dark:text-[#a7c4b5]">
+      <p className="py-10 text-center text-xs text-[#5a6d64] dark:text-[#a7c4b5]">
         No over-by-over progression data for this filter.
       </p>
     );
@@ -149,14 +149,14 @@ function OverProgressionChart({
               x2={W - pad.right}
               y1={y(val)}
               y2={y(val)}
-              className="stroke-blue-200/60 dark:stroke-blue-300/15"
+              className="stroke-[#d4ddd7] dark:stroke-white/10"
               strokeDasharray="3 4"
             />
             <text
               x={pad.left - 8}
               y={y(val) + 4}
               textAnchor="end"
-              className="fill-slate-500 text-[10px] font-mono dark:fill-blue-200/60"
+              className="fill-slate-500 text-[10px] font-mono dark:fill-[#a7c4b5]/70"
             >
               {val}
             </text>
@@ -170,7 +170,7 @@ function OverProgressionChart({
             x={x(o)}
             y={H - 8}
             textAnchor="middle"
-            className="fill-slate-500 text-[10px] font-mono dark:fill-blue-200/60"
+            className="fill-slate-500 text-[10px] font-mono dark:fill-[#a7c4b5]/70"
           >
             Ov {o}
           </text>
@@ -180,7 +180,7 @@ function OverProgressionChart({
         <path
           d={toPath(baseline)}
           fill="none"
-          className="stroke-blue-500/65 dark:stroke-blue-400/60"
+          className="stroke-[#B7791F]/80 dark:stroke-[#fbbf24]/70"
           strokeWidth={2.5}
           strokeDasharray="5 4"
         />
@@ -191,7 +191,7 @@ function OverProgressionChart({
             <path
               d={toPath(teamCurve)}
               fill="none"
-              className="stroke-amber-500 dark:stroke-amber-400"
+              className="stroke-[#1B5E3F] dark:stroke-[#34d399]"
               strokeWidth={3}
               strokeLinecap="round"
             />
@@ -201,7 +201,7 @@ function OverProgressionChart({
                 cx={x(p.over)}
                 cy={y(p.avgRuns)}
                 r={4}
-                className="fill-amber-500 stroke-white dark:fill-amber-300 dark:stroke-[#0b1834]"
+                className="fill-[#1B5E3F] stroke-white dark:fill-[#34d399] dark:stroke-[#131d19]"
                 strokeWidth={2}
               />
             ))}
@@ -209,9 +209,9 @@ function OverProgressionChart({
         )}
       </svg>
 
-      <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] font-medium text-slate-600 dark:text-[#a7c4b5]">
+      <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] font-medium text-[#4f6159] dark:text-[#a7c4b5]">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4 border-t-2 border-dashed border-blue-500" />
+          <span className="h-0.5 w-4 border-t-2 border-dashed border-[#B7791F]" />
           League Average
         </span>
         {teamCurve.length > 0 && (
@@ -377,14 +377,14 @@ export function AnalyticsDashboard({
       <AppNavbar />
       <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:px-8">
         {/* Compact Title & League Filter Bar */}
-        <header className="mb-5 flex flex-col gap-3 rounded-2xl border border-white/75 bg-white/80 p-4 shadow-sm backdrop-blur-xl dark:border-[#1e2b26] dark:bg-[#0b1834]/74">
+        <header className="mb-5 flex flex-col gap-3 rounded-2xl border border-white/75 bg-white/80 p-4 shadow-sm backdrop-blur-xl dark:border-[#1e2b26] dark:bg-[#131d19]/85">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
               <h1 className="text-xl font-extrabold tracking-tight text-[#111d18] dark:text-white">
                 Pacing &amp; Team Intelligence
               </h1>
-              <p className="text-xs text-slate-600 dark:text-[#a7c4b5]">
-                Historical phase pacing, team strengths &amp; ground analytics from Cricsheet.
+              <p className="text-xs text-[#4f6159] dark:text-[#a7c4b5]">
+                Historical phase pacing, team strengths &amp; ground analytics.
               </p>
             </div>
           </div>
@@ -398,7 +398,7 @@ export function AnalyticsDashboard({
                   onClick={() => setLeagueFilter(lg)}
                   className={`key-pill rounded-full px-3 py-1 text-[11px] font-semibold ${
                     active
-                      ? "border border-amber-400 bg-[#1B5E3F]/8 text-[#9a3412] dark:border-amber-400/60 dark:bg-amber-400/20 dark:text-[#34d399]"
+                      ? "border glow-active border-[#1B5E3F] bg-[#1B5E3F]/14 text-[#1B5E3F] dark:border-[#34d399]/60 dark:bg-[#34d399]/18 dark:text-[#34d399]"
                       : "border border-white/75 bg-white/82 text-slate-700 dark:border-[#1e2b26] dark:bg-[#131d19] dark:text-[#a7c4b5]"
                   }`}
                 >
@@ -410,8 +410,8 @@ export function AnalyticsDashboard({
         </header>
 
       {initialError && (
-        <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-300 bg-[#1B5E3F]/8 p-4 text-sm text-[#9a3412] dark:border-amber-400/35 dark:bg-[#1B5E3F]/12 dark:text-[#34d399]">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-[#34d399]" />
+        <div className="mb-6 flex items-start gap-3 rounded-2xl border border-[#B7791F]/35 bg-[#B7791F]/10 p-4 text-sm text-[#8a5a12] dark:border-[#fbbf24]/35 dark:bg-[#fbbf24]/10 dark:text-[#fbbf24]">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#B7791F] dark:text-[#fbbf24]" />
           <div>
             <p className="font-semibold">Unable to load historical analytics</p>
             <p className="mt-1 text-xs opacity-90">{initialError}</p>
@@ -421,15 +421,15 @@ export function AnalyticsDashboard({
 
       {/* Summary KPI Strip */}
       <section className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="key-pill rounded-2xl border border-white/80 bg-white/85 p-4 backdrop-blur-lg dark:border-[#1e2b26] dark:bg-[#0b1834]/78">
-          <p className="text-xs font-semibold text-slate-600 dark:text-[#f8fafc]/80">
+        <div className="key-pill rounded-2xl border border-white/80 bg-white/85 p-4 backdrop-blur-lg dark:border-[#1e2b26] dark:bg-[#131d19]/85">
+          <p className="text-xs font-semibold text-[#4f6159] dark:text-emerald-50/90/80">
             Matches Analyzed
           </p>
           <p className="mt-1 font-mono text-2xl font-bold text-[#111d18] tabular-nums dark:text-white">
             {totalMatches}
           </p>
         </div>
-        <div className="key-pill rounded-2xl border border-[#d4ddd7]/80 bg-[#eaefea]/80 p-4 backdrop-blur-lg dark:border-blue-400/25 dark:bg-[#1B5E3F]/12">
+        <div className="key-pill rounded-2xl border border-[#d4ddd7]/80 bg-[#eaefea]/80 p-4 backdrop-blur-lg dark:border-[#34d399]/25 dark:bg-[#1B5E3F]/12">
           <p className="text-xs font-semibold text-[#1B5E3F] dark:text-[#a7c4b5]">
             Powerplay Avg RR
           </p>
@@ -437,16 +437,16 @@ export function AnalyticsDashboard({
             {baselinePhases.powerplay.runRate}
           </p>
         </div>
-        <div className="key-pill rounded-2xl border border-white/80 bg-white/85 p-4 backdrop-blur-lg dark:border-[#1e2b26] dark:bg-[#0b1834]/78">
-          <p className="text-xs font-semibold text-slate-600 dark:text-[#f8fafc]/80">
+        <div className="key-pill rounded-2xl border border-white/80 bg-white/85 p-4 backdrop-blur-lg dark:border-[#1e2b26] dark:bg-[#131d19]/85">
+          <p className="text-xs font-semibold text-[#4f6159] dark:text-emerald-50/90/80">
             Middle Overs RR
           </p>
           <p className="mt-1 font-mono text-2xl font-bold text-[#111d18] tabular-nums dark:text-[#f8fafc]">
             {baselinePhases.middle.runRate}
           </p>
         </div>
-        <div className="key-pill rounded-2xl border border-[#1B5E3F]/25/90 bg-[#1B5E3F]/8/80 p-4 backdrop-blur-lg dark:border-[#1B5E3F]/35 dark:bg-[#1B5E3F]/80/12">
-          <p className="text-xs font-semibold text-[#c2410c] dark:text-[#34d399]">
+        <div className="key-pill rounded-2xl border border-[#1B5E3F]/25 bg-[#1B5E3F]/8 p-4 backdrop-blur-lg dark:border-[#1B5E3F]/35 dark:bg-[#1B5E3F]/12">
+          <p className="text-xs font-semibold text-[#B7791F] dark:text-[#fbbf24]">
             Death Overs RR
           </p>
           <p className="mt-1 font-mono text-2xl font-bold text-[#ea580c] tabular-nums dark:text-[#34d399]">
@@ -473,8 +473,8 @@ export function AnalyticsDashboard({
               onClick={() => setActiveTab(tab.key)}
               className={`key-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold ${
                 active
-                  ? "key-pill-active bg-gradient-to-b from-blue-600 to-blue-900 text-white dark:from-amber-400 dark:to-amber-600 dark:text-[#111d18]"
-                  : "border border-white/80 bg-white/88 text-[#111d18] dark:border-[#1e2b26] dark:bg-[#0b1834]/85 dark:text-[#f8fafc]"
+                  ? "key-pill-active bg-gradient-to-b from-[#1B5E3F] to-[#2d7a55] text-white dark:from-emerald-500 dark:to-emerald-600 dark:text-[#0c1311]"
+                  : "border border-white/80 bg-white/88 text-[#111d18] dark:border-[#1e2b26] dark:bg-[#131d19]/88 dark:text-[#f8fafc]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -486,7 +486,7 @@ export function AnalyticsDashboard({
 
       {/* Team selector shown for Pacing & Team Strengths */}
       {(activeTab === "pacing" || activeTab === "teams") && teams.length > 0 && (
-        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-white/75 bg-white/80 px-4 py-3 backdrop-blur-lg dark:border-[#1e2b26] dark:bg-[#0b1834]/75">
+        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-white/75 bg-white/80 px-4 py-3 backdrop-blur-lg dark:border-[#1e2b26] dark:bg-[#131d19]/85">
           <label
             htmlFor="team-select"
             className="text-xs font-semibold text-[#111d18] dark:text-[#f8fafc]"
@@ -497,7 +497,7 @@ export function AnalyticsDashboard({
             id="team-select"
             value={effectiveTeam}
             onChange={(e) => setSelectedTeam(e.target.value)}
-            className="rounded-full border border-[#d4ddd7] bg-white px-4 py-1.5 text-xs font-semibold text-[#111d18] outline-none focus:border-[#1B5E3F] dark:border-blue-300/25 dark:bg-[#131d19] dark:text-white"
+            className="rounded-full border border-[#d4ddd7] bg-white px-4 py-1.5 text-xs font-semibold text-[#111d18] outline-none focus:border-[#1B5E3F] dark:border-white/15 dark:bg-[#131d19] dark:text-white"
           >
             {teams.map((t) => (
               <option key={t} value={t}>
@@ -505,7 +505,7 @@ export function AnalyticsDashboard({
               </option>
             ))}
           </select>
-          <span className="text-[11px] text-slate-500 dark:text-[#a7c4b5]">
+          <span className="text-[11px] text-[#5a6d64] dark:text-[#a7c4b5]">
             Comparing against {totalInnings} historical innings in{" "}
             {LEAGUE_LABELS[leagueFilter] || leagueFilter.toUpperCase()}
           </span>
@@ -542,11 +542,11 @@ export function AnalyticsDashboard({
             />
           </div>
 
-          <div className="rounded-3xl border border-white/80 bg-white/84 p-5 shadow-sm backdrop-blur-xl dark:border-[#1e2b26] dark:bg-[#0b1834]/80">
+          <div className="rounded-3xl border border-white/80 bg-white/84 p-5 shadow-sm backdrop-blur-xl dark:border-[#1e2b26] dark:bg-[#131d19]/88">
             <h2 className="mb-1 text-sm font-bold text-[#111d18] dark:text-white">
               Over-by-Over Cumulative Pacing Curve (Overs 1–20)
             </h2>
-            <p className="mb-4 text-xs text-slate-500 dark:text-[#a7c4b5]">
+            <p className="mb-4 text-xs text-[#5a6d64] dark:text-[#a7c4b5]">
               How {activeTeamInsight.team} paces an innings compared with the league average
               scoring curve.
             </p>
@@ -562,32 +562,32 @@ export function AnalyticsDashboard({
       {/* TAB 2: Team Strengths & Weaknesses */}
       {activeTab === "teams" && activeTeamInsight && (
         <div className="grid gap-5 md:grid-cols-2">
-          <div className="rounded-3xl border border-white/80 bg-white/84 p-6 backdrop-blur-xl dark:border-[#1e2b26] dark:bg-[#0b1834]/80">
+          <div className="rounded-3xl border border-white/80 bg-white/84 p-6 backdrop-blur-xl dark:border-[#1e2b26] dark:bg-[#131d19]/88">
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-[#111d18] dark:text-white">
                   {activeTeamInsight.team}
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-[#a7c4b5]">
+                <p className="text-xs text-[#5a6d64] dark:text-[#a7c4b5]">
                   {activeTeamInsight.matches} matches analyzed
                 </p>
               </div>
-              <span className="rounded-full bg-gradient-to-b from-blue-600 to-blue-900 px-3.5 py-1.5 font-mono text-sm font-bold text-white dark:from-amber-400 dark:to-amber-600 dark:text-[#111d18]">
+              <span className="rounded-full bg-gradient-to-b from-[#1B5E3F] to-[#2d7a55] px-3.5 py-1.5 font-mono text-sm font-bold text-white dark:from-emerald-500 dark:to-emerald-600 dark:text-[#0c1311]">
                 {activeTeamInsight.winPct}% Win
               </span>
             </div>
 
             <div className="grid grid-cols-3 gap-2.5 text-center">
               <div className="rounded-2xl border border-[#d4ddd7] bg-[#f4f6f4] p-3 dark:border-[#1e2b26] dark:bg-[#131d19]">
-                <p className="text-[10.5px] text-slate-500 dark:text-[#a7c4b5]">
+                <p className="text-[10.5px] text-[#5a6d64] dark:text-[#a7c4b5]">
                   Bat 1st Wins
                 </p>
                 <p className="mt-1 font-mono text-base font-bold text-[#111d18] dark:text-white">
                   {activeTeamInsight.batFirstWins}/{activeTeamInsight.batFirstPlayed}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#1B5E3F]/25/80 bg-[#1B5E3F]/8/70 p-3 dark:border-amber-400/20 dark:bg-[#1B5E3F]/10">
-                <p className="text-[10.5px] text-[#c2410c] dark:text-[#34d399]">
+              <div className="rounded-2xl border border-[#1B5E3F]/25 bg-[#1B5E3F]/8 p-3 dark:border-[#34d399]/20 dark:bg-[#1B5E3F]/10">
+                <p className="text-[10.5px] text-[#B7791F] dark:text-[#fbbf24]">
                   Chase Wins
                 </p>
                 <p className="mt-1 font-mono text-base font-bold text-[#ea580c] dark:text-[#34d399]">
@@ -595,7 +595,7 @@ export function AnalyticsDashboard({
                 </p>
               </div>
               <div className="rounded-2xl border border-[#d4ddd7] bg-white p-3 dark:border-[#1e2b26] dark:bg-[#131d19]">
-                <p className="text-[10.5px] text-slate-500 dark:text-[#a7c4b5]">
+                <p className="text-[10.5px] text-[#5a6d64] dark:text-[#a7c4b5]">
                   Toss Win %
                 </p>
                 <p className="mt-1 font-mono text-base font-bold text-[#111d18] dark:text-white">
@@ -606,7 +606,7 @@ export function AnalyticsDashboard({
           </div>
 
           <div className="space-y-4">
-            <div className="rounded-3xl border border-[#d4ddd7]/90 bg-[#eaefea]/75 p-5 backdrop-blur-xl dark:border-blue-400/25 dark:bg-[#131d19]/55">
+            <div className="rounded-3xl border border-[#d4ddd7]/90 bg-[#eaefea]/75 p-5 backdrop-blur-xl dark:border-[#34d399]/25 dark:bg-[#131d19]/55">
               <h3 className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1B5E3F] dark:text-[#a7c4b5]">
                 <TrendingUp className="h-4 w-4 text-[#1B5E3F] dark:text-[#34d399]" />
                 Key Strengths
@@ -618,9 +618,9 @@ export function AnalyticsDashboard({
               </ul>
             </div>
 
-            <div className="rounded-3xl border border-[#1B5E3F]/25/90 bg-[#1B5E3F]/8/75 p-5 backdrop-blur-xl dark:border-amber-400/25 dark:bg-[#1B5E3F]/10">
-              <h3 className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#c2410c] dark:text-[#34d399]">
-                <TrendingDown className="h-4 w-4 text-amber-600 dark:text-[#34d399]" />
+            <div className="rounded-3xl border border-[#1B5E3F]/25 bg-[#1B5E3F]/8/75 p-5 backdrop-blur-xl dark:border-[#B7791F]/30 dark:bg-[#1B5E3F]/10">
+              <h3 className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#B7791F] dark:text-[#fbbf24]">
+                <TrendingDown className="h-4 w-4 text-[#B7791F] dark:text-[#fbbf24]" />
                 Where the Team Lags
               </h3>
               <ul className="space-y-1.5 text-xs font-medium text-[#111d18] dark:text-[#34d399]">
@@ -635,10 +635,10 @@ export function AnalyticsDashboard({
 
       {/* TAB 3: Player Splits */}
       {activeTab === "players" && (
-        <div className="rounded-3xl border border-white/80 bg-white/86 p-5 shadow-sm backdrop-blur-xl dark:border-[#1e2b26] dark:bg-[#0b1834]/82">
+        <div className="rounded-3xl border border-white/80 bg-white/86 p-5 shadow-sm backdrop-blur-xl dark:border-[#1e2b26] dark:bg-[#131d19]/82">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative max-w-sm flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-400" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1B5E3F] dark:text-[#34d399]" />
               <input
                 type="text"
                 value={playerQuery}
@@ -650,7 +650,7 @@ export function AnalyticsDashboard({
                 <button
                   type="button"
                   onClick={() => setPlayerQuery("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5a6d64]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -665,7 +665,7 @@ export function AnalyticsDashboard({
                   onClick={() => setPlayerMode(mode)}
                   className={`key-pill rounded-full px-4 py-1.5 text-xs font-semibold capitalize ${
                     playerMode === mode
-                      ? "key-pill-active bg-gradient-to-b from-blue-600 to-blue-900 text-white dark:from-amber-400 dark:to-amber-600 dark:text-[#111d18]"
+                      ? "key-pill-active bg-gradient-to-b from-[#1B5E3F] to-[#2d7a55] text-white dark:from-emerald-500 dark:to-emerald-600 dark:text-[#0c1311]"
                       : "border border-[#d4ddd7] bg-[#f4f6f4] text-[#1B5E3F] dark:border-[#1e2b26] dark:bg-[#131d19] dark:text-[#f8fafc]"
                   }`}
                 >
@@ -690,7 +690,7 @@ export function AnalyticsDashboard({
                     <th className="px-3 py-2 text-right">Death SR</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-blue-50 dark:divide-blue-300/10">
+                <tbody className="divide-y divide-[#eaefea] dark:divide-white/[0.06]">
                   {playerLeaders.map((p) => {
                     const sr = (r: number, b: number) =>
                       b > 0 ? ((r / b) * 100).toFixed(1) : "—";
@@ -700,7 +700,7 @@ export function AnalyticsDashboard({
                           <p className="font-semibold text-[#111d18] dark:text-white">
                             {p.player}
                           </p>
-                          <p className="text-[10.5px] text-slate-500 dark:text-[#a7c4b5]/60">
+                          <p className="text-[10.5px] text-[#5a6d64] dark:text-[#a7c4b5]/60">
                             {p.team} • {p.innings} inn
                           </p>
                         </td>
@@ -716,7 +716,7 @@ export function AnalyticsDashboard({
                         <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#f8fafc]">
                           {p.fours}/{p.sixes}
                         </td>
-                        <td className="px-2 py-2.5 text-right font-mono text-[#1B5E3F] tabular-nums dark:text-blue-300">
+                        <td className="px-2 py-2.5 text-right font-mono text-[#1B5E3F] tabular-nums dark:text-[#34d399]">
                           {sr(p.ppRuns, p.ppBalls)}
                         </td>
                         <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#f8fafc]">
@@ -743,7 +743,7 @@ export function AnalyticsDashboard({
                     <th className="px-3 py-2 text-right">Maidens</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-blue-50 dark:divide-blue-300/10">
+                <tbody className="divide-y divide-[#eaefea] dark:divide-white/[0.06]">
                   {playerLeaders.map((p) => {
                     const overs = `${Math.floor(p.bowlBalls / 6)}.${p.bowlBalls % 6}`;
                     const econ =
@@ -758,7 +758,7 @@ export function AnalyticsDashboard({
                           <p className="font-semibold text-[#111d18] dark:text-white">
                             {p.player}
                           </p>
-                          <p className="text-[10.5px] text-slate-500 dark:text-[#a7c4b5]/60">
+                          <p className="text-[10.5px] text-[#5a6d64] dark:text-[#a7c4b5]/60">
                             {p.team}
                           </p>
                         </td>
@@ -800,14 +800,14 @@ export function AnalyticsDashboard({
             return (
               <div
                 key={v.venue}
-                className="sheen-card rounded-3xl border border-white/80 bg-white/84 p-5 shadow-sm backdrop-blur-xl dark:border-[#1e2b26] dark:bg-[#0b1834]/80"
+                className="sheen-card rounded-3xl border border-white/80 bg-white/84 p-5 shadow-sm backdrop-blur-xl dark:border-[#1e2b26] dark:bg-[#131d19]/88"
               >
                 <div className="mb-3 flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <h3 className="line-clamp-1 text-sm font-bold text-[#111d18] dark:text-white">
                       {v.venue}
                     </h3>
-                    <p className="text-[11px] text-slate-500 dark:text-[#a7c4b5]">
+                    <p className="text-[11px] text-[#5a6d64] dark:text-[#a7c4b5]">
                       {v.city || "Venue"} • {v.matches} match{v.matches === 1 ? "" : "es"}
                     </p>
                   </div>
@@ -816,7 +816,7 @@ export function AnalyticsDashboard({
 
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div className="rounded-xl bg-[#eaefea]/80 p-2 dark:bg-[#131d19]">
-                    <p className="text-[10px] text-slate-500 dark:text-[#a7c4b5]">
+                    <p className="text-[10px] text-[#5a6d64] dark:text-[#a7c4b5]">
                       Avg 1st
                     </p>
                     <p className="font-mono text-sm font-bold text-[#111d18] dark:text-white">
@@ -824,15 +824,15 @@ export function AnalyticsDashboard({
                     </p>
                   </div>
                   <div className="rounded-xl bg-[#eaefea]/80 p-2 dark:bg-[#131d19]">
-                    <p className="text-[10px] text-slate-500 dark:text-[#a7c4b5]">
+                    <p className="text-[10px] text-[#5a6d64] dark:text-[#a7c4b5]">
                       Avg 2nd
                     </p>
                     <p className="font-mono text-sm font-bold text-[#111d18] dark:text-white">
                       {v.avgSecondInnings}
                     </p>
                   </div>
-                  <div className="rounded-xl bg-[#1B5E3F]/8/80 p-2 dark:bg-[#1B5E3F]/12">
-                    <p className="text-[10px] text-[#c2410c] dark:text-[#34d399]">
+                  <div className="rounded-xl bg-[#1B5E3F]/8 p-2 dark:bg-[#1B5E3F]/12">
+                    <p className="text-[10px] text-[#B7791F] dark:text-[#fbbf24]">
                       Highest
                     </p>
                     <p className="font-mono text-sm font-bold text-[#ea580c] dark:text-[#34d399]">
@@ -844,7 +844,7 @@ export function AnalyticsDashboard({
                 {totalDecided > 0 && (
                   <div className="mt-3">
                     <div className="mb-1 flex justify-between text-[10.5px] font-semibold">
-                      <span className="text-[#1B5E3F] dark:text-blue-300">
+                      <span className="text-[#1B5E3F] dark:text-[#34d399]">
                         Bat 1st {batPct}%
                       </span>
                       <span className="text-[#ea580c] dark:text-[#34d399]">
