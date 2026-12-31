@@ -220,7 +220,12 @@ export async function GET(request: NextRequest) {
     );
     if (res.missing) return NextResponse.json({ missing: true, overs: [] });
 
-    const maxOver = format === "T20" || format === "IT20" ? 20 : 50;
+    const maxOver =
+      format === "T20" || format === "IT20"
+        ? 20
+        : format === "ODI" || format === "ODM"
+        ? 50
+        : Math.max(90, ...res.rows.map((r) => r.over_number || 0));
     const byOver = new Map(res.rows.map((r) => [r.over_number, r]));
     const overs = [];
     let ppBalls = 0;

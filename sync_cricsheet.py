@@ -177,6 +177,7 @@ def parse_match_json(match_id: str, league: str, payload: dict) -> tuple[dict, l
 
                 is_legal_for_team = (wides == 0 and noballs == 0)
                 is_ball_faced = (wides == 0)
+                is_non_boundary = bool(runs_obj.get("non_boundary"))
                 bowler_conceded = tot_r - byes - legbyes - penalty
 
                 total_runs += tot_r
@@ -188,9 +189,9 @@ def parse_match_json(match_id: str, league: str, payload: dict) -> tuple[dict, l
                 phase_stats[phase]["runs"] += tot_r
                 if tot_r == 0 and is_legal_for_team:
                     phase_stats[phase]["dots"] += 1
-                if bat_r == 4:
+                if not is_non_boundary and bat_r == 4:
                     phase_stats[phase]["fours"] += 1
-                if bat_r == 6:
+                if not is_non_boundary and bat_r == 6:
                     phase_stats[phase]["sixes"] += 1
 
                 b = ensure_batter(batter)
@@ -209,9 +210,9 @@ def parse_match_json(match_id: str, league: str, payload: dict) -> tuple[dict, l
                     b["mid_runs"] += bat_r
                 else:
                     b["death_runs"] += bat_r
-                if bat_r == 4:
+                if not is_non_boundary and bat_r == 4:
                     b["fours"] += 1
-                if bat_r == 6:
+                if not is_non_boundary and bat_r == 6:
                     b["sixes"] += 1
                 if bat_r == 0 and is_ball_faced:
                     b["dots"] += 1
@@ -230,10 +231,11 @@ def parse_match_json(match_id: str, league: str, payload: dict) -> tuple[dict, l
                         bw["dots"] += 1
 
                 for w in dlv.get("wickets") or []:
-                    total_wkts += 1
-                    phase_stats[phase]["wickets"] += 1
                     out_player = w.get("player_out") or batter
-                    kind = w.get("kind") or "out"
+                    kind = (w.get("kind") or "out").strip().lower()
+                    if kind not in ("retired hurt", "retired not out"):
+                        total_wkts += 1
+                        phase_stats[phase]["wickets"] += 1
                     fielders = [f.get("name") for f in (w.get("fielders") or []) if f.get("name")]
                     ob = ensure_batter(out_player)
                     ob["dismissal_kind"] = kind

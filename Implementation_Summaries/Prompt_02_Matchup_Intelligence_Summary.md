@@ -194,3 +194,17 @@ After pushing to GitHub and waiting for Vercel to finish deploying:
    - Click **Generate AI Brief** — confirm it shows either `Live AI` with a 3–4 sentence brief or an honest `Structured Fallback` notice (no crash or blank error).
    - Click **Ask AI** — confirm the slide-over drawer opens pre-filled with a matchup question.
 10. **Check Day/Night Modes & Mobile:** Toggle Day and Night mode and resize the browser window narrow (phone width) to verify tables scroll horizontally cleanly and text stays legible.
+
+---
+
+## Post-Audit Fixes Addendum (2026-12-31)
+
+Following the Independent Analytical Integrity Audit (full report in `Prompt_02_Audit_Report.md`), all P1/P2 defects and Dominance Score cliff issues were resolved and re-verified:
+
+- **Test bowling overs cap removed (`sync_cricsheet_deliveries.py`, `api/deliveries/route.ts`, `api/matchup-intelligence/route.ts`):** Backfilled all `655` existing matches; `cricsheet_bowler_overs` grew from `20,017` → **`28,845`** rows (`TEST`: `253,500` balls, `4,449` wickets, `max_ov = 210` — **exact parity** with `player_innings` and `matchups`).
+- **Stale `retired not out` cleared:** Re-synced the `16` matches containing `retired hurt` / `retired not out`; `Mohammed Shami` (`TEST`) now matches **`49 == 49`** across tables, and non-dismissal retirements no longer inflate `wickets_at_entry` or `after_collapse`.
+- **`non_boundary` all-run fours/sixes excluded** in delivery tables (`ODI 6479/1432`, `T20 10276/4923`, `TEST 15285/1386`).
+- **Dominance Score zero-dismissal ramp smoothed** (`0 → +12` over `0 → 36` balls instead of jumping `+12` at ball `24`).
+- **AI Brief context fixed** (`h2hDuel` only sent when formats match; `phases`, `entryBuckets`, and `wicketsAtEntry` added).
+- **Tab 3 `Low sample (<18b)` pill**, widened `mode=search` limit (`120 → 500`), and `console.error` logging for Gemini timeouts/OpenAI failures added.
+- **Re-verified:** `PY_COMPILE_EXIT=0`, `TSC_EXIT_CODE=0`, `BUILD_EXIT_CODE=0`. Status upgraded to **READY FOR DEPLOYMENT** (pending Git push & Vercel check).

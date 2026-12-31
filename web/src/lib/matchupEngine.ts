@@ -118,9 +118,7 @@ export function enrichMatchupRow(raw: {
   const wicketPenalty =
     dismissals > 0 && bpd !== null
       ? Math.max(-32, Math.min(18, ((bpd - parBpd) / parBpd) * 24))
-      : balls >= 24
-      ? 12
-      : 0;
+      : Math.min(12, Math.max(0, (balls / 36) * 12));
 
   const dominanceScore = clamp(50 + srDelta + dotDelta + wicketPenalty);
 

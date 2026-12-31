@@ -14,6 +14,10 @@ from dotenv import load_dotenv
 load_dotenv()
 
 CRICSHEET_BASE = "https://cricsheet.org/downloads"
+NON_DISMISSAL_RETIREMENTS = {
+    "retired hurt",
+    "retired not out",
+}
 NON_BOWLER_WICKETS = {
     "run out",
     "retired hurt",
@@ -137,7 +141,9 @@ def parse_match_deliveries(
                 is_noball = noballs > 0
                 is_legal_for_batter = not is_wide
                 is_legal_for_bowler = not is_wide and not is_noball
+                is_non_boundary = bool(runs_obj.get("non_boundary"))
                 bowler_conceded = total_runs - byes - legbyes - penalty
+                max_track_over = 20 if fmt in ("T20", "IT20") else (50 if fmt in ("ODI", "ODM") else 999)
 
                 # Record batter entry state on first ball seen
                 if batter not in batter_state:
@@ -161,10 +167,11 @@ def parse_match_deliveries(
                     bs["balls"] += 1
                     if bat_runs == 0:
                         bs["dots"] += 1
-                if bat_runs == 4:
-                    bs["fours"] += 1
-                elif bat_runs == 6:
-                    bs["sixes"] += 1
+                if not is_non_boundary:
+                    if bat_runs == 4:
+                        bs["fours"] += 1
+                    elif bat_runs == 6:
+                        bs["sixes"] += 1
 
                 # Matchup aggregation (batter x bowler x format)
                 mkey = (batter, bowler, fmt)
@@ -174,13 +181,14 @@ def parse_match_deliveries(
                     mu["balls"] += 1
                     if bat_runs == 0:
                         mu["dots"] += 1
-                if bat_runs == 4:
-                    mu["fours"] += 1
-                elif bat_runs == 6:
-                    mu["sixes"] += 1
+                if not is_non_boundary:
+                    if bat_runs == 4:
+                        mu["fours"] += 1
+                    elif bat_runs == 6:
+                        mu["sixes"] += 1
 
-                # Bowler over heatmap (only track overs 1..20 for T20, 1..50 for ODI, skip >50)
-                if over_1 <= (20 if fmt in ("T20", "IT20") else 50):
+                # Bowler over heatmap (T20: 1..20, ODI: 1..50, TEST: all overs)
+                if over_1 <= max_track_over:
                     bkey = (bowler, fmt, over_1)
                     bo = bowler_overs[bkey]
                     bo["runs"] += bowler_conceded
@@ -198,14 +206,15 @@ def parse_match_deliveries(
                 for w in dlv.get("wickets") or []:
                     kind = (w.get("kind") or "out").strip().lower()
                     out_player = (w.get("player_out") or batter).strip()
-                    total_wkts += 1
-                    recent_wkt_balls.append(legal_ball_idx)
+                    if kind not in NON_DISMISSAL_RETIREMENTS:
+                        total_wkts += 1
+                        recent_wkt_balls.append(legal_ball_idx)
                     if out_player in batter_state:
                         batter_state[out_player]["dismissal_kind"] = kind
                     if kind not in NON_BOWLER_WICKETS:
                         if out_player == batter:
                             mu["dismissals"] += 1
-                        if over_1 <= (20 if fmt in ("T20", "IT20") else 50):
+                        if over_1 <= max_track_over:
                             bowler_overs[(bowler, fmt, over_1)]["wickets"] += 1
 
         # Save entry-point rows for every batter who faced a ball or was dismissed

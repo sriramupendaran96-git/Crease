@@ -286,6 +286,7 @@ export async function callLlmFast(opts: {
         }
       } catch (err) {
         lastError = `Gemini [${model}] failed/timed out: ${String(err)}`;
+        console.error(`[Crease AI] ${lastError}`);
       }
     }
   }
@@ -321,8 +322,10 @@ export async function callLlmFast(opts: {
       }
       const errText = await resp.text();
       lastError = `OpenAI API error (${resp.status}): ${errText.slice(0, 200)}`;
+      console.error(`[Crease AI] ${lastError}`);
     } catch (err) {
       lastError = `OpenAI request failed: ${String(err)}`;
+      console.error(`[Crease AI] ${lastError}`);
     }
   }
 

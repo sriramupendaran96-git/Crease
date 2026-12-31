@@ -75,7 +75,7 @@ export async function GET(request: NextRequest) {
       .select(`${role},format,balls`)
       .ilike(role, `%${q}%`)
       .order("balls", { ascending: false })
-      .limit(120);
+      .limit(500);
 
     if (format !== "ALL") {
       req = req.eq("format", format);
@@ -450,7 +450,7 @@ export async function GET(request: NextRequest) {
           .select("format,over_number,balls,runs,wickets,spells")
           .eq("bowler", bowler)
           .order("over_number", { ascending: true })
-          .limit(150)
+          .limit(350)
       ),
     ]);
 
@@ -495,7 +495,7 @@ export async function GET(request: NextRequest) {
       : [
           { label: "Early (1–25)", lo: 1, hi: 25 },
           { label: "Middle (26–65)", lo: 26, hi: 65 },
-          { label: "Late (66+)", lo: 66, hi: 99 },
+          { label: "Late (66+)", lo: 66, hi: 999 },
         ];
 
     const bowlerPhases = ranges.map((pr) => {

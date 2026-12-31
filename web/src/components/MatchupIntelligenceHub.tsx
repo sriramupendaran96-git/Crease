@@ -598,16 +598,25 @@ export function MatchupIntelligenceHub({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           batter: data.batter,
-          bowler: bowler && h2h?.found ? bowler : undefined,
+          bowler:
+            bowler && h2h?.found && h2h.selected?.format === data.effectiveFormat
+              ? bowler
+              : undefined,
           format: data.effectiveFormat,
           context: {
             styleCoveragePct: data.styleCoveragePct,
             styleSplits: data.styleSplits,
             topThreats: data.nemesis.slice(0, 3),
             favorableTargets: data.favorable.slice(0, 3),
+            phases: data.situations.phases,
+            entryBuckets: data.situations.entryBuckets,
+            wicketsAtEntry: data.situations.wicketsAtEntry,
             collapse: data.situations.collapse,
             normal: data.situations.normal,
-            h2hDuel: h2h?.found ? h2h.selected : null,
+            h2hDuel:
+              h2h?.found && h2h.selected?.format === data.effectiveFormat
+                ? h2h.selected
+                : null,
           },
         }),
       });
@@ -1616,8 +1625,15 @@ export function MatchupIntelligenceHub({
                       key={metric.label}
                       className="rounded-2xl border border-[#D3DCE8] bg-white/88 p-5 backdrop-blur-md dark:border-white/10 dark:bg-[#11182C]/86"
                     >
-                      <div className="mb-3 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
-                        {metric.label} (Classified Only)
+                      <div className="mb-3 flex items-center justify-between gap-2">
+                        <div className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
+                          {metric.label} (Classified Only)
+                        </div>
+                        {(activePace.balls < 18 || activeSpin.balls < 18) && (
+                          <span className="rounded-full border border-[#D97706]/35 bg-[#D97706]/10 px-2 py-0.5 font-mono text-[9px] font-semibold text-[#B45309] dark:border-amber-400/35 dark:bg-amber-400/12 dark:text-[#FBBF24]">
+                            Low sample (&lt;18b)
+                          </span>
+                        )}
                       </div>
                       <div className="space-y-3">
                         <div>

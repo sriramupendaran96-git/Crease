@@ -660,6 +660,24 @@ STEP 50: MODULE 02 — MATCHUP INTELLIGENCE ENGINE (/matchups)
   990/1,129 bowlers honestly kept as Unknown).
 - Saved standalone summary to Implementation_Summaries/Prompt_02_Matchup_Intelligence_Summary.md.
 
+STEP 51: PROMPT 02 AUDIT FIXES — TEST OVERS BACKFILL, RETIREMENT PARITY & SMOOTH DOMINANCE RAMP
+- Removed Test 50-over cap in sync_cricsheet_deliveries.py and api/deliveries/route.ts;
+  widened bowlerOvers limit (150 -> 350), Test Late ceiling (99 -> 999), and mode=search
+  limit (120 -> 500) in api/matchup-intelligence/route.ts.
+- Excluded retired hurt / retired not out from total_wkts, recent_wkt_balls, and phase_stats
+  wickets; added runs.non_boundary check for all-run 4s/6s in both Python ingestion scripts.
+- Re-ran sync_cricsheet_deliveries.py (655/655 matches; bowler_overs 20,017 -> 28,845 rows)
+  and re-synced 16 retirement matches into cricsheet_matches / cricsheet_player_innings.
+- Verified exact live parity across ALL 3 formats (TEST: 253,500 bowl balls & 4,449 wkts,
+  max_ov=210; Mohammed Shami TEST: 49 == 49; total matches unchanged at 655).
+- Smoothed zero-dismissal Dominance Score cliff in matchupEngine.ts to a 0->+12 linear ramp
+  over 0->36 balls; fixed cross-format h2hDuel AI context bug & added situation context +
+  Tab 3 Low sample (<18b) pill in MatchupIntelligenceHub.tsx; added timeout/OpenAI error
+  logging in sqlSafety.ts.
+- Verified PY_COMPILE_EXIT=0, TSC_EXIT_CODE=0, BUILD_EXIT_CODE=0.
+- Saved full audit & fix report to Prompt_02_Audit_Report.md (workspace root) and updated
+  Implementation_Summaries/Prompt_02_Matchup_Intelligence_Summary.md.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
