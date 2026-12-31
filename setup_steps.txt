@@ -436,6 +436,21 @@ STEP 32: SUBTLE CRICKET SVG BACKDROP & ANIMATED RUN-RATE TELEMETRY CHART
     wicket markers, and subtle Powerplay/Death shaded zones.
 - Mounted RunRateTelemetryChart directly on the landing page (web/src/app/page.tsx).
 
+STEP 33: PITCHLINE FULL DESIGN SYSTEM ADOPTION (FROM pitchline-source_(2).zip)
+- Extracted Pitchline reference archive and copied 3 real cricket photographs into
+  web/public/pitchline/ (aerial-day.jpg, stadium-night.jpg, leather-ball.jpg).
+- Switched typography in layout.tsx to Bricolage Grotesque (display), Plus Jakarta Sans
+  (body), and JetBrains Mono (tabular numerals).
+- Replaced backdrop with PitchlineBackdrop.tsx (dual day/night photographic cricket oval
+  + contrast veil + dotted pitch grain + oval/grandstand/floodlight/stitched-seam SVG).
+- Applied Pitchline palette globally across globals.css, AppNavbar, LiveTelemetryBar,
+  TacticalHero (with semi-circle Win Probability SVG arc & leather-ball watermark),
+  RunRateTelemetryChart, AnalyticsShowcase, and all secondary dashboard components:
+  - Light: #f4f6f4 outfield stripes, white/88 frosted cards, #D4DDD7 border, #1B5E3F turf.
+  - Dark: #0c1311 pine-obsidian, #131d19/88 cards, #34d399 emerald, #B83232 crimson, #B7791F gold.
+- Added Pitchline SVG keyframes (animate-draw-path, animate-pop-point, animate-rise-bar,
+  animate-ripple-ring, animate-score-flash).
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

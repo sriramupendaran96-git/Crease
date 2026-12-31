@@ -100,7 +100,7 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
       type="button"
       onClick={() => onSelect(match)}
       style={{ animationDelay: `${Math.min(index * 24, 200)}ms` }}
-      className="glass glass-hover sheen-card animate-card-in group flex w-full flex-col rounded-[18px] p-4 text-left hover:-translate-y-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#ff6a00]"
+      className="glass glass-hover sheen-card animate-card-in group flex w-full flex-col rounded-[18px] p-4 text-left hover:-translate-y-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#1B5E3F]"
     >
       {/* Meta Header */}
       <div className="mb-3 flex items-center justify-between gap-2">
@@ -116,14 +116,14 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
         <span
           className={`inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em] ${
             live
-              ? "border-[#ff6a00]/40 bg-[var(--accent-soft)] text-[#ff6a00]"
+              ? "border-[#1B5E3F]/40 bg-[var(--accent-soft)] text-[#1B5E3F]"
               : finished
                 ? "border-[var(--card-border)] bg-[var(--card)] text-[var(--text-muted)]"
                 : "border-[var(--card-border)] bg-transparent text-[var(--text-faint)]"
           }`}
         >
           {live && (
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#ff6a00]" />
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#1B5E3F]" />
           )}
           {match.status === "NS" ? "Upcoming" : match.status || "Scheduled"}
         </span>
@@ -150,7 +150,7 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
                   {match.localteam_name || match.localteam_code || "Home"}
                 </span>
                 {winnerSide === "home" && (
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff6a00]" />
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#1B5E3F]" />
                 )}
               </p>
               <p className="font-mono text-[10px] tracking-[0.08em] text-[var(--text-faint)]">
@@ -161,7 +161,7 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
           <div className="text-right tabular-nums">
             <p
               className={`font-mono text-[16px] font-semibold leading-tight ${
-                winnerSide === "home" ? "text-[#ff6a00]" : "text-[var(--text)]"
+                winnerSide === "home" ? "text-[#1B5E3F]" : "text-[var(--text)]"
               }`}
             >
               {formatScore(localRun)}
@@ -195,7 +195,7 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
                   {match.visitorteam_name || match.visitorteam_code || "Away"}
                 </span>
                 {winnerSide === "away" && (
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff6a00]" />
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#1B5E3F]" />
                 )}
               </p>
               <p className="font-mono text-[10px] tracking-[0.08em] text-[var(--text-faint)]">
@@ -206,7 +206,7 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
           <div className="text-right tabular-nums">
             <p
               className={`font-mono text-[16px] font-semibold leading-tight ${
-                winnerSide === "away" ? "text-[#ff6a00]" : "text-[var(--text)]"
+                winnerSide === "away" ? "text-[#1B5E3F]" : "text-[var(--text)]"
               }`}
             >
               {formatScore(visitorRun)}
@@ -228,7 +228,7 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
           </p>
         ) : (
           <p className="flex items-center gap-1.5 font-mono text-[11px] text-[var(--text-muted)]">
-            <Calendar className="h-3 w-3 text-[#ff6a00]" />
+            <Calendar className="h-3 w-3 text-[#1B5E3F]" />
             {formatDate(match.starting_at)}
           </p>
         )}
@@ -241,7 +241,7 @@ export function MatchCard({ match, index = 0, onSelect }: MatchCardProps) {
                 "Venue TBD"}
             </span>
           </span>
-          <span className="shrink-0 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)] transition group-hover:text-[#ff6a00]">
+          <span className="shrink-0 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)] transition group-hover:text-[#1B5E3F]">
             {hasScorecard ? "Scorecard →" : "Details →"}
           </span>
         </div>

@@ -160,16 +160,16 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
 
   if (missing) {
     return (
-      <div className="rounded-[16px] border border-[#ff6a00]/35 bg-[#ff6a00]/8 p-6">
+      <div className="rounded-[16px] border border-[#1B5E3F]/35 bg-[#1B5E3F]/8 p-6">
         <div className="flex items-start gap-3">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#ff8c42]" />
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#34d399]" />
           <div>
             <h3 className="text-[15px] font-semibold text-[var(--text)]">
               Delivery-level tables not activated in Supabase yet
             </h3>
             <p className="mt-1 text-[13px] text-[var(--text-muted)]">
-              Run <code className="rounded bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[11px] text-[#ff8c42]">delivery_analytics_schema.sql</code> in Supabase SQL Editor, then run{" "}
-              <code className="rounded bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[11px] text-[#ff8c42]">.\.venv\Scripts\python.exe sync_cricsheet_deliveries.py</code>{" "}
+              Run <code className="rounded bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[11px] text-[#34d399]">delivery_analytics_schema.sql</code> in Supabase SQL Editor, then run{" "}
+              <code className="rounded bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[11px] text-[#34d399]">.\.venv\Scripts\python.exe sync_cricsheet_deliveries.py</code>{" "}
               to unlock Individual Matchup Matrix, Entry-Point Analysis, and the Bowling Over-Distribution Heatmap.
             </p>
           </div>
@@ -223,7 +223,7 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
                 onChange={(e) => setBatterQuery(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && loadMatchups(batterQuery)}
                 placeholder="Exact Cricsheet batter name (e.g. V Kohli, RG Sharma, SA Yadav)"
-                className="w-full rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] py-2 pl-9 pr-3 text-[12.5px] outline-none focus:border-[#ff6a00]"
+                className="w-full rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] py-2 pl-9 pr-3 text-[12.5px] outline-none focus:border-[#1B5E3F]"
               />
             </div>
             <input
@@ -231,12 +231,12 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
               value={bowlerFilter}
               onChange={(e) => setBowlerFilter(e.target.value)}
               placeholder="Filter bowler..."
-              className="rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] outline-none focus:border-[#ff6a00] sm:w-52"
+              className="rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] outline-none focus:border-[#1B5E3F] sm:w-52"
             />
             <button
               type="button"
               onClick={() => loadMatchups(batterQuery)}
-              className="rounded-[10px] bg-gradient-to-r from-[#ff6a00] to-[#ff8c42] px-4 py-2 text-[12px] font-medium text-white"
+              className="rounded-[10px] bg-gradient-to-r from-[#1B5E3F] to-[#2d7a55] px-4 py-2 text-[12px] font-medium text-white"
             >
               Load Matrix
             </button>
@@ -252,7 +252,7 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
                     setBatterQuery(name);
                     loadMatchups(name);
                   }}
-                  className="rounded-full border border-[var(--card-border)] bg-[var(--bg)]/60 px-2.5 py-1 text-[11px] text-[var(--text-muted)] transition hover:border-[#ff6a00]/50 hover:text-[var(--text)]"
+                  className="rounded-full border border-[var(--card-border)] bg-[var(--bg)]/60 px-2.5 py-1 text-[11px] text-[var(--text-muted)] transition hover:border-[#1B5E3F]/50 hover:text-[var(--text)]"
                 >
                   {name}
                 </button>
@@ -293,7 +293,7 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
                       </td>
                       <td
                         className={`pl-2 py-2 text-right font-semibold tabular-nums ${
-                          m.dismissals > 0 ? "text-[#ef4444]" : "text-[var(--text-faint)]"
+                          m.dismissals > 0 ? "text-[#B83232]" : "text-[var(--text-faint)]"
                         }`}
                       >
                         {m.dismissals}
@@ -321,12 +321,12 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
               onChange={(e) => setEntryPlayer(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && loadEntry(entryPlayer)}
               placeholder="Leave blank for all batters, or enter name (e.g. V Kohli)"
-              className="flex-1 rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] outline-none focus:border-[#ff6a00]"
+              className="flex-1 rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] outline-none focus:border-[#1B5E3F]"
             />
             <button
               type="button"
               onClick={() => loadEntry(entryPlayer)}
-              className="rounded-[10px] bg-gradient-to-r from-[#ff6a00] to-[#ff8c42] px-4 py-2 text-[12px] font-medium text-white"
+              className="rounded-[10px] bg-gradient-to-r from-[#1B5E3F] to-[#2d7a55] px-4 py-2 text-[12px] font-medium text-white"
             >
               Analyze Entry Points
             </button>
@@ -344,7 +344,7 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
                     key={b.bucket}
                     className="rounded-[14px] border border-[var(--card-border)] bg-[var(--bg)]/60 p-4"
                   >
-                    <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#ff8c42]">
+                    <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#34d399]">
                       Overs {b.bucket}
                     </div>
                     <div className="mt-1 text-[22px] font-semibold tabular-nums">
@@ -359,8 +359,8 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
               </div>
 
               {collapse && collapse.inns > 0 && (
-                <div className="rounded-[12px] border border-[#ef4444]/30 bg-[#ef4444]/8 p-4 text-[13px]">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#ef4444]">
+                <div className="rounded-[12px] border border-[#B83232]/30 bg-[#B83232]/8 p-4 text-[13px]">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#B83232]">
                     After Collapse (≥2 wickets in prior 18 balls)
                   </span>
                   <div className="mt-1 font-medium">
@@ -384,12 +384,12 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
               onChange={(e) => setBowlerQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && loadHeatmap(bowlerQuery)}
               placeholder="Bowler name (e.g. JJ Bumrah, RA Jadeja, MA Starc)"
-              className="flex-1 rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] outline-none focus:border-[#ff6a00]"
+              className="flex-1 rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] outline-none focus:border-[#1B5E3F]"
             />
             <button
               type="button"
               onClick={() => loadHeatmap(bowlerQuery)}
-              className="rounded-[10px] bg-gradient-to-r from-[#ff6a00] to-[#ff8c42] px-4 py-2 text-[12px] font-medium text-white"
+              className="rounded-[10px] bg-gradient-to-r from-[#1B5E3F] to-[#2d7a55] px-4 py-2 text-[12px] font-medium text-white"
             >
               Load Heatmap
             </button>
@@ -405,7 +405,7 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
                     setBowlerQuery(name);
                     loadHeatmap(name);
                   }}
-                  className="rounded-full border border-[var(--card-border)] bg-[var(--bg)]/60 px-2.5 py-1 text-[11px] text-[var(--text-muted)] transition hover:border-[#ff6a00]/50 hover:text-[var(--text)]"
+                  className="rounded-full border border-[var(--card-border)] bg-[var(--bg)]/60 px-2.5 py-1 text-[11px] text-[var(--text-muted)] transition hover:border-[#1B5E3F]/50 hover:text-[var(--text)]"
                 >
                   {name}
                 </button>
@@ -424,7 +424,7 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
                   {bowlerQuery} ({format})
                 </span>
                 {bowlerRole && (
-                  <span className="rounded-[8px] border border-[#ff6a00]/35 bg-[#ff6a00]/12 px-2.5 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#ff8c42]">
+                  <span className="rounded-[8px] border border-[#1B5E3F]/35 bg-[#1B5E3F]/12 px-2.5 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#34d399]">
                     {bowlerRole}
                   </span>
                 )}

@@ -179,8 +179,8 @@ export function Scoreboard({ initialMatches, initialError, heroContent }: Scoreb
           <section className="glass sheen-card mb-5 rounded-[20px] p-5 sm:p-6">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <div className="mb-2 inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#ff6a00]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#ff6a00]" />
+                <div className="mb-2 inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#1B5E3F]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1B5E3F]" />
                   {isLiveMatch(spotlightMatch.status)
                     ? "Featured Live"
                     : "Match Spotlight"}{" "}
@@ -258,7 +258,7 @@ export function Scoreboard({ initialMatches, initialError, heroContent }: Scoreb
                 type="button"
                 onClick={() => setActiveTab(card.key)}
                 className={`glass rounded-[16px] p-4 text-left transition ${
-                  active ? "border-[#ff6a00]/60 bg-[var(--accent-soft)]" : "glass-hover"
+                  active ? "border-[#1B5E3F]/60 bg-[var(--accent-soft)]" : "glass-hover"
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -266,7 +266,7 @@ export function Scoreboard({ initialMatches, initialError, heroContent }: Scoreb
                     {card.label}
                   </p>
                   {card.accent && card.value > 0 && (
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-[#ff6a00]" />
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-[#1B5E3F]" />
                   )}
                 </div>
                 <p className="mt-1.5 font-mono text-[26px] font-semibold leading-none tracking-[-0.03em] text-[var(--text)] tabular-nums">
@@ -279,8 +279,8 @@ export function Scoreboard({ initialMatches, initialError, heroContent }: Scoreb
 
         {/* Error Notice */}
         {error && (
-          <div className="mb-5 flex items-start gap-3 rounded-[14px] border border-[#ff6a00]/30 bg-[var(--accent-soft)] p-4 text-[13px] text-[var(--text)]">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#ff6a00]" />
+          <div className="mb-5 flex items-start gap-3 rounded-[14px] border border-[#1B5E3F]/30 bg-[var(--accent-soft)] p-4 text-[13px] text-[var(--text)]">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#1B5E3F]" />
             <div>
               <p className="font-semibold">Unable to load live matches right now</p>
               <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">{error}</p>
@@ -366,7 +366,7 @@ export function Scoreboard({ initialMatches, initialError, heroContent }: Scoreb
                 onClick={() => setLeagueFilter(league)}
                 className={`rounded-[8px] border px-2.5 py-1 font-mono text-[10.5px] font-medium transition ${
                   selected
-                    ? "border-[#ff6a00]/50 bg-[var(--accent-soft)] text-[#ff6a00]"
+                    ? "border-[#1B5E3F]/50 bg-[var(--accent-soft)] text-[#1B5E3F]"
                     : "border-[var(--card-border)] bg-transparent text-[var(--text-muted)] hover:border-[var(--card-border-hover)] hover:text-[var(--text)]"
                 }`}
               >

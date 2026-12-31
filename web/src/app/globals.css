@@ -3,113 +3,123 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
-  --bg: #f4f4f5;
-  --bg-soft: #ffffff;
-  --bg-elev: #e4e4e7;
+  --bg: #f4f6f4;
+  --bg-soft: #eef2ee;
+  --bg-elev: #e3eae5;
   --card: rgba(255, 255, 255, 0.88);
   --card-solid: #ffffff;
-  --card-hover: #f4f4f5;
-  --card-border: #e4e4e7;
-  --card-border-hover: rgba(16, 185, 129, 0.45);
-  --text: #09090b;
-  --text-muted: #52525b;
-  --text-faint: #71717a;
-  --accent: #10b981;
-  --accent-2: #34d399;
-  --accent-soft: rgba(16, 185, 129, 0.12);
-  --amber: #f59e0b;
-  --danger: #f43f5e;
-  --grid: rgba(9, 9, 11, 0.04);
-  --code-bg: #f4f4f5;
-  --success: #10b981;
-  --live: #f43f5e;
+  --card-hover: #eaefea;
+  --card-border: #d4ddd7;
+  --card-border-hover: rgba(27, 94, 63, 0.45);
+  --text: #111d18;
+  --text-muted: #4f6159;
+  --text-faint: #5a6d64;
+  --accent: #1b5e3f;
+  --accent-2: #2d7a55;
+  --accent-soft: rgba(27, 94, 63, 0.1);
+  --amber: #b7791f;
+  --danger: #b83232;
+  --code-bg: #eef2ee;
+  --success: #1b5e3f;
+  --live: #b83232;
 }
 
 .dark {
-  --bg: #09090b;
-  --bg-soft: #111114;
-  --bg-elev: #18181b;
-  --card: rgba(24, 24, 27, 0.72);
-  --card-solid: #18181b;
-  --card-hover: #27272a;
-  --card-border: #27272a;
-  --card-border-hover: rgba(52, 211, 153, 0.45);
-  --text: #f4f4f5;
-  --text-muted: #a1a1aa;
-  --text-faint: #71717a;
-  --accent: #10b981;
-  --accent-2: #34d399;
-  --accent-soft: rgba(16, 185, 129, 0.12);
+  --bg: #0c1311;
+  --bg-soft: #0a100e;
+  --bg-elev: #18231f;
+  --card: rgba(19, 29, 25, 0.88);
+  --card-solid: #131d19;
+  --card-hover: #1e2b26;
+  --card-border: rgba(255, 255, 255, 0.1);
+  --card-border-hover: rgba(52, 211, 153, 0.42);
+  --text: #ecfdf5;
+  --text-muted: rgba(209, 250, 229, 0.65);
+  --text-faint: rgba(209, 250, 229, 0.5);
+  --accent: #34d399;
+  --accent-2: #10b981;
+  --accent-soft: rgba(52, 211, 153, 0.12);
   --amber: #fbbf24;
   --danger: #fb7185;
-  --grid: rgba(161, 161, 170, 0.045);
-  --code-bg: #18181b;
+  --code-bg: #18231f;
   --success: #34d399;
-  --live: #f43f5e;
+  --live: #fb7185;
 }
 
 html {
+  font-family: var(--font-sans);
   scroll-behavior: smooth;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  text-wrap: balance;
 }
 
 body {
   min-height: 100vh;
   background-color: var(--bg);
   color: var(--text);
-  letter-spacing: -0.011em;
   overflow-x: hidden;
-  transition: background-color 220ms ease, color 220ms ease;
+  transition: background-color 280ms ease, color 280ms ease;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tactical Telemetry 32px grid + subtle emerald stadium apex glow */
-.grid-backdrop {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -3;
-  background-color: var(--bg);
+/* Pitchline pure-CSS outfield mowing stripes & floodlight vignette */
+.cricket-motif-canvas {
+  background-color: #f4f6f4;
   background-image:
-    radial-gradient(ellipse 75% 42% at 50% -12%, rgba(16, 185, 129, 0.12), transparent 68%),
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 100% 100%, 32px 32px, 32px 32px;
+    radial-gradient(ellipse 80% 45% at 50% -6%, rgba(27, 94, 63, 0.085), transparent 72%),
+    radial-gradient(ellipse 65% 40% at 50% 108%, rgba(183, 121, 31, 0.055), transparent 70%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(27, 94, 63, 0.022) 0px,
+      rgba(27, 94, 63, 0.022) 48px,
+      transparent 48px,
+      transparent 96px
+    );
 }
 
-.stadium-watermark {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -2;
-  background-image: url("/stadium-day.jpg");
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
-  opacity: 0.04;
-  filter: grayscale(1) contrast(1.08);
-  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, transparent 55%);
+.dark .cricket-motif-canvas {
+  background-color: #0c1311;
+  background-image:
+    radial-gradient(ellipse 75% 42% at 18% -4%, rgba(167, 243, 208, 0.065), transparent 68%),
+    radial-gradient(ellipse 75% 42% at 82% -4%, rgba(167, 243, 208, 0.065), transparent 68%),
+    radial-gradient(ellipse 60% 35% at 50% 104%, rgba(27, 94, 63, 0.12), transparent 70%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(167, 243, 208, 0.018) 0px,
+      rgba(167, 243, 208, 0.018) 52px,
+      transparent 52px,
+      transparent 104px
+    );
 }
 
-.dark .stadium-watermark {
-  background-image: url("/stadium-night.jpg");
-  opacity: 0.1;
-  filter: grayscale(0.8) contrast(1.12);
+.cricket-pitch-grain {
+  background-image: radial-gradient(rgba(27, 94, 63, 0.09) 0.75px, transparent 0.75px);
+  background-size: 20px 20px;
+}
+
+.dark .cricket-pitch-grain {
+  background-image: radial-gradient(rgba(167, 243, 208, 0.065) 0.75px, transparent 0.75px);
+  background-size: 22px 22px;
 }
 
 .glass {
   background: var(--card);
   border: 1px solid var(--card-border);
-  backdrop-filter: blur(18px) saturate(1.15);
-  -webkit-backdrop-filter: blur(18px) saturate(1.15);
-  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: border-color 180ms ease, background-color 180ms ease;
 }
 
 .glass-hover:hover {
@@ -126,27 +136,68 @@ body {
 }
 
 .key-pill-active {
-  border-color: rgba(16, 185, 129, 0.55) !important;
-  box-shadow: 0 4px 16px -6px rgba(16, 185, 129, 0.45);
+  border-color: var(--accent) !important;
+  box-shadow: 0 4px 14px -6px rgba(27, 94, 63, 0.45);
 }
 
-@keyframes ticker-scroll {
+/* Pitchline SVG animations */
+@keyframes drawPath {
+  from {
+    stroke-dashoffset: var(--path-length, 1600);
+    opacity: 0.25;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes popPoint {
   0% {
-    transform: translateX(0%);
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.18);
+    opacity: 1;
   }
   100% {
-    transform: translateX(-50%);
+    transform: scale(1);
+    opacity: 1;
   }
 }
 
-.ticker-track {
-  display: flex;
-  width: max-content;
-  animation: ticker-scroll 48s linear infinite;
+@keyframes riseBar {
+  from {
+    transform: scaleY(0);
+    opacity: 0.3;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
 }
 
-.ticker-wrap:hover .ticker-track {
-  animation-play-state: paused;
+@keyframes rippleRing {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes scoreFlash {
+  0% {
+    opacity: 0.65;
+    transform: translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes seam-drift {
@@ -158,83 +209,75 @@ body {
   }
 }
 
+.animate-draw-path,
+.animate-draw-line {
+  stroke-dasharray: 1600;
+  stroke-dashoffset: 0;
+  animation: drawPath 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-pop-point {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: popPoint 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-rise-bar,
+.animate-bar-grow {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: riseBar 550ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-ripple-ring,
+.animate-pulse-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rippleRing 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-score-flash {
+  animation: scoreFlash 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 .animate-seam-drift {
   animation: seam-drift 18s linear infinite;
 }
 
-.animate-seam-drift-slow {
-  animation: seam-drift 28s linear infinite reverse;
-}
-
-@keyframes draw-line {
-  from {
-    stroke-dashoffset: 1600;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.animate-draw-line {
-  stroke-dasharray: 1600;
-  stroke-dashoffset: 0;
-  animation: draw-line 1.25s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes bar-grow {
-  from {
-    transform: scaleY(0);
-    opacity: 0.35;
-  }
-  to {
-    transform: scaleY(1);
-    opacity: 1;
-  }
-}
-
-.animate-bar-grow {
-  transform-origin: bottom;
-  animation: bar-grow 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes pulse-halo {
-  0% {
-    transform: scale(1);
-    opacity: 0.65;
-  }
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-}
-
-.animate-pulse-halo {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: pulse-halo 2.2s ease-out infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .animate-seam-drift,
-  .animate-seam-drift-slow,
+  .animate-draw-path,
   .animate-draw-line,
+  .animate-pop-point,
+  .animate-rise-bar,
   .animate-bar-grow,
+  .animate-ripple-ring,
   .animate-pulse-halo,
-  .ticker-track {
+  .animate-score-flash,
+  .animate-seam-drift {
     animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
   }
 }
 
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--card-border);
-  border-radius: 999px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(27, 94, 63, 0.22);
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(167, 243, 208, 0.18);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(27, 94, 63, 0.4);
 }

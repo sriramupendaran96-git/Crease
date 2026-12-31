@@ -1,25 +1,33 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { TelemetryProvider } from "@/components/TelemetryProvider";
 import { LiveTelemetryBar } from "@/components/LiveTelemetryBar";
 import { CommandPalette } from "@/components/CommandPalette";
-import { CricketBackdrop } from "@/components/CricketBackdrop";
+import { PitchlineBackdrop } from "@/components/PitchlineBackdrop";
 
-const inter = Inter({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["500", "600", "700"],
+  variable: "--font-bricolage",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-jetbrains-mono",
 });
 
 export const metadata: Metadata = {
-  title: "CREASE. — Beyond scores. Read the game.",
+  title: "Pitchline · CREASE — Interactive Cricket Analytics",
   description:
-    "Modern Cricket Intelligence & Tactical Telemetry platform powered by live scores and ball-by-ball analytics.",
+    "Interactive cricket analytics workspace with live score updates, animated run-rate charts, dynamic SVG wagon wheel and pitch maps, and player intelligence.",
 };
 
 const themeInitScript = `
@@ -43,21 +51,21 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} dark`}
+      className={`${bricolage.variable} ${jakarta.variable} ${jetbrainsMono.variable} dark`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="relative font-sans antialiased selection:bg-emerald-500 selection:text-zinc-950">
-        <div aria-hidden="true" className="grid-backdrop" />
-        <div aria-hidden="true" className="stadium-watermark" />
-        <CricketBackdrop />
-        <TelemetryProvider>
-          <LiveTelemetryBar />
-          {children}
-          <CommandPalette />
-        </TelemetryProvider>
+      <body className="cricket-motif-canvas relative font-sans antialiased selection:bg-[#1B5E3F]/20 selection:text-[#123E2A] dark:selection:bg-emerald-500/25 dark:selection:text-emerald-100">
+        <PitchlineBackdrop />
+        <div className="relative z-10">
+          <TelemetryProvider>
+            <LiveTelemetryBar />
+            {children}
+            <CommandPalette />
+          </TelemetryProvider>
+        </div>
       </body>
     </html>
   );

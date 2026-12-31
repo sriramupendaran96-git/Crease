@@ -37,8 +37,8 @@ function normalizeTriplet(dotPct: number, rotationPct: number, boundaryPct: numb
 }
 
 const TIER_STYLES: Record<string, string> = {
-  established: "border-[#16a34a]/35 bg-[#16a34a]/10 text-[#16a34a]",
-  moderate: "border-[#ff6a00]/35 bg-[#ff6a00]/10 text-[#ff8c42]",
+  established: "border-[#1B5E3F]/35 bg-[#1B5E3F]/10 text-[#1B5E3F]",
+  moderate: "border-[#1B5E3F]/35 bg-[#1B5E3F]/10 text-[#34d399]",
   emerging: "border-[#38bdf8]/35 bg-[#38bdf8]/10 text-[#38bdf8]",
 };
 
@@ -81,12 +81,12 @@ export function MicroFormSparkline({ runs }: { runs: number[] }) {
       <path
         d={d}
         fill="none"
-        stroke="#ff6a00"
+        stroke="#1B5E3F"
         strokeWidth="1.75"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx={last.x} cy={last.y} r="2.5" fill="#ff8c42" />
+      <circle cx={last.x} cy={last.y} r="2.5" fill="#34d399" />
     </svg>
   );
 }
@@ -150,7 +150,7 @@ export function IntentPhaseBar({
 
               {/* Uniform 100%-scaled stacked intent bar */}
               <div
-                className="flex h-[12px] w-full overflow-hidden rounded-full bg-[#232633]/80"
+                className="flex h-[12px] w-full overflow-hidden rounded-full bg-[#1e2b26]/80"
                 title={`Dots ${phase.dotPct.toFixed(1)}% · Rotation ${phase.rotationPct.toFixed(1)}% · Attack/Boundary ${phase.boundaryPct.toFixed(1)}%`}
               >
                 <div
@@ -162,7 +162,7 @@ export function IntentPhaseBar({
                   style={{ width: `${rot}%` }}
                 />
                 <div
-                  className="h-full bg-gradient-to-r from-[#ff6a00] to-[#ff8c42] transition-[width] duration-300"
+                  className="h-full bg-gradient-to-r from-[#1B5E3F] to-[#2d7a55] transition-[width] duration-300"
                   style={{ width: `${bnd}%` }}
                 />
               </div>
@@ -188,7 +188,7 @@ export function IntentPhaseBar({
             Rotation
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#ff6a00]" />
+            <span className="h-2 w-2 rounded-full bg-[#1B5E3F]" />
             Attack
           </span>
         </div>
