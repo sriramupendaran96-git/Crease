@@ -9,47 +9,47 @@
 }
 
 :root {
-  --bg: #faf8f4;
-  --bg-soft: #f3efe7;
-  --bg-elev: #ebe4d8;
-  --card: rgba(255, 253, 249, 0.9);
-  --card-solid: #fffdf9;
-  --card-hover: #f4efe6;
-  --card-border: #dfd6c7;
-  --card-border-hover: rgba(180, 83, 9, 0.48);
-  --text: #1c1917;
-  --text-muted: #57534e;
-  --text-faint: #78716c;
-  --accent: #b45309;
-  --accent-2: #d97706;
-  --accent-soft: rgba(180, 83, 9, 0.1);
-  --amber: #b45309;
-  --danger: #dc2626;
-  --code-bg: #f3efe7;
-  --success: #0f766e;
-  --live: #dc2626;
+  --bg: #f4f7fb;
+  --bg-soft: #ebf0f7;
+  --bg-elev: #dfe7f2;
+  --card: rgba(255, 255, 255, 0.9);
+  --card-solid: #ffffff;
+  --card-hover: #ebf2fa;
+  --card-border: #d3dce8;
+  --card-border-hover: rgba(14, 116, 144, 0.5);
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-faint: #64748b;
+  --accent: #0e7490;
+  --accent-2: #0891b2;
+  --accent-soft: rgba(14, 116, 144, 0.1);
+  --amber: #d97706;
+  --danger: #e11d48;
+  --code-bg: #ebf0f7;
+  --success: #0e7490;
+  --live: #e11d48;
 }
 
 .dark {
-  --bg: #0f1115;
-  --bg-soft: #0b0d11;
-  --bg-elev: #1c2029;
-  --card: rgba(22, 25, 32, 0.88);
-  --card-solid: #161920;
-  --card-hover: #1e232d;
-  --card-border: rgba(229, 224, 214, 0.12);
-  --card-border-hover: rgba(245, 158, 11, 0.48);
-  --text: #faf7f2;
-  --text-muted: rgba(245, 238, 226, 0.68);
-  --text-faint: rgba(235, 224, 206, 0.5);
-  --accent: #f59e0b;
-  --accent-2: #fbbf24;
-  --accent-soft: rgba(245, 158, 11, 0.14);
+  --bg: #0a0f1e;
+  --bg-soft: #070b16;
+  --bg-elev: #18223d;
+  --card: rgba(17, 24, 44, 0.88);
+  --card-solid: #11182c;
+  --card-hover: #18223d;
+  --card-border: rgba(148, 163, 184, 0.16);
+  --card-border-hover: rgba(34, 211, 238, 0.5);
+  --text: #f0f9ff;
+  --text-muted: rgba(224, 242, 254, 0.68);
+  --text-faint: rgba(186, 230, 253, 0.5);
+  --accent: #22d3ee;
+  --accent-2: #06b6d4;
+  --accent-soft: rgba(34, 211, 238, 0.14);
   --amber: #fbbf24;
-  --danger: #f87171;
-  --code-bg: #1c2029;
-  --success: #2dd4bf;
-  --live: #f87171;
+  --danger: #fb7185;
+  --code-bg: #18223d;
+  --success: #22d3ee;
+  --live: #fb7185;
 }
 
 html {
@@ -74,43 +74,43 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Warm ivory & broadcast slate subtle atmospheric canvas */
+/* Midnight Indigo & Electric Cyan subtle atmospheric canvas */
 .cricket-motif-canvas {
-  background-color: #faf8f4;
+  background-color: #f4f7fb;
   background-image:
-    radial-gradient(ellipse 80% 45% at 50% -6%, rgba(180, 83, 9, 0.075), transparent 72%),
-    radial-gradient(ellipse 65% 40% at 50% 108%, rgba(15, 118, 110, 0.055), transparent 70%),
+    radial-gradient(ellipse 80% 45% at 50% -6%, rgba(14, 116, 144, 0.08), transparent 72%),
+    radial-gradient(ellipse 65% 40% at 50% 108%, rgba(217, 119, 6, 0.05), transparent 70%),
     repeating-linear-gradient(
       90deg,
-      rgba(180, 83, 9, 0.02) 0px,
-      rgba(180, 83, 9, 0.02) 48px,
+      rgba(14, 116, 144, 0.02) 0px,
+      rgba(14, 116, 144, 0.02) 48px,
       transparent 48px,
       transparent 96px
     );
 }
 
 .dark .cricket-motif-canvas {
-  background-color: #0f1115;
+  background-color: #0a0f1e;
   background-image:
-    radial-gradient(ellipse 75% 42% at 18% -4%, rgba(245, 158, 11, 0.085), transparent 68%),
-    radial-gradient(ellipse 75% 42% at 82% -4%, rgba(45, 212, 191, 0.065), transparent 68%),
-    radial-gradient(ellipse 60% 35% at 50% 104%, rgba(180, 83, 9, 0.09), transparent 70%),
+    radial-gradient(ellipse 75% 42% at 18% -4%, rgba(34, 211, 238, 0.09), transparent 68%),
+    radial-gradient(ellipse 75% 42% at 82% -4%, rgba(79, 70, 229, 0.1), transparent 68%),
+    radial-gradient(ellipse 60% 35% at 50% 104%, rgba(14, 116, 144, 0.1), transparent 70%),
     repeating-linear-gradient(
       90deg,
-      rgba(245, 238, 226, 0.018) 0px,
-      rgba(245, 238, 226, 0.018) 52px,
+      rgba(148, 163, 184, 0.018) 0px,
+      rgba(148, 163, 184, 0.018) 52px,
       transparent 52px,
       transparent 104px
     );
 }
 
 .cricket-pitch-grain {
-  background-image: radial-gradient(rgba(180, 83, 9, 0.085) 0.75px, transparent 0.75px);
+  background-image: radial-gradient(rgba(14, 116, 144, 0.085) 0.75px, transparent 0.75px);
   background-size: 20px 20px;
 }
 
 .dark .cricket-pitch-grain {
-  background-image: radial-gradient(rgba(245, 158, 11, 0.07) 0.75px, transparent 0.75px);
+  background-image: radial-gradient(rgba(34, 211, 238, 0.07) 0.75px, transparent 0.75px);
   background-size: 22px 22px;
 }
 
@@ -136,9 +136,9 @@ body {
   inset: 0;
   background: linear-gradient(
     to bottom,
-    rgba(250, 248, 244, 0.24) 0%,
-    rgba(250, 248, 244, 0.36) 55%,
-    rgba(243, 239, 231, 0.54) 100%
+    rgba(244, 247, 251, 0.24) 0%,
+    rgba(244, 247, 251, 0.36) 55%,
+    rgba(235, 240, 247, 0.54) 100%
   );
   transition: background 350ms ease;
 }
@@ -146,9 +146,9 @@ body {
 .dark .stadium-veil-layer {
   background: linear-gradient(
     to bottom,
-    rgba(15, 17, 21, 0.28) 0%,
-    rgba(15, 17, 21, 0.42) 55%,
-    rgba(11, 13, 17, 0.6) 100%
+    rgba(10, 15, 30, 0.28) 0%,
+    rgba(10, 15, 30, 0.42) 55%,
+    rgba(7, 11, 22, 0.62) 100%
   );
 }
 
@@ -175,14 +175,14 @@ body {
 
 .key-pill-active {
   border-color: var(--accent) !important;
-  box-shadow: 0 0 0 1px rgba(180, 83, 9, 0.32), 0 4px 18px -4px rgba(180, 83, 9, 0.52);
+  box-shadow: 0 0 0 1px rgba(14, 116, 144, 0.32), 0 4px 18px -4px rgba(14, 116, 144, 0.52);
 }
 
 .dark .key-pill-active {
-  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.45), 0 0 22px -3px rgba(245, 158, 11, 0.58);
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.45), 0 0 22px -3px rgba(34, 211, 238, 0.58);
 }
 
-/* Interactive warm burnt-copper glow on buttons, nav links, tabs, pills & icons */
+/* Interactive electric-cyan glow on buttons, nav links, tabs, pills & icons */
 button,
 a[class*="rounded"],
 .key-pill {
@@ -197,13 +197,13 @@ a[class*="rounded"],
 button:not(:disabled):hover,
 a[class*="rounded"]:hover,
 .key-pill:hover {
-  box-shadow: 0 0 16px -3px rgba(180, 83, 9, 0.36);
+  box-shadow: 0 0 16px -3px rgba(14, 116, 144, 0.38);
 }
 
 .dark button:not(:disabled):hover,
 .dark a[class*="rounded"]:hover,
 .dark .key-pill:hover {
-  box-shadow: 0 0 18px -2px rgba(245, 158, 11, 0.44);
+  box-shadow: 0 0 18px -2px rgba(34, 211, 238, 0.45);
 }
 
 button:not(:disabled):active,
@@ -214,8 +214,8 @@ a[class*="rounded"]:focus-visible,
 .key-pill:focus-visible {
   outline: none;
   box-shadow:
-    0 0 0 2px rgba(180, 83, 9, 0.36),
-    0 0 24px -2px rgba(217, 119, 6, 0.58) !important;
+    0 0 0 2px rgba(14, 116, 144, 0.38),
+    0 0 24px -2px rgba(8, 145, 178, 0.6) !important;
 }
 
 .dark button:not(:disabled):active,
@@ -225,26 +225,26 @@ a[class*="rounded"]:focus-visible,
 .dark .key-pill:active,
 .dark .key-pill:focus-visible {
   box-shadow:
-    0 0 0 2px rgba(245, 158, 11, 0.5),
-    0 0 26px -1px rgba(245, 158, 11, 0.68) !important;
+    0 0 0 2px rgba(34, 211, 238, 0.5),
+    0 0 26px -1px rgba(34, 211, 238, 0.72) !important;
 }
 
 button:not(:disabled):active svg,
 a[class*="rounded"]:active svg,
 button:not(:disabled):focus-visible svg {
-  filter: drop-shadow(0 0 7px rgba(245, 158, 11, 0.85));
+  filter: drop-shadow(0 0 7px rgba(34, 211, 238, 0.88));
 }
 
 .glow-active {
   box-shadow:
-    0 0 0 1px rgba(180, 83, 9, 0.35),
-    0 0 20px -3px rgba(180, 83, 9, 0.5);
+    0 0 0 1px rgba(14, 116, 144, 0.36),
+    0 0 20px -3px rgba(14, 116, 144, 0.52);
 }
 
 .dark .glow-active {
   box-shadow:
-    0 0 0 1px rgba(245, 158, 11, 0.48),
-    0 0 22px -2px rgba(245, 158, 11, 0.6);
+    0 0 0 1px rgba(34, 211, 238, 0.48),
+    0 0 22px -2px rgba(34, 211, 238, 0.62);
 }
 
 /* SVG animations */
@@ -319,9 +319,9 @@ button:not(:disabled):focus-visible svg {
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(223, 214, 199, 0.45) 25%,
-    rgba(255, 253, 249, 0.9) 50%,
-    rgba(223, 214, 199, 0.45) 75%
+    rgba(211, 220, 232, 0.48) 25%,
+    rgba(255, 255, 255, 0.92) 50%,
+    rgba(211, 220, 232, 0.48) 75%
   );
   background-size: 200% 100%;
   animation: shimmerSlide 1.4s ease-in-out infinite;
@@ -330,9 +330,9 @@ button:not(:disabled):focus-visible svg {
 .dark .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(28, 32, 41, 0.85) 25%,
-    rgba(50, 56, 70, 0.9) 50%,
-    rgba(28, 32, 41, 0.85) 75%
+    rgba(24, 34, 61, 0.85) 25%,
+    rgba(42, 58, 96, 0.92) 50%,
+    rgba(24, 34, 61, 0.85) 75%
   );
   background-size: 200% 100%;
   animation: shimmerSlide 1.4s ease-in-out infinite;
@@ -408,14 +408,14 @@ button:not(:disabled):focus-visible svg {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(180, 83, 9, 0.28);
+  background: rgba(14, 116, 144, 0.28);
   border-radius: 9999px;
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(245, 158, 11, 0.28);
+  background: rgba(34, 211, 238, 0.28);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(245, 158, 11, 0.5);
+  background: rgba(34, 211, 238, 0.5);
 }

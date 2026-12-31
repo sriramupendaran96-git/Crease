@@ -123,23 +123,23 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
 
   return (
     <section className="mx-auto max-w-[1440px] px-4 pb-6 sm:px-6 lg:px-8">
-      <div className="rounded-xl border border-[#DFD6C7] bg-white/88 p-5 backdrop-blur-md dark:border-white/10 dark:bg-[#161920]/88">
+      <div className="rounded-xl border border-[#D3DCE8] bg-white/88 p-5 backdrop-blur-md dark:border-white/10 dark:bg-[#11182C]/88">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#B45309] dark:text-amber-400">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#B45309] dark:bg-amber-400" />
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0E7490] dark:text-cyan-400">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#0E7490] dark:bg-cyan-400" />
               Animated Run Rate &amp; Worm Charts
             </div>
-            <h2 className="mt-0.5 truncate font-display text-[20px] font-bold tracking-[-0.02em] text-[#161920] dark:text-amber-50">
+            <h2 className="mt-0.5 truncate font-display text-[20px] font-bold tracking-[-0.02em] text-[#11182C] dark:text-cyan-50">
               {series.team1} vs {series.team2}
             </h2>
-            <p className="truncate font-mono text-[11px] text-[#78716C] dark:text-stone-200/55">
+            <p className="truncate font-mono text-[11px] text-[#64748B] dark:text-slate-200/55">
               {selected.match_type} · {selected.venue || "International Venue"}
               {selected.result_text ? ` · ${selected.result_text}` : ""}
             </p>
           </div>
 
-          <div className="inline-flex w-fit items-center gap-1 rounded-lg bg-[#F3EFE7] p-1 dark:bg-white/[0.06]">
+          <div className="inline-flex w-fit items-center gap-1 rounded-lg bg-[#EBF0F7] p-1 dark:bg-white/[0.06]">
             {[
               { id: "rr" as const, label: "Run Rate", icon: TrendingUp },
               { id: "worm" as const, label: "Worm", icon: Activity },
@@ -154,8 +154,8 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
                   onClick={() => setMode(item.id)}
                   className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[11.5px] font-medium transition ${
                     active
-                      ? "bg-white text-[#161920] shadow-xs dark:bg-[#222732] dark:text-amber-50"
-                      : "text-[#57534E] hover:text-[#161920] dark:text-stone-200/60 dark:hover:text-amber-50"
+                      ? "bg-white text-[#11182C] shadow-xs dark:bg-[#1E293B] dark:text-cyan-50"
+                      : "text-[#475569] hover:text-[#11182C] dark:text-slate-200/60 dark:hover:text-cyan-50"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -178,8 +178,8 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
                 }}
                 className={`shrink-0 rounded-md border px-2.5 py-1 font-mono text-[10.5px] transition ${
                   idx === matchIdx
-                    ? "border-[#B45309] bg-[#B45309]/10 font-semibold text-[#B45309] dark:border-amber-400/50 dark:bg-amber-500/15 dark:text-amber-300"
-                    : "border-[#DFD6C7] bg-[#FFFDF9] text-[#57534E] hover:border-[#B45309]/40 dark:border-white/10 dark:bg-[#0F1115]/70 dark:text-stone-200/60"
+                    ? "border-[#0E7490] bg-[#0E7490]/10 font-semibold text-[#0E7490] dark:border-cyan-400/50 dark:bg-cyan-500/15 dark:text-cyan-300"
+                    : "border-[#D3DCE8] bg-[#FFFFFF] text-[#475569] hover:border-[#0E7490]/40 dark:border-white/10 dark:bg-[#0A0F1E]/70 dark:text-slate-200/60"
                 }`}
               >
                 {m.team_1.split(" ")[0]} v {m.team_2.split(" ")[0]} ({m.match_type})
@@ -188,31 +188,31 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
           </div>
         )}
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E6DEC9] bg-[#FFFDF9] px-3.5 py-2 font-mono text-[11.5px] tabular-nums dark:border-white/10 dark:bg-[#0F1115]/65">
-          <span className="text-[#78716C] dark:text-stone-200/55">
-            Over <strong className="text-[#161920] dark:text-amber-50">{activeOver}</strong>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#DBE5F2] bg-[#FFFFFF] px-3.5 py-2 font-mono text-[11.5px] tabular-nums dark:border-white/10 dark:bg-[#0A0F1E]/65">
+          <span className="text-[#64748B] dark:text-slate-200/55">
+            Over <strong className="text-[#11182C] dark:text-cyan-50">{activeOver}</strong>
           </span>
           <div className="flex flex-wrap items-center gap-4">
             {pt1 && (
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#B45309] dark:bg-amber-400" />
+                <span className="h-2 w-2 rounded-full bg-[#0E7490] dark:bg-cyan-400" />
                 <span>{series.team1}:</span>
-                <strong className="text-[#B45309] dark:text-amber-400">
+                <strong className="text-[#0E7490] dark:text-cyan-400">
                   {pt1.cumRuns}/{pt1.wickets}
                 </strong>
-                <span className="text-[#78716C] dark:text-stone-200/50">
+                <span className="text-[#64748B] dark:text-slate-200/50">
                   ({mode === "manhattan" ? `${pt1.overRuns}r` : `${pt1.rr} RPO`})
                 </span>
               </span>
             )}
             {pt2 && (
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#0F766E] dark:bg-amber-400" />
+                <span className="h-2 w-2 rounded-full bg-[#D97706] dark:bg-cyan-400" />
                 <span>{series.team2}:</span>
-                <strong className="text-[#0F766E] dark:text-amber-400">
+                <strong className="text-[#D97706] dark:text-cyan-400">
                   {pt2.cumRuns}/{pt2.wickets}
                 </strong>
-                <span className="text-[#78716C] dark:text-stone-200/50">
+                <span className="text-[#64748B] dark:text-slate-200/50">
                   ({mode === "manhattan" ? `${pt2.overRuns}r` : `${pt2.rr} RPO`})
                 </span>
               </span>
@@ -229,8 +229,8 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
           >
             <defs>
               <linearGradient id="pl-area-turf" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#B45309" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#B45309" stopOpacity="0" />
+                <stop offset="0%" stopColor="#0E7490" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#0E7490" stopOpacity="0" />
               </linearGradient>
             </defs>
 
@@ -239,7 +239,7 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
               y={P.top}
               width={Math.max(0, toX(Math.min(ppEnd, series.maxOver)) - P.left)}
               height={plotH}
-              fill="rgba(180,83,9,0.045)"
+              fill="rgba(14,116,144,0.045)"
             />
             {series.maxOver > deathStart && (
               <rect
@@ -262,7 +262,7 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
                     y2={y}
                     stroke="currentColor"
                     strokeDasharray="3 5"
-                    className="text-[#DFD6C7] dark:text-white/10"
+                    className="text-[#D3DCE8] dark:text-white/10"
                   />
                   <text
                     x={P.left - 8}
@@ -270,7 +270,7 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
                     textAnchor="end"
                     fontSize="10"
                     fontFamily="monospace"
-                    className="fill-[#78716C] dark:fill-stone-200/50"
+                    className="fill-[#64748B] dark:fill-slate-200/50"
                   >
                     {t}
                   </text>
@@ -284,7 +284,7 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
                 <path
                   d={p1}
                   fill="none"
-                  className="animate-draw-path stroke-[#B45309] dark:stroke-amber-400"
+                  className="animate-draw-path stroke-[#0E7490] dark:stroke-cyan-400"
                   strokeWidth="2.4"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -293,7 +293,7 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
                   <path
                     d={p2}
                     fill="none"
-                    className="animate-draw-path stroke-[#0F766E] dark:stroke-amber-400"
+                    className="animate-draw-path stroke-[#D97706] dark:stroke-cyan-400"
                     strokeWidth="2.2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -307,7 +307,7 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
                       cx={toX(p.over)}
                       cy={toY(getValue(p))}
                       r="4"
-                      className="animate-pop-point fill-[#DC2626] stroke-white dark:fill-rose-400 dark:stroke-[#0F1115]"
+                      className="animate-pop-point fill-[#E11D48] stroke-white dark:fill-rose-400 dark:stroke-[#0A0F1E]"
                       strokeWidth="1.2"
                     />
                   ))}
@@ -319,7 +319,7 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
                       cx={toX(p.over)}
                       cy={toY(getValue(p))}
                       r="3.8"
-                      className="animate-pop-point fill-[#DC2626] stroke-white dark:fill-rose-400 dark:stroke-[#0F1115]"
+                      className="animate-pop-point fill-[#E11D48] stroke-white dark:fill-rose-400 dark:stroke-[#0A0F1E]"
                       strokeWidth="1.2"
                     />
                   ))}
@@ -340,7 +340,7 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
                       width={barWidth}
                       height={h1}
                       rx={2.5}
-                      className="animate-rise-bar fill-[#B45309] dark:fill-amber-400"
+                      className="animate-rise-bar fill-[#0E7490] dark:fill-cyan-400"
                       fillOpacity={activeOver === p.over ? 1 : 0.8}
                       style={{ animationDelay: `${idx * 18}ms` }}
                     />
@@ -351,7 +351,7 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
                         width={barWidth}
                         height={h2}
                         rx={2.5}
-                        className="animate-rise-bar fill-[#0F766E] dark:fill-amber-400"
+                        className="animate-rise-bar fill-[#D97706] dark:fill-cyan-400"
                         fillOpacity={activeOver === p.over ? 1 : 0.78}
                         style={{ animationDelay: `${idx * 18 + 50}ms` }}
                       />
@@ -361,7 +361,7 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
                         cx={cx - barWidth / 2 - 1}
                         cy={Math.max(P.top + 4, P.top + plotH - h1 - 6)}
                         r="3"
-                        className="fill-[#DC2626] dark:fill-rose-400"
+                        className="fill-[#E11D48] dark:fill-rose-400"
                       />
                     )}
                     {p2Item && p2Item.wktsInOver > 0 && (
@@ -369,7 +369,7 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
                         cx={cx + barWidth / 2 + 1}
                         cy={Math.max(P.top + 4, P.top + plotH - h2 - 6)}
                         r="3"
-                        className="fill-[#DC2626] dark:fill-rose-400"
+                        className="fill-[#E11D48] dark:fill-rose-400"
                       />
                     )}
                   </g>
@@ -381,7 +381,7 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
               y1={P.top}
               x2={toX(activeOver)}
               y2={P.top + plotH}
-              className="stroke-[#B45309]/45 dark:stroke-amber-400/45"
+              className="stroke-[#0E7490]/45 dark:stroke-cyan-400/45"
               strokeDasharray="3 3"
             />
             {mode !== "manhattan" && pt1 && (
@@ -391,14 +391,14 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
                   cy={toY(getValue(pt1))}
                   r="6"
                   fill="none"
-                  className="animate-ripple-ring stroke-[#B45309] dark:stroke-amber-400"
+                  className="animate-ripple-ring stroke-[#0E7490] dark:stroke-cyan-400"
                   strokeWidth="1.5"
                 />
                 <circle
                   cx={toX(pt1.over)}
                   cy={toY(getValue(pt1))}
                   r="4.5"
-                  className="fill-[#B45309] stroke-white dark:fill-amber-400 dark:stroke-[#0F1115]"
+                  className="fill-[#0E7490] stroke-white dark:fill-cyan-400 dark:stroke-[#0A0F1E]"
                   strokeWidth="1.5"
                 />
               </g>
@@ -408,7 +408,7 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
                 cx={toX(pt2.over)}
                 cy={toY(getValue(pt2))}
                 r="4.5"
-                className="fill-[#0F766E] stroke-white dark:fill-amber-400 dark:stroke-[#0F1115]"
+                className="fill-[#D97706] stroke-white dark:fill-cyan-400 dark:stroke-[#0A0F1E]"
                 strokeWidth="1.5"
               />
             )}
@@ -427,7 +427,7 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
                   textAnchor="middle"
                   fontSize="10"
                   fontFamily="monospace"
-                  className="fill-[#78716C] dark:fill-stone-200/50"
+                  className="fill-[#64748B] dark:fill-slate-200/50"
                 >
                   Ov {o}
                 </text>
@@ -448,18 +448,18 @@ export function RunRateTelemetryChart({ matches }: { matches: TelemetryChartMatc
           </svg>
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#78716C] dark:text-stone-200/50">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#64748B] dark:text-slate-200/50">
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#B45309] dark:bg-amber-400" />
+              <span className="h-2 w-2 rounded-full bg-[#0E7490] dark:bg-cyan-400" />
               {series.team1}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#0F766E] dark:bg-amber-400" />
+              <span className="h-2 w-2 rounded-full bg-[#D97706] dark:bg-cyan-400" />
               {series.team2}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#DC2626] dark:bg-rose-400" />
+              <span className="h-2 w-2 rounded-full bg-[#E11D48] dark:bg-rose-400" />
               Wicket
             </span>
           </div>

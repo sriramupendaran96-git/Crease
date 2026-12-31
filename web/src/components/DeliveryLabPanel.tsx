@@ -160,9 +160,9 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
 
   if (missing) {
     return (
-      <div className="rounded-[16px] border border-[#B45309]/35 bg-[#B45309]/8 p-6">
+      <div className="rounded-[16px] border border-[#0E7490]/35 bg-[#0E7490]/8 p-6">
         <div className="flex items-start gap-3">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#F59E0B]" />
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#22D3EE]" />
           <div>
             <h3 className="text-[15px] font-semibold text-[var(--text)]">
               Delivery-level analytics unavailable right now
@@ -221,7 +221,7 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
                 onChange={(e) => setBatterQuery(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && loadMatchups(batterQuery)}
                 placeholder="Search batter name (e.g. V Kohli, RG Sharma, SA Yadav)"
-                className="w-full rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] py-2 pl-9 pr-3 text-[12.5px] outline-none focus:border-[#B45309]"
+                className="w-full rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] py-2 pl-9 pr-3 text-[12.5px] outline-none focus:border-[#0E7490]"
               />
             </div>
             <input
@@ -229,12 +229,12 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
               value={bowlerFilter}
               onChange={(e) => setBowlerFilter(e.target.value)}
               placeholder="Filter bowler..."
-              className="rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] outline-none focus:border-[#B45309] sm:w-52"
+              className="rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] outline-none focus:border-[#0E7490] sm:w-52"
             />
             <button
               type="button"
               onClick={() => loadMatchups(batterQuery)}
-              className="rounded-[10px] bg-gradient-to-r from-[#B45309] to-[#F59E0B] px-4 py-2 text-[12px] font-medium text-white"
+              className="rounded-[10px] bg-gradient-to-r from-[#0E7490] to-[#22D3EE] px-4 py-2 text-[12px] font-medium text-white"
             >
               Load Matrix
             </button>
@@ -250,7 +250,7 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
                     setBatterQuery(name);
                     loadMatchups(name);
                   }}
-                  className="rounded-full border border-[var(--card-border)] bg-[var(--bg)]/60 px-2.5 py-1 text-[11px] text-[var(--text-muted)] transition hover:border-[#B45309]/50 hover:text-[var(--text)]"
+                  className="rounded-full border border-[var(--card-border)] bg-[var(--bg)]/60 px-2.5 py-1 text-[11px] text-[var(--text-muted)] transition hover:border-[#0E7490]/50 hover:text-[var(--text)]"
                 >
                   {name}
                 </button>
@@ -291,7 +291,7 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
                       </td>
                       <td
                         className={`pl-2 py-2 text-right font-semibold tabular-nums ${
-                          m.dismissals > 0 ? "text-[#DC2626]" : "text-[var(--text-faint)]"
+                          m.dismissals > 0 ? "text-[#E11D48]" : "text-[var(--text-faint)]"
                         }`}
                       >
                         {m.dismissals}
@@ -319,12 +319,12 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
               onChange={(e) => setEntryPlayer(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && loadEntry(entryPlayer)}
               placeholder="Leave blank for all batters, or enter name (e.g. V Kohli)"
-              className="flex-1 rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] outline-none focus:border-[#B45309]"
+              className="flex-1 rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] outline-none focus:border-[#0E7490]"
             />
             <button
               type="button"
               onClick={() => loadEntry(entryPlayer)}
-              className="rounded-[10px] bg-gradient-to-r from-[#B45309] to-[#F59E0B] px-4 py-2 text-[12px] font-medium text-white"
+              className="rounded-[10px] bg-gradient-to-r from-[#0E7490] to-[#22D3EE] px-4 py-2 text-[12px] font-medium text-white"
             >
               Analyze Entry Points
             </button>
@@ -342,7 +342,7 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
                     key={b.bucket}
                     className="rounded-[14px] border border-[var(--card-border)] bg-[var(--bg)]/60 p-4"
                   >
-                    <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#F59E0B]">
+                    <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#22D3EE]">
                       Overs {b.bucket}
                     </div>
                     <div className="mt-1 text-[22px] font-semibold tabular-nums">
@@ -357,8 +357,8 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
               </div>
 
               {collapse && collapse.inns > 0 && (
-                <div className="rounded-[12px] border border-[#DC2626]/30 bg-[#DC2626]/8 p-4 text-[13px]">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#DC2626]">
+                <div className="rounded-[12px] border border-[#E11D48]/30 bg-[#E11D48]/8 p-4 text-[13px]">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#E11D48]">
                     After Collapse (≥2 wickets in prior 18 balls)
                   </span>
                   <div className="mt-1 font-medium">
@@ -382,12 +382,12 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
               onChange={(e) => setBowlerQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && loadHeatmap(bowlerQuery)}
               placeholder="Bowler name (e.g. JJ Bumrah, RA Jadeja, MA Starc)"
-              className="flex-1 rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] outline-none focus:border-[#B45309]"
+              className="flex-1 rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] outline-none focus:border-[#0E7490]"
             />
             <button
               type="button"
               onClick={() => loadHeatmap(bowlerQuery)}
-              className="rounded-[10px] bg-gradient-to-r from-[#B45309] to-[#F59E0B] px-4 py-2 text-[12px] font-medium text-white"
+              className="rounded-[10px] bg-gradient-to-r from-[#0E7490] to-[#22D3EE] px-4 py-2 text-[12px] font-medium text-white"
             >
               Load Heatmap
             </button>
@@ -403,7 +403,7 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
                     setBowlerQuery(name);
                     loadHeatmap(name);
                   }}
-                  className="rounded-full border border-[var(--card-border)] bg-[var(--bg)]/60 px-2.5 py-1 text-[11px] text-[var(--text-muted)] transition hover:border-[#B45309]/50 hover:text-[var(--text)]"
+                  className="rounded-full border border-[var(--card-border)] bg-[var(--bg)]/60 px-2.5 py-1 text-[11px] text-[var(--text-muted)] transition hover:border-[#0E7490]/50 hover:text-[var(--text)]"
                 >
                   {name}
                 </button>
@@ -422,7 +422,7 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
                   {bowlerQuery} ({format})
                 </span>
                 {bowlerRole && (
-                  <span className="rounded-[8px] border border-[#B45309]/35 bg-[#B45309]/12 px-2.5 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#B45309] dark:text-[#F59E0B]">
+                  <span className="rounded-[8px] border border-[#0E7490]/35 bg-[#0E7490]/12 px-2.5 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#0E7490] dark:text-[#22D3EE]">
                     {bowlerRole}
                   </span>
                 )}
@@ -473,7 +473,7 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
                           {ph.label}
                         </div>
                         <div className="mt-1 flex items-baseline justify-between gap-2">
-                          <span className="text-[18px] font-semibold tabular-nums text-[#B45309] dark:text-[#F59E0B]">
+                          <span className="text-[18px] font-semibold tabular-nums text-[#0E7490] dark:text-[#22D3EE]">
                             {ph.wkts} wkts
                           </span>
                           <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
@@ -494,13 +494,13 @@ export function DeliveryLabPanel({ format }: { format: "T20" | "ODI" | "TEST" })
                   const intensity = cell.spells / maxSpells;
                   const bg =
                     cell.spells === 0
-                      ? "rgba(180,83,9,0.05)"
-                      : `rgba(180,83,9,${(0.16 + intensity * 0.68).toFixed(2)})`;
+                      ? "rgba(14,116,144,0.05)"
+                      : `rgba(14,116,144,${(0.16 + intensity * 0.68).toFixed(2)})`;
                   return (
                     <div
                       key={cell.over}
                       style={{ backgroundColor: bg }}
-                      className="rounded-[10px] border border-[var(--card-border)] p-2 text-center transition hover:border-[#B45309]"
+                      className="rounded-[10px] border border-[var(--card-border)] p-2 text-center transition hover:border-[#0E7490]"
                       title={`Over ${cell.over}: ${cell.spells} spells, ${cell.balls}b, ${cell.wickets} wkts, Econ ${cell.economy ?? "—"}`}
                     >
                       <div className="font-mono text-[10px] font-semibold text-[var(--text)]">

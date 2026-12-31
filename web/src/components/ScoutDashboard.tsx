@@ -315,7 +315,7 @@ export function ScoutDashboard() {
         {/* Compact Header */}
         <div className="mb-6 flex flex-col gap-4 rounded-[18px] border border-[var(--card-border)] bg-[var(--card)]/90 p-5 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="mb-1.5 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#B45309]">
+            <div className="mb-1.5 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#0E7490]">
               <Sparkles className="h-3.5 w-3.5" />
               <span>Intelligence Layer</span>
             </div>
@@ -329,10 +329,10 @@ export function ScoutDashboard() {
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)]/60 px-3 py-1.5 font-mono text-[10.5px] text-[var(--text-muted)]">
-              <Database className="h-3.5 w-3.5 text-[#B45309]" />
+              <Database className="h-3.5 w-3.5 text-[#0E7490]" />
               {liveViewsCount >= 4 ? "Live Metrics Ready" : `${liveViewsCount}/4 Modules Ready`}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#B45309]/30 bg-[#B45309]/10 px-3 py-1.5 font-mono text-[10.5px] text-[#B45309] dark:text-[#F59E0B]">
+            <span className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#0E7490]/30 bg-[#0E7490]/10 px-3 py-1.5 font-mono text-[10.5px] text-[#0E7490] dark:text-[#22D3EE]">
               <Sparkles className="h-3 w-3" />
               {engineLabel}
             </span>
@@ -341,8 +341,8 @@ export function ScoutDashboard() {
 
         {/* Optional ground bias sync notice */}
         {options && !options.viewsLive.venue_bias_index && (
-          <div className="mb-5 flex items-center gap-2.5 rounded-[12px] border border-[#B45309]/30 bg-[#B45309]/8 px-4 py-2.5 text-[12px] text-[var(--text-muted)]">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-[#B45309] dark:text-[#F59E0B]" />
+          <div className="mb-5 flex items-center gap-2.5 rounded-[12px] border border-[#0E7490]/30 bg-[#0E7490]/8 px-4 py-2.5 text-[12px] text-[var(--text-muted)]">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-[#0E7490] dark:text-[#22D3EE]" />
             <span>
               Ground bias context is currently syncing and will appear automatically inside matchups and chat.
             </span>
@@ -365,7 +365,7 @@ export function ScoutDashboard() {
                   onClick={() => setTab(item.id)}
                   className={`inline-flex h-8 items-center gap-1.5 rounded-[9px] px-3.5 text-[12px] font-medium transition ${
                     active
-                      ? "bg-gradient-to-r from-[#B45309] to-[#F59E0B] text-white"
+                      ? "bg-gradient-to-r from-[#0E7490] to-[#22D3EE] text-white"
                       : "text-[var(--text-muted)] hover:bg-[var(--card-hover)] hover:text-[var(--text)]"
                   }`}
                 >
@@ -377,7 +377,7 @@ export function ScoutDashboard() {
             <button
               type="button"
               onClick={() => setAiDrawerOpen(true)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-[9px] px-3.5 text-[12px] font-medium text-[#B45309] transition hover:bg-[#B45309]/10 dark:text-[#F59E0B]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-[9px] px-3.5 text-[12px] font-medium text-[#0E7490] transition hover:bg-[#0E7490]/10 dark:text-[#22D3EE]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>Ask AI</span>
@@ -395,7 +395,7 @@ export function ScoutDashboard() {
                 onClick={() => setFormat(f)}
                 className={`rounded-[8px] border px-2.5 py-1 font-mono text-[11px] font-medium transition ${
                   format === f
-                    ? "border-[#B45309] bg-[#B45309]/15 text-[#F59E0B]"
+                    ? "border-[#0E7490] bg-[#0E7490]/15 text-[#22D3EE]"
                     : "border-[var(--card-border)] bg-[var(--card)] text-[var(--text-muted)] hover:text-[var(--text)]"
                 }`}
               >
@@ -410,8 +410,8 @@ export function ScoutDashboard() {
           <div className="space-y-5">
             {/* Clean Prominent Search Bar */}
             <div className="relative z-20 mx-auto max-w-2xl">
-              <div className="flex items-center gap-2 rounded-[16px] border border-[var(--card-border)] bg-[var(--card)] p-2 shadow-sm focus-within:border-[#B45309] focus-within:ring-2 focus-within:ring-[#B45309]/20 dark:focus-within:border-[#F59E0B]/60 dark:focus-within:ring-[#F59E0B]/20">
-                <UserCheck className="ml-2.5 h-4 w-4 shrink-0 text-[#B45309] dark:text-[#F59E0B]" />
+              <div className="flex items-center gap-2 rounded-[16px] border border-[var(--card-border)] bg-[var(--card)] p-2 shadow-sm focus-within:border-[#0E7490] focus-within:ring-2 focus-within:ring-[#0E7490]/20 dark:focus-within:border-[#22D3EE]/60 dark:focus-within:ring-[#22D3EE]/20">
+                <UserCheck className="ml-2.5 h-4 w-4 shrink-0 text-[#0E7490] dark:text-[#22D3EE]" />
                 <input
                   type="text"
                   value={playerQuery}
@@ -465,7 +465,7 @@ export function ScoutDashboard() {
                         }}
                         className={`flex w-full items-center justify-between rounded-[9px] px-3 py-2 text-left text-[13px] font-medium transition ${
                           selectedPlayer === name
-                            ? "bg-[#B45309]/15 text-[#B45309] dark:text-[#F59E0B]"
+                            ? "bg-[#0E7490]/15 text-[#0E7490] dark:text-[#22D3EE]"
                             : "text-[var(--text)] hover:bg-[var(--card-hover)]"
                         }`}
                       >
@@ -497,7 +497,7 @@ export function ScoutDashboard() {
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="glow-active inline-flex items-center gap-1.5 rounded-[8px] border border-[#B45309]/40 bg-[#B45309]/14 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#B45309] dark:text-[#F59E0B]">
+                          <span className="glow-active inline-flex items-center gap-1.5 rounded-[8px] border border-[#0E7490]/40 bg-[#0E7490]/14 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#0E7490] dark:text-[#22D3EE]">
                             {playerData.role === "bowler"
                               ? "Bowler"
                               : playerData.role === "all-rounder"
@@ -529,7 +529,7 @@ export function ScoutDashboard() {
                       {playerData.report.summary}
                     </p>
                     {playerData.report.sampleNote && (
-                      <p className="mt-2 font-mono text-[11px] text-[#B45309] dark:text-[#F59E0B]">
+                      <p className="mt-2 font-mono text-[11px] text-[#0E7490] dark:text-[#22D3EE]">
                         Note: {playerData.report.sampleNote}
                       </p>
                     )}
@@ -631,7 +631,7 @@ export function ScoutDashboard() {
                                 </div>
                                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--card-border)]">
                                   <div
-                                    className="h-full rounded-full bg-gradient-to-r from-[#B45309] to-[#F59E0B]"
+                                    className="h-full rounded-full bg-gradient-to-r from-[#0E7490] to-[#22D3EE]"
                                     style={{ width: `${ph.sr !== null ? pct : 0}%` }}
                                   />
                                 </div>
@@ -671,7 +671,7 @@ export function ScoutDashboard() {
                           Bowling Phase Breakdown &amp; Over Heatmap ({playerData.format})
                         </h3>
                         {playerData.bowling.style && (
-                          <span className="rounded-[8px] border border-[#B45309]/35 bg-[#B45309]/12 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#B45309] dark:text-[#F59E0B]">
+                          <span className="rounded-[8px] border border-[#0E7490]/35 bg-[#0E7490]/12 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#0E7490] dark:text-[#22D3EE]">
                             {playerData.bowling.style}
                           </span>
                         )}
@@ -687,7 +687,7 @@ export function ScoutDashboard() {
                               {ph.label}
                             </div>
                             <div className="mt-1 flex items-baseline justify-between gap-2">
-                              <span className="text-[19px] font-semibold tabular-nums text-[#B45309] dark:text-[#F59E0B]">
+                              <span className="text-[19px] font-semibold tabular-nums text-[#0E7490] dark:text-[#22D3EE]">
                                 {ph.wickets} wkts
                               </span>
                               <span className="font-mono text-[11.5px] tabular-nums text-[var(--text-muted)]">
@@ -709,13 +709,13 @@ export function ScoutDashboard() {
                               const intensity = cell.spells / maxSp;
                               const bg =
                                 cell.spells === 0
-                                  ? "rgba(180,83,9,0.05)"
-                                  : `rgba(180,83,9,${(0.16 + intensity * 0.68).toFixed(2)})`;
+                                  ? "rgba(14,116,144,0.05)"
+                                  : `rgba(14,116,144,${(0.16 + intensity * 0.68).toFixed(2)})`;
                               return (
                                 <div
                                   key={cell.over}
                                   style={{ backgroundColor: bg }}
-                                  className="rounded-[10px] border border-[var(--card-border)] p-2 text-center transition hover:border-[#B45309]"
+                                  className="rounded-[10px] border border-[var(--card-border)] p-2 text-center transition hover:border-[#0E7490]"
                                   title={`Over ${cell.over}: ${cell.spells} spells, ${cell.balls}b, ${cell.wickets} wkts, Econ ${cell.economy ?? "—"}`}
                                 >
                                   <div className="font-mono text-[10px] font-semibold text-[var(--text)]">
@@ -758,7 +758,7 @@ export function ScoutDashboard() {
                                 onClick={() => setSplitView(k)}
                                 className={`rounded-[7px] px-3 py-1 text-[11.5px] font-medium capitalize transition ${
                                   splitView === k
-                                    ? "bg-gradient-to-r from-[#B45309] to-[#D97706] text-white dark:from-[#D97706] dark:to-[#F59E0B] dark:text-[#0F1115]"
+                                    ? "bg-gradient-to-r from-[#0E7490] to-[#0891B2] text-white dark:from-[#D97706] dark:to-[#22D3EE] dark:text-[#0A0F1E]"
                                     : "text-[var(--text-muted)] hover:text-[var(--text)]"
                                 }`}
                               >
@@ -793,7 +793,7 @@ export function ScoutDashboard() {
                                     {g.label}
                                   </td>
                                   <td className="px-2.5 py-2.5">
-                                    <span className="rounded-md bg-[#B45309]/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#B45309] dark:text-[#F59E0B]">
+                                    <span className="rounded-md bg-[#0E7490]/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0E7490] dark:text-[#22D3EE]">
                                       {g.format}
                                     </span>
                                   </td>
@@ -825,8 +825,8 @@ export function ScoutDashboard() {
                     playerData.report.weaknesses.length > 0 ||
                     playerData.report.tacticalPlan.length > 0) && (
                   <div className="grid gap-4 md:grid-cols-3">
-                    <div className="rounded-[16px] border border-[#B45309]/25 bg-[#B45309]/5 p-4">
-                      <div className="mb-2 flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#B45309]">
+                    <div className="rounded-[16px] border border-[#0E7490]/25 bg-[#0E7490]/5 p-4">
+                      <div className="mb-2 flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#0E7490]">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         Strengths
                       </div>
@@ -837,8 +837,8 @@ export function ScoutDashboard() {
                       </ul>
                     </div>
 
-                    <div className="rounded-[16px] border border-[#DC2626]/25 bg-[#DC2626]/5 p-4">
-                      <div className="mb-2 flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#DC2626]">
+                    <div className="rounded-[16px] border border-[#E11D48]/25 bg-[#E11D48]/5 p-4">
+                      <div className="mb-2 flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#E11D48]">
                         <AlertTriangle className="h-3.5 w-3.5" />
                         Watchouts
                       </div>
@@ -849,8 +849,8 @@ export function ScoutDashboard() {
                       </ul>
                     </div>
 
-                    <div className="rounded-[16px] border border-[#B45309]/30 bg-[#B45309]/5 p-4">
-                      <div className="mb-2 flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#F59E0B]">
+                    <div className="rounded-[16px] border border-[#0E7490]/30 bg-[#0E7490]/5 p-4">
+                      <div className="mb-2 flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#22D3EE]">
                         <Target className="h-3.5 w-3.5" />
                         Bowling Plan
                       </div>
@@ -883,7 +883,7 @@ export function ScoutDashboard() {
                 <select
                   value={teamA}
                   onChange={(e) => setTeamA(e.target.value)}
-                  className="w-full rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] text-[var(--text)] outline-none focus:border-[#B45309]"
+                  className="w-full rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] text-[var(--text)] outline-none focus:border-[#0E7490]"
                 >
                   {(options?.teams || []).map((t) => (
                     <option key={t} value={t}>
@@ -899,7 +899,7 @@ export function ScoutDashboard() {
                 <select
                   value={teamB}
                   onChange={(e) => setTeamB(e.target.value)}
-                  className="w-full rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] text-[var(--text)] outline-none focus:border-[#B45309]"
+                  className="w-full rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] text-[var(--text)] outline-none focus:border-[#0E7490]"
                 >
                   {(options?.teams || []).map((t) => (
                     <option key={t} value={t}>
@@ -915,7 +915,7 @@ export function ScoutDashboard() {
                 <select
                   value={venue}
                   onChange={(e) => setVenue(e.target.value)}
-                  className="w-full rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] text-[var(--text)] outline-none focus:border-[#B45309]"
+                  className="w-full rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] px-3 py-2 text-[12.5px] text-[var(--text)] outline-none focus:border-[#0E7490]"
                 >
                   {(options?.venues || []).map((v) => (
                     <option key={v} value={v}>
@@ -941,7 +941,7 @@ export function ScoutDashboard() {
                   </p>
                   {matchupData.report.venueContext && (
                     <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--card-border)] bg-[var(--bg)]/60 px-3 py-1.5 text-[12px] text-[var(--text-muted)]">
-                      <Shield className="h-3.5 w-3.5 text-[#F59E0B]" />
+                      <Shield className="h-3.5 w-3.5 text-[#22D3EE]" />
                       {matchupData.report.venueContext}
                     </p>
                   )}
@@ -958,7 +958,7 @@ export function ScoutDashboard() {
                         <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--text-faint)]">
                           {edge.label}
                         </div>
-                        <div className="mt-1 text-[15px] font-semibold text-[#F59E0B]">
+                        <div className="mt-1 text-[15px] font-semibold text-[#22D3EE]">
                           {edge.winner}
                         </div>
                         <div className="mt-1 text-[12px] text-[var(--text-muted)]">
@@ -982,7 +982,7 @@ export function ScoutDashboard() {
                             key={st.bowler_type}
                             className="rounded-[12px] border border-[var(--card-border)] bg-[var(--bg)]/60 p-3.5"
                           >
-                            <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#F59E0B]">
+                            <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#22D3EE]">
                               {st.bowler_type}
                             </div>
                             <div className="mt-2 text-[20px] font-semibold tabular-nums">
@@ -1003,8 +1003,8 @@ export function ScoutDashboard() {
                     )}
                   </div>
 
-                  <div className="rounded-[16px] border border-[#B45309]/30 bg-[#B45309]/5 p-5">
-                    <h3 className="mb-3 flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#F59E0B]">
+                  <div className="rounded-[16px] border border-[#0E7490]/30 bg-[#0E7490]/5 p-5">
+                    <h3 className="mb-3 flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#22D3EE]">
                       <Target className="h-3.5 w-3.5" />
                       Tactical Recommendations
                     </h3>

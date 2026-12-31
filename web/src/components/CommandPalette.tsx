@@ -114,10 +114,10 @@ export function CommandPalette() {
 
   const getIcon = (item: PaletteItem) => {
     if (item.group === "Live Matches") return <Radio className="h-4 w-4 text-rose-400" />;
-    if (item.group === "Players") return <Users className="h-4 w-4 text-amber-400" />;
-    if (item.href === "/lab") return <FlaskConical className="h-4 w-4 text-amber-400" />;
-    if (item.href === "/venues") return <MapPin className="h-4 w-4 text-amber-400" />;
-    if (item.href === "/scout") return <Sparkles className="h-4 w-4 text-amber-400" />;
+    if (item.group === "Players") return <Users className="h-4 w-4 text-cyan-400" />;
+    if (item.href === "/lab") return <FlaskConical className="h-4 w-4 text-cyan-400" />;
+    if (item.href === "/venues") return <MapPin className="h-4 w-4 text-cyan-400" />;
+    if (item.href === "/scout") return <Sparkles className="h-4 w-4 text-cyan-400" />;
     return <BarChart3 className="h-4 w-4 text-zinc-400" />;
   };
 
@@ -131,7 +131,7 @@ export function CommandPalette() {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-zinc-800 px-4 py-3">
-          <Search className="h-4 w-4 shrink-0 text-amber-400" />
+          <Search className="h-4 w-4 shrink-0 text-cyan-400" />
           <input
             autoFocus
             type="text"
@@ -175,7 +175,7 @@ export function CommandPalette() {
                 onClick={() => choose(item)}
                 className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
                   idx === activeIndex
-                    ? "bg-amber-500/15 text-zinc-100"
+                    ? "bg-cyan-500/15 text-zinc-100"
                     : "text-zinc-300 hover:bg-zinc-900"
                 }`}
               >

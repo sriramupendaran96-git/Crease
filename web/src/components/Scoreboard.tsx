@@ -179,8 +179,8 @@ export function Scoreboard({ initialMatches, initialError, heroContent }: Scoreb
           <section className="glass sheen-card mb-5 rounded-[20px] p-5 sm:p-6">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <div className="mb-2 inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#B45309]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#B45309]" />
+                <div className="mb-2 inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#0E7490]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#0E7490]" />
                   {isLiveMatch(spotlightMatch.status)
                     ? "Featured Live"
                     : "Match Spotlight"}{" "}
@@ -258,7 +258,7 @@ export function Scoreboard({ initialMatches, initialError, heroContent }: Scoreb
                 type="button"
                 onClick={() => setActiveTab(card.key)}
                 className={`glass rounded-[16px] p-4 text-left transition ${
-                  active ? "border-[#B45309]/60 bg-[var(--accent-soft)]" : "glass-hover"
+                  active ? "border-[#0E7490]/60 bg-[var(--accent-soft)]" : "glass-hover"
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -266,7 +266,7 @@ export function Scoreboard({ initialMatches, initialError, heroContent }: Scoreb
                     {card.label}
                   </p>
                   {card.accent && card.value > 0 && (
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-[#B45309]" />
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-[#0E7490]" />
                   )}
                 </div>
                 <p className="mt-1.5 font-mono text-[26px] font-semibold leading-none tracking-[-0.03em] text-[var(--text)] tabular-nums">
@@ -279,8 +279,8 @@ export function Scoreboard({ initialMatches, initialError, heroContent }: Scoreb
 
         {/* Error Notice */}
         {error && (
-          <div className="mb-5 flex items-start gap-3 rounded-[14px] border border-[#B45309]/30 bg-[var(--accent-soft)] p-4 text-[13px] text-[var(--text)]">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" />
+          <div className="mb-5 flex items-start gap-3 rounded-[14px] border border-[#0E7490]/30 bg-[var(--accent-soft)] p-4 text-[13px] text-[var(--text)]">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#0E7490]" />
             <div>
               <p className="font-semibold">Unable to load live matches right now</p>
               <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">{error}</p>
@@ -323,8 +323,8 @@ export function Scoreboard({ initialMatches, initialError, heroContent }: Scoreb
               onClick={() => setAutoSync((prev) => !prev)}
               className={`inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[12px] border px-3 font-mono text-[10.5px] font-medium transition ${
                 autoSync
-                  ? "border-amber-500/50 bg-amber-500/15 text-amber-500"
-                  : "border-[var(--card-border)] bg-[var(--card-solid)] text-[var(--text-muted)] hover:border-amber-500/40"
+                  ? "border-cyan-500/50 bg-cyan-500/15 text-cyan-500"
+                  : "border-[var(--card-border)] bg-[var(--card-solid)] text-[var(--text-muted)] hover:border-cyan-500/40"
               }`}
               title="Toggle 60-second real-time score polling"
             >
@@ -339,7 +339,7 @@ export function Scoreboard({ initialMatches, initialError, heroContent }: Scoreb
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search team, venue, league..."
-                className="w-full rounded-[12px] border border-[var(--card-border)] bg-[var(--card-solid)] py-2 pl-9 pr-8 text-[12px] text-[var(--text)] outline-none transition placeholder:text-[var(--text-faint)] focus:border-amber-500/60"
+                className="w-full rounded-[12px] border border-[var(--card-border)] bg-[var(--card-solid)] py-2 pl-9 pr-8 text-[12px] text-[var(--text)] outline-none transition placeholder:text-[var(--text-faint)] focus:border-cyan-500/60"
               />
               {searchQuery && (
                 <button
@@ -366,7 +366,7 @@ export function Scoreboard({ initialMatches, initialError, heroContent }: Scoreb
                 onClick={() => setLeagueFilter(league)}
                 className={`rounded-[8px] border px-2.5 py-1 font-mono text-[10.5px] font-medium transition ${
                   selected
-                    ? "border-[#B45309]/50 bg-[var(--accent-soft)] text-[#B45309]"
+                    ? "border-[#0E7490]/50 bg-[var(--accent-soft)] text-[#0E7490]"
                     : "border-[var(--card-border)] bg-transparent text-[var(--text-muted)] hover:border-[var(--card-border-hover)] hover:text-[var(--text)]"
                 }`}
               >

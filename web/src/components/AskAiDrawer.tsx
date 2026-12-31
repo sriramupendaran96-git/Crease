@@ -228,7 +228,7 @@ export function AskAiDrawer() {
           type="button"
           onClick={() => setAiDrawerOpen(true)}
           aria-label="Open Ask AI tactical drawer"
-          className="glow-active group fixed bottom-6 right-6 z-50 inline-flex items-center gap-2.5 rounded-full border border-[#B45309]/60 bg-gradient-to-r from-[#B45309] to-[#D97706] px-5 py-3.5 text-[14px] font-semibold text-white shadow-[0_10px_30px_-8px_rgba(180,83,9,0.65)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-6px_rgba(245,158,11,0.75)] dark:border-[#F59E0B]/60 dark:from-[#D97706] dark:to-[#F59E0B] dark:text-[#0F1115]"
+          className="glow-active group fixed bottom-6 right-6 z-50 inline-flex items-center gap-2.5 rounded-full border border-[#0E7490]/60 bg-gradient-to-r from-[#0E7490] to-[#0891B2] px-5 py-3.5 text-[14px] font-semibold text-white shadow-[0_10px_30px_-8px_rgba(14,116,144,0.65)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-6px_rgba(34,211,238,0.75)] dark:border-[#22D3EE]/60 dark:from-[#D97706] dark:to-[#22D3EE] dark:text-[#0A0F1E]"
         >
           <Sparkles className="h-4.5 w-4.5 transition-transform duration-200 group-hover:rotate-12" />
           <span>Ask AI</span>
@@ -257,7 +257,7 @@ export function AskAiDrawer() {
         <div className="shrink-0 border-b border-[var(--card-border)] px-6 py-5 sm:px-8">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#B45309] dark:text-[#F59E0B]">
+              <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0E7490] dark:text-[#22D3EE]">
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>Crease AI</span>
               </div>
@@ -300,7 +300,7 @@ export function AskAiDrawer() {
                 onClick={() => setChatMode("scout")}
                 className={`rounded-[7px] px-3 py-1 text-[11.5px] font-medium transition ${
                   chatMode === "scout"
-                    ? "bg-[#B45309]/15 text-[#B45309] dark:text-[#F59E0B]"
+                    ? "bg-[#0E7490]/15 text-[#0E7490] dark:text-[#22D3EE]"
                     : "text-[var(--text-muted)] hover:text-[var(--text)]"
                 }`}
               >
@@ -311,7 +311,7 @@ export function AskAiDrawer() {
                 onClick={() => setChatMode("sql")}
                 className={`rounded-[7px] px-3 py-1 text-[11.5px] font-medium transition ${
                   chatMode === "sql"
-                    ? "bg-gradient-to-r from-[#B45309] to-[#D97706] text-white"
+                    ? "bg-gradient-to-r from-[#0E7490] to-[#0891B2] text-white"
                     : "text-[var(--text-muted)] hover:text-[var(--text)]"
                 }`}
               >
@@ -327,7 +327,7 @@ export function AskAiDrawer() {
                   onClick={() => setFormat(f)}
                   className={`rounded-[8px] border px-2.5 py-1 font-mono text-[10.5px] font-medium transition ${
                     format === f
-                      ? "border-[#B45309] bg-[#B45309]/14 text-[#B45309] dark:border-[#F59E0B] dark:text-[#F59E0B]"
+                      ? "border-[#0E7490] bg-[#0E7490]/14 text-[#0E7490] dark:border-[#22D3EE] dark:text-[#22D3EE]"
                       : "border-[var(--card-border)] bg-[var(--card)] text-[var(--text-muted)] hover:text-[var(--text)]"
                   }`}
                 >
@@ -343,7 +343,7 @@ export function AskAiDrawer() {
               onClick={() => setAiDrawerOpen(false)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
             >
-              <UserCheck className="h-3.5 w-3.5 text-[#B45309] dark:text-[#F59E0B]" />
+              <UserCheck className="h-3.5 w-3.5 text-[#0E7490] dark:text-[#22D3EE]" />
               Scouting Report
             </Link>
             <Link
@@ -351,7 +351,7 @@ export function AskAiDrawer() {
               onClick={() => setAiDrawerOpen(false)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
             >
-              <Swords className="h-3.5 w-3.5 text-[#B45309] dark:text-[#F59E0B]" />
+              <Swords className="h-3.5 w-3.5 text-[#0E7490] dark:text-[#22D3EE]" />
               Tactical Matchup
             </Link>
           </div>
@@ -371,7 +371,7 @@ export function AskAiDrawer() {
                     key={sq}
                     type="button"
                     onClick={() => void runQuery(sq)}
-                    className="rounded-full border border-[var(--card-border)] bg-[var(--card)] px-3.5 py-1.5 text-left text-[12px] text-[var(--text-muted)] transition hover:border-[#B45309]/50 hover:text-[var(--text)]"
+                    className="rounded-full border border-[var(--card-border)] bg-[var(--card)] px-3.5 py-1.5 text-left text-[12px] text-[var(--text-muted)] transition hover:border-[#0E7490]/50 hover:text-[var(--text)]"
                   >
                     {sq}
                   </button>
@@ -386,14 +386,14 @@ export function AskAiDrawer() {
               key={msg.id}
               className={
                 msg.role === "user"
-                  ? "ml-auto max-w-[85%] rounded-2xl border border-[#B45309]/35 bg-[#B45309]/12 px-5 py-3.5 text-[14.5px] leading-[1.6] text-[var(--text)] dark:border-[#F59E0B]/35 dark:bg-[#F59E0B]/12"
+                  ? "ml-auto max-w-[85%] rounded-2xl border border-[#0E7490]/35 bg-[#0E7490]/12 px-5 py-3.5 text-[14.5px] leading-[1.6] text-[var(--text)] dark:border-[#22D3EE]/35 dark:bg-[#22D3EE]/12"
                   : msg.isError
-                  ? "rounded-2xl border border-[#DC2626]/35 bg-[#DC2626]/8 px-5 py-4 text-[14px] leading-[1.6] text-[var(--text)]"
+                  ? "rounded-2xl border border-[#E11D48]/35 bg-[#E11D48]/8 px-5 py-4 text-[14px] leading-[1.6] text-[var(--text)]"
                   : "rounded-2xl border border-[var(--card-border)] bg-[var(--card)] px-5 py-4 text-[14.5px] leading-[1.68] text-[var(--text)]/95 shadow-xs"
               }
             >
               {msg.isError && (
-                <div className="mb-2 inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#DC2626] dark:text-[#F87171]">
+                <div className="mb-2 inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#E11D48] dark:text-[#F87171]">
                   <AlertTriangle className="h-3.5 w-3.5" />
                   <span>Temporary Issue</span>
                 </div>
@@ -407,7 +407,7 @@ export function AskAiDrawer() {
                   type="button"
                   onClick={() => handleRetry(msg)}
                   disabled={loading}
-                  className="mt-3.5 inline-flex items-center gap-2 rounded-xl border border-[#DC2626]/40 bg-[#DC2626]/12 px-3.5 py-2 text-[12.5px] font-semibold text-[#DC2626] transition hover:bg-[#DC2626]/20 disabled:opacity-50 dark:text-[#F87171]"
+                  className="mt-3.5 inline-flex items-center gap-2 rounded-xl border border-[#E11D48]/40 bg-[#E11D48]/12 px-3.5 py-2 text-[12.5px] font-semibold text-[#E11D48] transition hover:bg-[#E11D48]/20 disabled:opacity-50 dark:text-[#F87171]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Click to Retry</span>
@@ -423,7 +423,7 @@ export function AskAiDrawer() {
                       className="rounded-lg border border-[var(--card-border)] bg-[var(--bg)] px-2.5 py-1 font-mono text-[11px]"
                     >
                       <span className="text-[var(--text-faint)]">{chip.label}: </span>
-                      <span className="font-semibold text-[#B45309] dark:text-[#F59E0B]">
+                      <span className="font-semibold text-[#0E7490] dark:text-[#22D3EE]">
                         {chip.value}
                       </span>
                     </span>
@@ -460,7 +460,7 @@ export function AskAiDrawer() {
                   </div>
                 ) : (
                   <details className="mt-3.5 rounded-xl border border-[var(--card-border)] bg-[var(--bg)]/60 px-3.5 py-2">
-                    <summary className="cursor-pointer select-none font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#B45309] hover:opacity-85 dark:text-[#F59E0B]">
+                    <summary className="cursor-pointer select-none font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#0E7490] hover:opacity-85 dark:text-[#22D3EE]">
                       View Breakdown ({msg.rows.length} rows)
                     </summary>
                     <div className="mt-2.5 overflow-x-auto rounded-lg border border-[var(--card-border)] bg-[var(--card)]">
@@ -506,7 +506,7 @@ export function AskAiDrawer() {
               aria-busy="true"
               aria-live="polite"
             >
-              <div className="mb-3 flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#B45309] dark:text-[#F59E0B]">
+              <div className="mb-3 flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#0E7490] dark:text-[#22D3EE]">
                 <Sparkles className="h-3.5 w-3.5 animate-pulse" />
                 <span>{retrying ? "Retrying automatically..." : "Analyzing match data..."}</span>
               </div>
@@ -538,12 +538,12 @@ export function AskAiDrawer() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={`Ask a ${format} cricket question...`}
-              className="flex-1 rounded-xl border border-[var(--card-border)] bg-[var(--bg)] px-4 py-3 text-[13.5px] text-[var(--text)] outline-none placeholder:text-[var(--text-faint)] focus:border-[#B45309] dark:focus:border-[#F59E0B]"
+              className="flex-1 rounded-xl border border-[var(--card-border)] bg-[var(--bg)] px-4 py-3 text-[13.5px] text-[var(--text)] outline-none placeholder:text-[var(--text-faint)] focus:border-[#0E7490] dark:focus:border-[#22D3EE]"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
-              className="inline-flex h-[46px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#B45309] to-[#D97706] px-5 text-[13px] font-semibold text-white transition hover:opacity-95 disabled:opacity-45 dark:from-[#D97706] dark:to-[#F59E0B] dark:text-[#0F1115]"
+              className="inline-flex h-[46px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#0E7490] to-[#0891B2] px-5 text-[13px] font-semibold text-white transition hover:opacity-95 disabled:opacity-45 dark:from-[#D97706] dark:to-[#22D3EE] dark:text-[#0A0F1E]"
             >
               <Send className="h-4 w-4" />
               <span>Ask</span>

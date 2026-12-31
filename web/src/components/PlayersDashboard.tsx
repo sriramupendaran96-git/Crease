@@ -454,12 +454,12 @@ export function PlayersDashboard({
       <AppNavbar />
       <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:px-8">
         {/* Compact Title & League Filter Bar */}
-        <header className="mb-5 flex flex-col gap-3 rounded-2xl border border-white/75 bg-white/80 p-4 shadow-sm backdrop-blur-xl dark:border-[#222732] dark:bg-[#161920]/85">
+        <header className="mb-5 flex flex-col gap-3 rounded-2xl border border-white/75 bg-white/80 p-4 shadow-sm backdrop-blur-xl dark:border-[#1E293B] dark:bg-[#11182C]/85">
           <div>
-            <h1 className="text-xl font-extrabold tracking-tight text-[#161920] dark:text-white">
+            <h1 className="text-xl font-extrabold tracking-tight text-[#11182C] dark:text-white">
               Player Stats &amp; Scouting Hub
             </h1>
-            <p className="text-xs text-[#57534E] dark:text-[#D6CBB8]">
+            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
               Full-database player search, phase strike rates &amp; strengths/weaknesses analysis.
             </p>
           </div>
@@ -473,8 +473,8 @@ export function PlayersDashboard({
                   onClick={() => setLeague(lg)}
                   className={`key-pill rounded-full px-3 py-1 text-[11px] font-semibold ${
                     active
-                      ? "border glow-active border-[#B45309] bg-[#B45309]/14 text-[#B45309] dark:border-[#F59E0B]/60 dark:bg-[#F59E0B]/18 dark:text-[#F59E0B]"
-                      : "border border-white/75 bg-white/82 text-slate-700 dark:border-[#222732] dark:bg-[#161920] dark:text-[#D6CBB8]"
+                      ? "border glow-active border-[#0E7490] bg-[#0E7490]/14 text-[#0E7490] dark:border-[#22D3EE]/60 dark:bg-[#22D3EE]/18 dark:text-[#22D3EE]"
+                      : "border border-white/75 bg-white/82 text-slate-700 dark:border-[#1E293B] dark:bg-[#11182C] dark:text-[#94A3B8]"
                   }`}
                 >
                   {LEAGUE_LABELS[lg] || lg.toUpperCase()}
@@ -485,8 +485,8 @@ export function PlayersDashboard({
         </header>
 
       {error && (
-        <div className="mb-5 flex items-start gap-3 rounded-2xl border border-[#0F766E]/35 bg-[#0F766E]/10 p-4 text-sm text-[#8a5a12] dark:border-[#fbbf24]/35 dark:bg-[#fbbf24]/10 dark:text-[#fbbf24]">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#0F766E] dark:text-[#fbbf24]" />
+        <div className="mb-5 flex items-start gap-3 rounded-2xl border border-[#D97706]/35 bg-[#D97706]/10 p-4 text-sm text-[#8a5a12] dark:border-[#fbbf24]/35 dark:bg-[#fbbf24]/10 dark:text-[#fbbf24]">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#D97706] dark:text-[#fbbf24]" />
           <div>
             <p className="font-semibold">Unable to load player stats</p>
             <p className="mt-1 text-xs opacity-90">{error}</p>
@@ -495,22 +495,22 @@ export function PlayersDashboard({
       )}
 
       {/* Search + Mode Card */}
-      <div className="rounded-3xl border border-white/80 bg-white/86 p-5 shadow-sm backdrop-blur-xl dark:border-[#222732] dark:bg-[#161920]/82">
+      <div className="rounded-3xl border border-white/80 bg-white/86 p-5 shadow-sm backdrop-blur-xl dark:border-[#1E293B] dark:bg-[#11182C]/82">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative max-w-md flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#B45309] dark:text-[#F59E0B]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0E7490] dark:text-[#22D3EE]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search any player or team across all matches..."
-              className="w-full rounded-full border border-[#DFD6C7] bg-white py-2.5 pl-10 pr-9 text-xs font-medium text-[#161920] outline-none focus:border-[#B45309] dark:border-[#222732] dark:bg-[#161920] dark:text-white"
+              className="w-full rounded-full border border-[#D3DCE8] bg-white py-2.5 pl-10 pr-9 text-xs font-medium text-[#11182C] outline-none focus:border-[#0E7490] dark:border-[#1E293B] dark:bg-[#11182C] dark:text-white"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78716C] hover:text-[#B45309]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0E7490]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -518,8 +518,8 @@ export function PlayersDashboard({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#78716C] dark:text-[#D6CBB8]">
-              {loading && <RefreshCw className="h-3 w-3 animate-spin text-[#B45309]" />}
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+              {loading && <RefreshCw className="h-3 w-3 animate-spin text-[#0E7490]" />}
               {totalPlayers.toLocaleString()} players • {totalRows.toLocaleString()} records
             </span>
             {(["batting", "bowling"] as const).map((m) => (
@@ -529,8 +529,8 @@ export function PlayersDashboard({
                 onClick={() => setMode(m)}
                 className={`key-pill rounded-full px-4 py-1.5 text-xs font-semibold capitalize ${
                   mode === m
-                    ? "key-pill-active bg-gradient-to-b from-[#B45309] to-[#F59E0B] text-white dark:from-amber-500 dark:to-amber-600 dark:text-[#0F1115]"
-                    : "border border-[#DFD6C7] bg-[#FAF8F4] text-[#B45309] dark:border-[#222732] dark:bg-[#161920] dark:text-[#FFFDF9]"
+                    ? "key-pill-active bg-gradient-to-b from-[#0E7490] to-[#22D3EE] text-white dark:from-cyan-500 dark:to-cyan-600 dark:text-[#0A0F1E]"
+                    : "border border-[#D3DCE8] bg-[#F4F7FB] text-[#0E7490] dark:border-[#1E293B] dark:bg-[#11182C] dark:text-[#FFFFFF]"
                 }`}
               >
                 {m}
@@ -539,31 +539,31 @@ export function PlayersDashboard({
           </div>
         </div>
 
-        <p className="mb-3 flex items-center gap-1.5 text-[11px] text-[#B45309]/80 dark:text-[#F59E0B]/80">
+        <p className="mb-3 flex items-center gap-1.5 text-[11px] text-[#0E7490]/80 dark:text-[#22D3EE]/80">
           <Sparkles className="h-3.5 w-3.5" />
           Search by player or team, then click any match to open their full scouting breakdown.
         </p>
 
         <div className="overflow-x-auto">
           {!query.trim() ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#DFD6C7] bg-[#FAF8F4]/60 px-6 py-14 text-center dark:border-white/10 dark:bg-[#0F1115]/40">
-              <Search className="mb-3 h-7 w-7 text-[#B45309] dark:text-[#F59E0B]" />
-              <p className="text-sm font-semibold text-[#161920] dark:text-amber-50">
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#D3DCE8] bg-[#F4F7FB]/60 px-6 py-14 text-center dark:border-white/10 dark:bg-[#0A0F1E]/40">
+              <Search className="mb-3 h-7 w-7 text-[#0E7490] dark:text-[#22D3EE]" />
+              <p className="text-sm font-semibold text-[#11182C] dark:text-cyan-50">
                 Search any player to inspect their full profile
               </p>
-              <p className="mt-1 max-w-md text-xs text-[#78716C] dark:text-[#D6CBB8]">
+              <p className="mt-1 max-w-md text-xs text-[#64748B] dark:text-[#94A3B8]">
                 Enter a surname or team above (e.g. Kohli, Bumrah, Sharma, Starc) to view phase rates, strengths &amp; watchouts, and match history.
               </p>
             </div>
           ) : players.length === 0 ? (
-            <p className="py-12 text-center text-xs text-[#78716C] dark:text-[#D6CBB8]">
+            <p className="py-12 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
               {loading
                 ? "Searching player records..."
                 : "No players matched your search."}
             </p>
           ) : mode === "batting" ? (
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#DFD6C7] text-[10.5px] uppercase tracking-wider text-slate-500 dark:border-[#222732] dark:text-[#D6CBB8]">
+              <thead className="border-b border-[#D3DCE8] text-[10.5px] uppercase tracking-wider text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <tr>
                   <th className="px-3 py-2">Player</th>
                   <th className="px-2 py-2 text-right">Mat</th>
@@ -576,44 +576,44 @@ export function PlayersDashboard({
                   <th className="px-3 py-2 text-right">Death SR</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F3EFE7] dark:divide-white/[0.06]">
+              <tbody className="divide-y divide-[#EBF0F7] dark:divide-white/[0.06]">
                 {players.map((p) => (
                   <tr
                     key={p.player}
                     onClick={() => void openPlayerModal(p.player)}
-                    className="cursor-pointer transition hover:bg-[#FAF8F4] dark:hover:bg-[#F3EFE7]0/10"
+                    className="cursor-pointer transition hover:bg-[#F4F7FB] dark:hover:bg-[#EBF0F7]0/10"
                   >
                     <td className="px-3 py-2.5">
-                      <p className="font-semibold text-[#161920] dark:text-white">
+                      <p className="font-semibold text-[#11182C] dark:text-white">
                         {p.player}
                       </p>
-                      <p className="text-[10.5px] text-[#78716C] dark:text-[#D6CBB8]/60">
+                      <p className="text-[10.5px] text-[#64748B] dark:text-[#94A3B8]/60">
                         {p.team} •{" "}
                         {p.leagues.map((l) => LEAGUE_LABELS[l] || l.toUpperCase()).join(", ")}
                       </p>
                     </td>
-                    <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#FFFDF9]">
+                    <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#FFFFFF]">
                       {p.matches}
                     </td>
-                    <td className="px-2 py-2.5 text-right font-mono font-bold text-[#161920] tabular-nums dark:text-[#F59E0B]">
+                    <td className="px-2 py-2.5 text-right font-mono font-bold text-[#11182C] tabular-nums dark:text-[#22D3EE]">
                       {p.runs}
                     </td>
-                    <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#FFFDF9]">
+                    <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#FFFFFF]">
                       {p.highScore}
                     </td>
-                    <td className="px-2 py-2.5 text-right font-mono text-slate-700 tabular-nums dark:text-[#FFFDF9]">
+                    <td className="px-2 py-2.5 text-right font-mono text-slate-700 tabular-nums dark:text-[#FFFFFF]">
                       {p.sr}
                     </td>
-                    <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#FFFDF9]">
+                    <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#FFFFFF]">
                       {p.fours}/{p.sixes}
                     </td>
-                    <td className="px-2 py-2.5 text-right font-mono text-[#B45309] tabular-nums dark:text-[#F59E0B]">
+                    <td className="px-2 py-2.5 text-right font-mono text-[#0E7490] tabular-nums dark:text-[#22D3EE]">
                       {p.ppSr ?? "—"}
                     </td>
-                    <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#FFFDF9]">
+                    <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#FFFFFF]">
                       {p.midSr ?? "—"}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono font-semibold text-[#ea580c] tabular-nums dark:text-[#F59E0B]">
+                    <td className="px-3 py-2.5 text-right font-mono font-semibold text-[#ea580c] tabular-nums dark:text-[#22D3EE]">
                       {p.deathSr ?? "—"}
                     </td>
                   </tr>
@@ -622,7 +622,7 @@ export function PlayersDashboard({
             </table>
           ) : (
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#DFD6C7] text-[10.5px] uppercase tracking-wider text-slate-500 dark:border-[#222732] dark:text-[#D6CBB8]">
+              <thead className="border-b border-[#D3DCE8] text-[10.5px] uppercase tracking-wider text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <tr>
                   <th className="px-3 py-2">Bowler</th>
                   <th className="px-2 py-2 text-right">Mat</th>
@@ -634,41 +634,41 @@ export function PlayersDashboard({
                   <th className="px-3 py-2 text-right">Maidens</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F3EFE7] dark:divide-white/[0.06]">
+              <tbody className="divide-y divide-[#EBF0F7] dark:divide-white/[0.06]">
                 {players.map((p) => (
                   <tr
                     key={p.player}
                     onClick={() => void openPlayerModal(p.player)}
-                    className="cursor-pointer transition hover:bg-[#FAF8F4] dark:hover:bg-[#F3EFE7]0/10"
+                    className="cursor-pointer transition hover:bg-[#F4F7FB] dark:hover:bg-[#EBF0F7]0/10"
                   >
                     <td className="px-3 py-2.5">
-                      <p className="font-semibold text-[#161920] dark:text-white">
+                      <p className="font-semibold text-[#11182C] dark:text-white">
                         {p.player}
                       </p>
-                      <p className="text-[10.5px] text-[#78716C] dark:text-[#D6CBB8]/60">
+                      <p className="text-[10.5px] text-[#64748B] dark:text-[#94A3B8]/60">
                         {p.team} •{" "}
                         {p.leagues.map((l) => LEAGUE_LABELS[l] || l.toUpperCase()).join(", ")}
                       </p>
                     </td>
-                    <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#FFFDF9]">
+                    <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#FFFFFF]">
                       {p.matches}
                     </td>
-                    <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#FFFDF9]">
+                    <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#FFFFFF]">
                       {p.bowlOvers}
                     </td>
-                    <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#FFFDF9]">
+                    <td className="px-2 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#FFFFFF]">
                       {p.bowlRuns}
                     </td>
-                    <td className="px-2 py-2.5 text-right font-mono font-bold text-[#B45309] tabular-nums dark:text-[#F59E0B]">
+                    <td className="px-2 py-2.5 text-right font-mono font-bold text-[#0E7490] tabular-nums dark:text-[#22D3EE]">
                       {p.bowlWkts}
                     </td>
-                    <td className="px-2 py-2.5 text-right font-mono text-slate-700 tabular-nums dark:text-[#FFFDF9]">
+                    <td className="px-2 py-2.5 text-right font-mono text-slate-700 tabular-nums dark:text-[#FFFFFF]">
                       {p.economy ?? "—"}
                     </td>
-                    <td className="px-2 py-2.5 text-right font-mono text-[#ea580c] tabular-nums dark:text-[#F59E0B]">
+                    <td className="px-2 py-2.5 text-right font-mono text-[#ea580c] tabular-nums dark:text-[#22D3EE]">
                       {p.dotPct !== null ? `${p.dotPct}%` : "—"}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#FFFDF9]">
+                    <td className="px-3 py-2.5 text-right font-mono text-slate-600 tabular-nums dark:text-[#FFFFFF]">
                       {p.bowlMaidens}
                     </td>
                   </tr>
@@ -682,40 +682,40 @@ export function PlayersDashboard({
       {/* Player Scouting Report + Match-by-Match Form Modal */}
       {detailName && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F1115]/60 p-4 backdrop-blur-sm dark:bg-black/75"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0F1E]/60 p-4 backdrop-blur-sm dark:bg-black/75"
           onClick={() => setDetailName(null)}
         >
           <div
-            className="relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#DFD6C7] bg-white shadow-2xl dark:border-[#222732] dark:bg-[#161920]"
+            className="relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#D3DCE8] bg-white shadow-2xl dark:border-[#1E293B] dark:bg-[#11182C]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="h-1.5 w-full bg-gradient-to-r from-[#B45309] via-[#F59E0B] to-[#0F766E]" />
-            <div className="relative border-b border-[#DFD6C7] px-6 py-4 dark:border-[#222732]">
+            <div className="h-1.5 w-full bg-gradient-to-r from-[#0E7490] via-[#22D3EE] to-[#D97706]" />
+            <div className="relative border-b border-[#D3DCE8] px-6 py-4 dark:border-[#1E293B]">
               <button
                 type="button"
                 onClick={() => setDetailName(null)}
-                className="absolute right-4 top-4 rounded-full border border-[#DFD6C7] bg-[#F3EFE7] p-1.5 text-[#B45309] dark:border-[#222732] dark:bg-[#161920] dark:text-[#D6CBB8]"
+                className="absolute right-4 top-4 rounded-full border border-[#D3DCE8] bg-[#EBF0F7] p-1.5 text-[#0E7490] dark:border-[#1E293B] dark:bg-[#11182C] dark:text-[#94A3B8]"
               >
                 <X className="h-4 w-4" />
               </button>
               <div className="flex items-center gap-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B45309] dark:text-[#F59E0B]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0E7490] dark:text-[#22D3EE]">
                   Scouting Report
                 </p>
                 {report && (
-                  <span className="rounded-full border border-[#DFD6C7] bg-[#F3EFE7] px-2 py-0.5 text-[10px] font-bold text-[#B45309] dark:border-[#F59E0B]/35 dark:bg-[#F59E0B]/15 dark:text-[#F59E0B]">
+                  <span className="rounded-full border border-[#D3DCE8] bg-[#EBF0F7] px-2 py-0.5 text-[10px] font-bold text-[#0E7490] dark:border-[#22D3EE]/35 dark:bg-[#22D3EE]/15 dark:text-[#22D3EE]">
                     {report.role}
                   </span>
                 )}
               </div>
-              <h2 className="mt-0.5 text-xl font-bold text-[#161920] dark:text-white">
+              <h2 className="mt-0.5 text-xl font-bold text-[#11182C] dark:text-white">
                 {detailName}
               </h2>
             </div>
 
             <div className="overflow-y-auto px-6 py-5 space-y-5">
               {detailLoading ? (
-                <p className="py-10 text-center text-xs text-[#78716C] dark:text-[#D6CBB8]">
+                <p className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                   Analyzing career records...
                 </p>
               ) : (
@@ -725,45 +725,45 @@ export function PlayersDashboard({
                       {/* Quick Snapshot Pills */}
                       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 text-center text-xs">
                         {report.ppSr !== null && (
-                          <div className="rounded-2xl bg-[#F3EFE7]/80 p-2.5 dark:bg-[#161920]">
-                            <p className="text-[10px] text-[#78716C] dark:text-[#D6CBB8]">
+                          <div className="rounded-2xl bg-[#EBF0F7]/80 p-2.5 dark:bg-[#11182C]">
+                            <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                               Powerplay SR
                             </p>
-                            <p className="font-mono text-sm font-bold text-[#161920] dark:text-white">
+                            <p className="font-mono text-sm font-bold text-[#11182C] dark:text-white">
                               {report.ppSr}
                             </p>
                           </div>
                         )}
                         {report.deathSr !== null && (
-                          <div className="rounded-2xl bg-[#B45309]/8 p-2.5 dark:bg-[#B45309]/12">
-                            <p className="text-[10px] text-[#0F766E] dark:text-[#fbbf24]">
+                          <div className="rounded-2xl bg-[#0E7490]/8 p-2.5 dark:bg-[#0E7490]/12">
+                            <p className="text-[10px] text-[#D97706] dark:text-[#fbbf24]">
                               Death SR
                             </p>
-                            <p className="font-mono text-sm font-bold text-[#B45309] dark:text-[#F59E0B]">
+                            <p className="font-mono text-sm font-bold text-[#0E7490] dark:text-[#22D3EE]">
                               {report.deathSr}
                             </p>
                           </div>
                         )}
                         {report.bestBowling && (
-                          <div className="rounded-2xl bg-[#F3EFE7]/80 p-2.5 dark:bg-[#161920]">
-                            <p className="text-[10px] text-[#78716C] dark:text-[#D6CBB8]">
+                          <div className="rounded-2xl bg-[#EBF0F7]/80 p-2.5 dark:bg-[#11182C]">
+                            <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                               Best Bowling
                             </p>
-                            <p className="font-mono text-sm font-bold text-[#161920] dark:text-[#F59E0B]">
+                            <p className="font-mono text-sm font-bold text-[#11182C] dark:text-[#22D3EE]">
                               {report.bestBowling}
                             </p>
                           </div>
                         )}
                         {report.topVenue && (
-                          <div className="col-span-2 rounded-2xl border border-[#DFD6C7] bg-white px-3 py-2 text-left sm:col-span-3 dark:border-[#222732] dark:bg-[#161920]">
-                            <span className="text-[10px] font-semibold uppercase text-[#78716C]">
+                          <div className="col-span-2 rounded-2xl border border-[#D3DCE8] bg-white px-3 py-2 text-left sm:col-span-3 dark:border-[#1E293B] dark:bg-[#11182C]">
+                            <span className="text-[10px] font-semibold uppercase text-[#64748B]">
                               Top Venue:
                             </span>{" "}
-                            <span className="font-semibold text-[#161920] dark:text-white">
+                            <span className="font-semibold text-[#11182C] dark:text-white">
                               {report.topVenue}
                             </span>
                             {report.commonDismissal && (
-                              <span className="ml-3 text-[10.5px] text-[#78716C] dark:text-[#D6CBB8]">
+                              <span className="ml-3 text-[10.5px] text-[#64748B] dark:text-[#94A3B8]">
                                 • Common dismissal: {report.commonDismissal}
                               </span>
                             )}
@@ -773,24 +773,24 @@ export function PlayersDashboard({
 
                       {/* Strengths & Weaknesses */}
                       <div className="grid gap-3 sm:grid-cols-2">
-                        <div className="rounded-2xl border border-[#DFD6C7] bg-[#F3EFE7]/80 p-4 dark:border-[#F59E0B]/25 dark:bg-[#161920]">
-                          <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#B45309] dark:text-[#D6CBB8]">
-                            <TrendingUp className="h-3.5 w-3.5 text-[#B45309] dark:text-[#F59E0B]" />
+                        <div className="rounded-2xl border border-[#D3DCE8] bg-[#EBF0F7]/80 p-4 dark:border-[#22D3EE]/25 dark:bg-[#11182C]">
+                          <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0E7490] dark:text-[#94A3B8]">
+                            <TrendingUp className="h-3.5 w-3.5 text-[#0E7490] dark:text-[#22D3EE]" />
                             Strengths (Positives)
                           </h3>
-                          <ul className="space-y-1.5 text-xs font-medium text-[#161920] dark:text-[#FFFDF9]">
+                          <ul className="space-y-1.5 text-xs font-medium text-[#11182C] dark:text-[#FFFFFF]">
                             {report.strengths.map((s) => (
                               <li key={s}>• {s}</li>
                             ))}
                           </ul>
                         </div>
 
-                        <div className="rounded-2xl border border-[#B45309]/25 bg-[#B45309]/8 p-4 dark:border-[#0F766E]/30 dark:bg-[#B45309]/12">
-                          <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0F766E] dark:text-[#fbbf24]">
-                            <TrendingDown className="h-3.5 w-3.5 text-[#0F766E] dark:text-[#fbbf24]" />
+                        <div className="rounded-2xl border border-[#0E7490]/25 bg-[#0E7490]/8 p-4 dark:border-[#D97706]/30 dark:bg-[#0E7490]/12">
+                          <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#D97706] dark:text-[#fbbf24]">
+                            <TrendingDown className="h-3.5 w-3.5 text-[#D97706] dark:text-[#fbbf24]" />
                             Weaknesses (Watchouts)
                           </h3>
-                          <ul className="space-y-1.5 text-xs font-medium text-[#161920] dark:text-[#F59E0B]">
+                          <ul className="space-y-1.5 text-xs font-medium text-[#11182C] dark:text-[#22D3EE]">
                             {report.weaknesses.map((w) => (
                               <li key={w}>• {w}</li>
                             ))}
@@ -802,12 +802,12 @@ export function PlayersDashboard({
 
                   {/* Multi-Format Adaptability Splits (By Team | By Tournament) */}
                   {detailRows.length > 0 && (
-                    <div className="rounded-2xl border border-[#DFD6C7] bg-[#F3EFE7]/55 p-4 dark:border-[#222732] dark:bg-[#161920]">
+                    <div className="rounded-2xl border border-[#D3DCE8] bg-[#EBF0F7]/55 p-4 dark:border-[#1E293B] dark:bg-[#11182C]">
                       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#78716C] dark:text-[#D6CBB8]">
+                        <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
                           Multi-Format Adaptability Splits
                         </h3>
-                        <div className="inline-flex rounded-lg border border-[#DFD6C7] bg-white p-0.5 dark:border-white/10 dark:bg-[#0F1115]">
+                        <div className="inline-flex rounded-lg border border-[#D3DCE8] bg-white p-0.5 dark:border-white/10 dark:bg-[#0A0F1E]">
                           {(["team", "tournament"] as const).map((k) => (
                             <button
                               key={k}
@@ -815,8 +815,8 @@ export function PlayersDashboard({
                               onClick={() => setSplitView(k)}
                               className={`rounded-md px-2.5 py-1 text-[11px] font-semibold capitalize transition ${
                                 splitView === k
-                                  ? "bg-[#B45309] text-white dark:bg-[#F59E0B] dark:text-[#0F1115]"
-                                  : "text-[#78716C] hover:text-[#161920] dark:text-[#D6CBB8]"
+                                  ? "bg-[#0E7490] text-white dark:bg-[#22D3EE] dark:text-[#0A0F1E]"
+                                  : "text-[#64748B] hover:text-[#11182C] dark:text-[#94A3B8]"
                               }`}
                             >
                               By {k}
@@ -827,7 +827,7 @@ export function PlayersDashboard({
 
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-[11.5px]">
-                          <thead className="border-b border-[#DFD6C7] font-mono text-[9.5px] uppercase tracking-wider text-[#78716C] dark:border-white/10 dark:text-[#D6CBB8]">
+                          <thead className="border-b border-[#D3DCE8] font-mono text-[9.5px] uppercase tracking-wider text-[#64748B] dark:border-white/10 dark:text-[#94A3B8]">
                             <tr>
                               <th className="py-1.5 pr-3">{splitView === "team" ? "Team" : "Tournament"}</th>
                               <th className="px-2 py-1.5">Format</th>
@@ -838,14 +838,14 @@ export function PlayersDashboard({
                               <th className="py-1.5 pl-2 text-right">Wkts (Econ)</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#DFD6C7]/60 dark:divide-white/[0.06]">
+                          <tbody className="divide-y divide-[#D3DCE8]/60 dark:divide-white/[0.06]">
                             {(splitView === "team" ? groupedSplits.byTeam : groupedSplits.byTournament).map((g) => (
                               <tr key={`${g.label}-${g.format}`}>
-                                <td className="py-2 pr-3 font-semibold text-[#161920] dark:text-white">
+                                <td className="py-2 pr-3 font-semibold text-[#11182C] dark:text-white">
                                   {g.label}
                                 </td>
                                 <td className="px-2 py-2">
-                                  <span className="rounded bg-[#B45309]/12 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-[#B45309] dark:text-[#F59E0B]">
+                                  <span className="rounded bg-[#0E7490]/12 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-[#0E7490] dark:text-[#22D3EE]">
                                     {g.format}
                                   </span>
                                 </td>
@@ -866,11 +866,11 @@ export function PlayersDashboard({
 
                   {/* Match-by-Match Form Log */}
                   <div>
-                    <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-[#78716C] dark:text-[#D6CBB8]">
+                    <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
                       Recent Match Log ({detailRows.length})
                     </h3>
                     {detailRows.length === 0 ? (
-                      <p className="py-6 text-center text-xs text-[#78716C] dark:text-[#D6CBB8]">
+                      <p className="py-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                         No individual innings records found.
                       </p>
                     ) : (
@@ -878,28 +878,28 @@ export function PlayersDashboard({
                         {detailRows.map((r) => (
                           <div
                             key={r.id}
-                            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DFD6C7] bg-[#F3EFE7]/45 px-4 py-2.5 text-xs dark:border-[#222732] dark:bg-[#161920]"
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D3DCE8] bg-[#EBF0F7]/45 px-4 py-2.5 text-xs dark:border-[#1E293B] dark:bg-[#11182C]"
                           >
                             <div>
-                              <p className="font-semibold text-[#161920] dark:text-white">
+                              <p className="font-semibold text-[#11182C] dark:text-white">
                                 vs {r.opponent}{" "}
-                                <span className="font-normal text-[#78716C] dark:text-[#D6CBB8]/65">
+                                <span className="font-normal text-[#64748B] dark:text-[#94A3B8]/65">
                                   • {LEAGUE_LABELS[r.league] || r.league.toUpperCase()}
                                 </span>
                               </p>
-                              <p className="text-[10.5px] text-[#78716C] dark:text-[#D6CBB8]/65">
+                              <p className="text-[10.5px] text-[#64748B] dark:text-[#94A3B8]/65">
                                 {r.match_date || "Date N/A"} • {r.venue || "Venue N/A"}
                               </p>
                             </div>
                             <div className="text-right font-mono tabular-nums">
                               {(r.bat_balls > 0 || r.bat_runs > 0) && (
-                                <p className="font-bold text-[#161920] dark:text-[#F59E0B]">
+                                <p className="font-bold text-[#11182C] dark:text-[#22D3EE]">
                                   Bat: {r.bat_runs} ({r.bat_balls})
                                   {r.dismissal_kind ? "" : "*"}
                                 </p>
                               )}
                               {r.bowl_balls > 0 && (
-                                <p className="text-[#B45309] dark:text-[#F59E0B]">
+                                <p className="text-[#0E7490] dark:text-[#22D3EE]">
                                   Bowl: {r.bowl_wickets}/{r.bowl_runs} (
                                   {Math.floor(r.bowl_balls / 6)}.{r.bowl_balls % 6})
                                 </p>
