@@ -799,6 +799,21 @@ STEP 58: FIX RETIRED GEMINI 2.5 MODELS IN sqlSafety.ts (FROM VERCEL LOGS)
   at 512 across all shared AI calls.
 - Verified TSC_EXIT=0 and BUILD_EXIT=0. Ready to push to GitHub.
 
+STEP 59: BRANDED LANDING & CONTINUOUS LOOP ANIMATION (LOGO + CREASE ANALYTICS ONLY)
+- Added GPU-accelerated keyframes in web/src/app/globals.css (brandLandIn, brandWordLand,
+  brandLogoFloat, brandLogoFloatHero, brandTextShimmer, brandStumpBeat, brandDotPulse)
+  with full prefers-reduced-motion support and day/night theme parity.
+- Upgraded web/src/components/CreaseLogo.tsx to use React useId() for collision-free SVG
+  gradient IDs when multiple logos render, plus staggered ascending stump beats, pulsing
+  cyan ball halo, and drifting seam animation.
+- Created web/src/components/CreaseBrandLoader.tsx (strictly ONLY the logo and CREASE.
+  Analytics wordmark — zero spinners/bars/extra text) and web/src/app/loading.tsx for
+  route transitions, plus mounted splash transition in web/src/app/layout.tsx (~1.3s
+  landing + loop + fade-out).
+- Applied the landing + continuous shimmer/float loop to the navbar brand lockup in
+  web/src/components/AppNavbar.tsx.
+- Verified TSC_EXIT=0 and BUILD_EXIT=0. Ready to push to GitHub.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

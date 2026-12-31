@@ -43,13 +43,15 @@ export function AppNavbar({ onRefresh, isRefreshing, lastUpdated }: AppNavbarPro
   return (
     <header className="sticky top-[38px] z-40 h-[62px] border-b border-[#D3DCE8] bg-white/82 backdrop-blur-md dark:border-white/10 dark:bg-[#0A0F1E]/82">
       <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        {/* Zone 1: Brand Lockup (Custom C-Swoosh Ball + Wordmark) */}
+        {/* Zone 1: Brand Lockup (Landing + Continuous Loop Animation) */}
         <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-          <CreaseLogo className="h-9 w-9 shrink-0 drop-shadow-[0_0_10px_rgba(34,211,238,0.28)] transition duration-200 group-hover:scale-105 group-hover:drop-shadow-[0_0_14px_rgba(34,211,238,0.5)]" />
-          <div className="flex flex-col leading-none">
-            <span className="font-display text-[17px] font-bold tracking-[0.04em] text-[#0F172A] dark:text-cyan-50">
-              CREASE
-              <span className="text-[#0E7490] dark:text-[#22D3EE]">.</span>
+          <div className="crease-brand-logo-nav shrink-0 transition-transform duration-200 group-hover:scale-105">
+            <CreaseLogo className="h-9 w-9 shrink-0" animated />
+          </div>
+          <div className="crease-wordmark-enter flex flex-col leading-none">
+            <span className="font-display text-[17px] font-bold tracking-[0.04em]">
+              <span className="crease-wordmark-shimmer">CREASE</span>
+              <span className="crease-dot-loop text-[#0E7490] dark:text-[#22D3EE]">.</span>
             </span>
             <span className="mt-0.5 font-mono text-[8.5px] font-semibold uppercase tracking-[0.22em] text-[#0E7490] dark:text-[#22D3EE]/90">
               Analytics

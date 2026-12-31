@@ -347,6 +347,151 @@ button:not(:disabled):focus-visible svg {
   }
 }
 
+/* Crease Analytics branded landing + continuous loop animations */
+@keyframes brandLandIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.76) rotate(-8deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(3px) scale(1.06) rotate(1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes brandWordLand {
+  0% {
+    opacity: 0;
+    transform: translateX(-14px);
+    letter-spacing: 0.14em;
+  }
+  65% {
+    opacity: 1;
+    transform: translateX(2px);
+    letter-spacing: 0.04em;
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+    letter-spacing: 0.04em;
+  }
+}
+
+@keyframes brandLogoFloat {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+    filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.28));
+  }
+  50% {
+    transform: translateY(-2.5px) scale(1.045);
+    filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.62));
+  }
+}
+
+@keyframes brandLogoFloatHero {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+    filter: drop-shadow(0 0 22px rgba(34, 211, 238, 0.35));
+  }
+  50% {
+    transform: translateY(-7px) scale(1.06);
+    filter: drop-shadow(0 0 36px rgba(34, 211, 238, 0.78));
+  }
+}
+
+@keyframes brandTextShimmer {
+  0% {
+    background-position: -140% center;
+  }
+  100% {
+    background-position: 140% center;
+  }
+}
+
+@keyframes brandStumpBeat {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.84);
+  }
+}
+
+@keyframes brandDotPulse {
+  0%, 100% {
+    opacity: 0.78;
+    text-shadow: 0 0 4px rgba(34, 211, 238, 0.35);
+  }
+  50% {
+    opacity: 1;
+    text-shadow: 0 0 14px rgba(34, 211, 238, 0.95);
+  }
+}
+
+.crease-brand-logo-nav {
+  animation:
+    brandLandIn 680ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    brandLogoFloat 3.4s ease-in-out 680ms infinite;
+}
+
+.crease-brand-logo-hero {
+  animation:
+    brandLandIn 720ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    brandLogoFloatHero 2.2s ease-in-out 720ms infinite;
+}
+
+.crease-wordmark-enter {
+  animation: brandWordLand 680ms cubic-bezier(0.16, 1, 0.3, 1) 110ms both;
+}
+
+.crease-wordmark-shimmer {
+  background-image: linear-gradient(
+    110deg,
+    #0f172a 0%,
+    #0f172a 38%,
+    #0e7490 50%,
+    #0f172a 62%,
+    #0f172a 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: brandTextShimmer 3.8s ease-in-out infinite;
+}
+
+.dark .crease-wordmark-shimmer {
+  background-image: linear-gradient(
+    110deg,
+    #f0f9ff 0%,
+    #f0f9ff 36%,
+    #22d3ee 50%,
+    #fbbf24 55%,
+    #f0f9ff 66%,
+    #f0f9ff 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: brandTextShimmer 3.8s ease-in-out infinite;
+}
+
+.crease-dot-loop {
+  display: inline-block;
+  animation: brandDotPulse 2.4s ease-in-out infinite;
+}
+
+.crease-stump-loop {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: brandStumpBeat 2.2s ease-in-out infinite;
+}
+
 .animate-draw-path,
 .animate-draw-line {
   stroke-dasharray: 1600;
@@ -391,10 +536,20 @@ button:not(:disabled):focus-visible svg {
   .animate-ripple-ring,
   .animate-pulse-halo,
   .animate-score-flash,
-  .animate-seam-drift {
+  .animate-seam-drift,
+  .crease-brand-logo-nav,
+  .crease-brand-logo-hero,
+  .crease-wordmark-enter,
+  .crease-wordmark-shimmer,
+  .crease-dot-loop,
+  .crease-stump-loop {
     animation: none !important;
     transform: none !important;
     opacity: 1 !important;
+  }
+  .crease-wordmark-shimmer {
+    color: var(--text) !important;
+    background: none !important;
   }
 }
 

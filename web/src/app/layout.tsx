@@ -6,6 +6,7 @@ import { LiveTelemetryBar } from "@/components/LiveTelemetryBar";
 import { CommandPalette } from "@/components/CommandPalette";
 import { PitchlineBackdrop } from "@/components/PitchlineBackdrop";
 import { AskAiDrawer } from "@/components/AskAiDrawer";
+import { CreaseBrandLoader } from "@/components/CreaseBrandLoader";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -59,6 +60,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="cricket-motif-canvas relative font-sans antialiased selection:bg-[#0E7490]/20 selection:text-[#123E2A] dark:selection:bg-cyan-500/25 dark:selection:text-slate-200">
+        <CreaseBrandLoader variant="splash" />
         <PitchlineBackdrop />
         <div className="relative z-10">
           <TelemetryProvider>
