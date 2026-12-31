@@ -4,6 +4,7 @@ import "./globals.css";
 import { TelemetryProvider } from "@/components/TelemetryProvider";
 import { LiveTelemetryBar } from "@/components/LiveTelemetryBar";
 import { CommandPalette } from "@/components/CommandPalette";
+import { CricketBackdrop } from "@/components/CricketBackdrop";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -51,6 +52,7 @@ export default function RootLayout({
       <body className="relative font-sans antialiased selection:bg-emerald-500 selection:text-zinc-950">
         <div aria-hidden="true" className="grid-backdrop" />
         <div aria-hidden="true" className="stadium-watermark" />
+        <CricketBackdrop />
         <TelemetryProvider>
           <LiveTelemetryBar />
           {children}

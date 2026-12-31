@@ -1,4 +1,8 @@
 import { AnalyticsShowcase } from "@/components/AnalyticsShowcase";
+import {
+  RunRateTelemetryChart,
+  TelemetryChartMatch,
+} from "@/components/RunRateTelemetryChart";
 import { Scoreboard } from "@/components/Scoreboard";
 import { TacticalHero } from "@/components/TacticalHero";
 import { createBrowserSupabaseClient } from "@/lib/supabase";
@@ -19,7 +23,7 @@ export default async function HomePage() {
     );
   }
 
-  const [matchesRes, csCountRes, muCountRes] = await Promise.all([
+  const [matchesRes, csCountRes, muCountRes, chartMatchesRes] = await Promise.all([
     supabase
       .from("matches")
       .select("*")
@@ -27,11 +31,20 @@ export default async function HomePage() {
       .limit(100),
     supabase.from("cricsheet_matches").select("match_id", { count: "exact", head: true }),
     supabase.from("cricsheet_matchups").select("id", { count: "exact", head: true }),
+    supabase
+      .from("cricsheet_matches")
+      .select("match_id,league,match_type,match_date,venue,team_1,team_2,result_text,over_progression")
+      .in("match_type", ["T20", "IT20", "ODI"])
+      .order("match_date", { ascending: false })
+      .limit(8),
   ]);
 
   const matchesCount = csCountRes.count ?? 655;
   const matchupCount = muCountRes.count ?? 25928;
   const deliveriesLabel = `${matchesCount.toLocaleString()} Matches · ${matchupCount.toLocaleString()} Matchup Rows Indexed`;
+  const chartMatches = ((chartMatchesRes.data as TelemetryChartMatch[]) || []).filter(
+    (m) => Array.isArray(m.over_progression) && m.over_progression.length > 0
+  );
 
   return (
     <Scoreboard
@@ -43,6 +56,7 @@ export default async function HomePage() {
             matchesCount={matchesCount}
             deliveriesLabel={deliveriesLabel}
           />
+          <RunRateTelemetryChart matches={chartMatches} />
           <AnalyticsShowcase />
         </>
       }

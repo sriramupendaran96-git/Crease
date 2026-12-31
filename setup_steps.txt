@@ -423,6 +423,19 @@ STEP 31: TACTICAL TELEMETRY REDESIGN (CREASE.), CMD+K PALETTE & PLAYABLE HERO
   (Pitch Reports powered by venue_bias_index & venue_bowler_type_stats).
 - Added automatic 503/429 fallback to gemini-2.5-flash when gemini-3.8-flash spikes.
 
+STEP 32: SUBTLE CRICKET SVG BACKDROP & ANIMATED RUN-RATE TELEMETRY CHART
+- Built web/src/components/CricketBackdrop.tsx: whisper-soft geometric cricket oval,
+  30-yard circle, 22-yard pitch, stumps, and slowly drifting seam arcs mounted globally
+  in layout.tsx under the existing stadium watermark.
+- Added smooth CSS keyframe animations in globals.css (animate-draw-line, animate-bar-grow,
+  animate-pulse-halo, animate-seam-drift) respecting prefers-reduced-motion.
+- Built web/src/components/RunRateTelemetryChart.tsx powered live by PostgreSQL
+  cricsheet_matches.over_progression JSONB:
+  - Interactive animated SVG modes: Run Rate Curve, Worm (Cumulative Runs), and Per-Over Manhattan.
+  - Real match selector pills, hover crosshair with live readout, pulsing active halos,
+    wicket markers, and subtle Powerplay/Death shaded zones.
+- Mounted RunRateTelemetryChart directly on the landing page (web/src/app/page.tsx).
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

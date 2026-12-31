@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
-import { AlertTriangle, Database, Search, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AlertTriangle, Database, Radio, Search, X } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase";
 import { MatchRecord, RunEntry } from "@/lib/types";
 import { AppNavbar } from "./AppNavbar";
@@ -31,6 +31,7 @@ export function Scoreboard({ initialMatches, initialError, heroContent }: Scoreb
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedMatch, setSelectedMatch] = useState<MatchRecord | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [autoSync, setAutoSync] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
   const refreshMatches = useCallback(async () => {
@@ -59,6 +60,14 @@ export function Scoreboard({ initialMatches, initialError, heroContent }: Scoreb
       setIsRefreshing(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (!autoSync) return;
+    const id = setInterval(() => {
+      void refreshMatches();
+    }, 60_000);
+    return () => clearInterval(id);
+  }, [autoSync, refreshMatches]);
 
   const counts = useMemo(() => {
     const live = matches.filter((m) => isLiveMatch(m.status)).length;
@@ -308,25 +317,41 @@ export function Scoreboard({ initialMatches, initialError, heroContent }: Scoreb
             })}
           </div>
 
-          <div className="relative w-full md:max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-faint)]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search team, venue, league..."
-              className="w-full rounded-[12px] border border-[var(--card-border)] bg-[var(--card-solid)] py-2 pl-9 pr-8 text-[12px] text-[var(--text)] outline-none transition placeholder:text-[var(--text-faint)] focus:border-[#ff6a00]/60"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-faint)] hover:text-[var(--text)]"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
+          <div className="flex w-full items-center gap-2 md:w-auto">
+            <button
+              type="button"
+              onClick={() => setAutoSync((prev) => !prev)}
+              className={`inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[12px] border px-3 font-mono text-[10.5px] font-medium transition ${
+                autoSync
+                  ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-500"
+                  : "border-[var(--card-border)] bg-[var(--card-solid)] text-[var(--text-muted)] hover:border-emerald-500/40"
+              }`}
+              title="Toggle 60-second real-time score polling"
+            >
+              <Radio className={`h-3 w-3 ${autoSync ? "animate-pulse" : ""}`} />
+              <span>{autoSync ? "Live 60s" : "Manual"}</span>
+            </button>
+
+            <div className="relative flex-1 md:w-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-faint)]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search team, venue, league..."
+                className="w-full rounded-[12px] border border-[var(--card-border)] bg-[var(--card-solid)] py-2 pl-9 pr-8 text-[12px] text-[var(--text)] outline-none transition placeholder:text-[var(--text-faint)] focus:border-emerald-500/60"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-faint)] hover:text-[var(--text)]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
