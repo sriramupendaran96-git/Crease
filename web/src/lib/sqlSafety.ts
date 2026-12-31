@@ -181,11 +181,15 @@ export function validateReadOnlySql(
   return { ok: true, sql };
 }
 
+// Per-model in-memory cooldown when a Gemini model returns 429 (avoids hammering free-tier quota)
+const MODEL_COOLDOWN_UNTIL = new Map<string, number>();
+const RATE_LIMIT_COOLDOWN_MS = 60_000;
+
 export function getGeminiModels(): string[] {
   const ordered = [
     process.env.GEMINI_MODEL || "",
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
     "gemini-3.8-flash",
   ].filter(Boolean);
   return Array.from(new Set(ordered));
@@ -210,22 +214,33 @@ export async function callLlmFast(opts: {
     timeoutMs = 5500,
     jsonMode = false,
   } = opts;
+  // Cap output tokens tightly to stay well inside free-tier TPM/RPD budgets
+  const cappedMaxTokens = Math.min(Math.max(64, maxOutputTokens), 512);
 
   const geminiKey = process.env.GEMINI_API_KEY;
   let lastError = "";
 
   if (geminiKey) {
+    const now = Date.now();
     for (const model of getGeminiModels()) {
+      const cooldownEnd = MODEL_COOLDOWN_UNTIL.get(model) || 0;
+      if (cooldownEnd > now) {
+        lastError = `Gemini [${model}] cooling down after rate limit.`;
+        continue;
+      }
+
       const generationConfig: Record<string, unknown> = {
         temperature,
-        maxOutputTokens,
+        maxOutputTokens: cappedMaxTokens,
       };
       if (jsonMode) {
         generationConfig.responseMimeType = "application/json";
       }
-      // Disable hidden chain-of-thought on Gemini 2.5 models for sub-second responses
-      if (model.startsWith("gemini-2.5")) {
-        generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      // Keep reasoning lightweight so maxOutputTokens isn't spent on hidden thinking
+      if (model.startsWith("gemini-3.5-flash-lite") || model.startsWith("gemini-3.1-flash-lite")) {
+        generationConfig.thinkingConfig = { thinkingLevel: "MINIMAL" };
+      } else if (model.startsWith("gemini-3")) {
+        generationConfig.thinkingConfig = { thinkingLevel: "LOW" };
       }
 
       try {
@@ -244,6 +259,7 @@ export async function callLlmFast(opts: {
         );
 
         if (resp.ok) {
+          MODEL_COOLDOWN_UNTIL.delete(model);
           const json = await resp.json();
           const text = json?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
           if (text) {
@@ -256,6 +272,11 @@ export async function callLlmFast(opts: {
         const errText = await resp.text();
         lastError = `Gemini API error (${resp.status}) [${model}]: ${errText.slice(0, 220)}`;
         console.error(`[Crease AI] ${lastError}`);
+
+        if (resp.status === 429) {
+          MODEL_COOLDOWN_UNTIL.set(model, Date.now() + RATE_LIMIT_COOLDOWN_MS);
+          continue;
+        }
 
         // If thinkingConfig isn't supported on this model variant, retry without it once
         if (resp.status === 400 && generationConfig.thinkingConfig) {
@@ -281,7 +302,7 @@ export async function callLlmFast(opts: {
           continue;
         }
 
-        if (resp.status === 404 || resp.status === 503 || resp.status === 429) {
+        if (resp.status === 404 || resp.status === 503) {
           continue;
         }
       } catch (err) {

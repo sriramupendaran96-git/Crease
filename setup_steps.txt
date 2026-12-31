@@ -787,6 +787,18 @@ STEP 57: PROMPT 05A — CREASE AI INDEPENDENT INTEGRITY AUDIT & FIXES
   Modules 01-04 untouched. Verdict: READY AFTER MANUAL SMOKE TEST. Not pushed.
 - Saved full report to Implementation_Summaries/Prompt_05A_Crease_AI_Audit_Fix_Report.md.
 
+STEP 58: FIX RETIRED GEMINI 2.5 MODELS IN sqlSafety.ts (FROM VERCEL LOGS)
+- Diagnosed Vercel /api/crease-ai runtime logs: gemini-2.5-flash and gemini-2.5-flash-lite
+  returned 404 (retired), and gemini-3.8-flash returned 429 (quota exceeded).
+- Updated getGeminiModels() in web/src/lib/sqlSafety.ts to:
+  [GEMINI_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
+  (all 7 AI API routes share callLlmFast()).
+- Switched thinkingConfig to Gemini 3.x thinkingLevel ("MINIMAL" on Flash-Lite, "LOW" on
+  gemini-3.8-flash), preserving the existing 400 retry-without-thinkingConfig fallback.
+- Added free-tier guardrails: per-model 60s cooldown on HTTP 429 and capped maxOutputTokens
+  at 512 across all shared AI calls.
+- Verified TSC_EXIT=0 and BUILD_EXIT=0. Ready to push to GitHub.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
