@@ -588,6 +588,14 @@ STEP 45: MIDNIGHT INDIGO, ELECTRIC CYAN & WARM GOLD PALETTE
   Wagon Wheel, Over Heatmap, Ask AI FAB/drawer, and brand crest to electric cyan.
 - Preserved Crease Analytics brand name and both Day/Night stadium photographs.
 
+STEP 46: CUSTOM "C"-SWOOSH CRICKET BALL SVG LOGO & FAVICON
+- Crafted an original lightweight SVG logo (<2 KB, no stock attribution required) inspired by
+  Option 1's kinetic motion arc: a glowing Electric Cyan "C" swoosh wrapping a tilted Crimson
+  cricket ball with a Warm Gold stitched double seam on a Midnight Indigo rounded badge.
+- Applied cleanly to both web/src/components/CreaseLogo.tsx and web/src/app/icon.svg.
+- Paired the badge with a stacked broadcast wordmark ("CREASE." + tracked "ANALYTICS" subtitle)
+  and cyan hover glow in AppNavbar.tsx.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
