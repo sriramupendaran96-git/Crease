@@ -744,6 +744,49 @@ STEP 55: PROMPT 04 AUDIT FIXES — CHUNKED TEST HISTORY, PARTIAL OVERS & 4-INN W
 - Saved full report to Prompt_04_Audit_Report.md (workspace root) and updated
   Implementation_Summaries/Prompt_04_Match_Intelligence_Summary.md.
 
+STEP 56: MODULE 05 — CREASE AI CONVERSATIONAL CRICKET INTELLIGENCE (POST /api/crease-ai)
+- Created web/src/lib/creaseAiEngine.ts (intent router, entity extractor, conversation
+  continuity + explicit constraint overrides, unsupported handedness/tracking/win-prob
+  guards, LLM output leak sanitizer, and context-aware suggested follow-ups).
+- Created web/src/app/api/crease-ai/route.ts using strictly parameterized Supabase SDK
+  queries (zero raw SQL from user prompts), orchestrating Modules 01-04 (venueEngine,
+  matchupEngine, matchEngine, player_batting_metrics, cricsheet_bowler_overs) with
+  ambiguity clarification (e.g., "Sharma") and callLlmFast() interpretation.
+- Upgraded global AskAiDrawer.tsx with "Crease AI" as default primary tab (preserving
+  Quick Scout & Deep Query intact), displaying Verified Facts, AI Interpretation (Live AI /
+  Structured Fallback), Data Limitations, Supporting Evidence table, clickable module
+  links, clarification pills, active context strip, and New Chat reset.
+- Created & passed automated test suite web/scripts/test-crease-ai.mjs (23/23 unit tests,
+  TEST_EXIT=0) plus live Supabase data-path checks.
+- Verified TSC_EXIT_CODE=0, BUILD_EXIT_CODE=0, zero UI vendor/DB leaks, and Modules 01-04
+  completely untouched. Not pushed automatically.
+- Saved standalone summary to Implementation_Summaries/Prompt_05_Crease_AI_Summary.md.
+
+STEP 57: PROMPT 05A — CREASE AI INDEPENDENT INTEGRITY AUDIT & FIXES
+- Audited all 10 areas (A-J) against live Supabase data, reproducing and fixing:
+  1) P0 death_bowling_leaderboard .limit(1000) truncation (dropped 534/1,534 T20 rows &
+     108/1,108 ODI rows). Replaced with fetchAllRows() pagination ordered by unique id
+     (EXACT_MATCH=True vs SQL; T20 top 5 now includes N Mlaba, P Vastrakar, DJ Hawoe;
+     ODI #2 S Lamichhane restored).
+  2) P1 multi-turn venue-token leak ("Chennai" wiped out players) & 2-player player_venue
+     support + combined venue/style lookup with honest caveat.
+  3) P1 entity/routing gaps: venue_compare, Mumbai/city keywords + generalized ambiguity
+     clarification (matching venue + city), direct batter-vs-bowler H2H duel detection
+     ("Kohli vs Zampa ODI": 88r/102b, 1w), bowling/death-over player_profile stats
+     (JJ Bumrah T20 death: 7.52 RPO, 14w/193b), possessive stripping, lowercase lead-name
+     parsing, leagueHint follow-up preservation + caveat, team_performance sample-scope
+     caveat, and death_bowling_leaderboard team-scope caveat.
+  4) P1 security/safety hardening: bowling-speed & prompt/SQL-injection unsupported guards,
+     sanitizeFilterToken() before .ilike(), sanitizeContext() max lengths/matchId regex/
+     category allowlist, expanded parseLlmInterpretation() leak blocklist (model IDs, API
+     keys, prompts, table names). Confirmed exec_readonly_sql blocks information_schema.
+  5) P2 AskAiDrawer.tsx pendingAiPrompt now calls setChatMode("crease-ai") to keep active
+     tab synced.
+- Expanded web/scripts/test-crease-ai.mjs from 23 -> 37/37 passing tests (TEST_EXIT=0).
+- Verified TSC_EXIT=0, BUILD_EXIT=0 (/api/crease-ai 151 B), zero vendor/DB leaks, and
+  Modules 01-04 untouched. Verdict: READY AFTER MANUAL SMOKE TEST. Not pushed.
+- Saved full report to Implementation_Summaries/Prompt_05A_Crease_AI_Audit_Fix_Report.md.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
