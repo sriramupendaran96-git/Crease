@@ -424,7 +424,7 @@ export function LabDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+    <div className="min-h-screen text-[var(--text)]">
       <AppNavbar onRefresh={loadOverview} isRefreshing={loading} />
 
       <main className="mx-auto max-w-[1440px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">

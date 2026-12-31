@@ -461,6 +461,13 @@ STEP 34: RESTORED CREASE ANALYTICS BRAND, LOGO, STADIUM BACKDROP & WAGON WHEEL
   (4s, 6s, dots, balls, dismissals, strike rate) with shot-type filter pills, batter search,
   Off/Leg split bar, replay button, and transparent provenance note, mounted on /.
 
+STEP 35: FIXED STADIUM DAY/NIGHT BACKDROP ACROSS ALL ROUTES
+- Removed opaque bg-[var(--bg)] wrappers from LabDashboard.tsx and ScoutDashboard.tsx that
+  were completely painting over PitchlineBackdrop on /lab and /scout.
+- Replaced Tailwind <img> opacity utilities in PitchlineBackdrop.tsx with explicit CSS
+  .stadium-photo-layer (0.72 day / 0.78 night) and lighter .stadium-veil-layer in globals.css
+  so /stadium-day.jpg and /stadium-night.jpg render reliably on every route and theme toggle.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
