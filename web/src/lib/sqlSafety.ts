@@ -255,6 +255,7 @@ export async function callLlmFast(opts: {
 
         const errText = await resp.text();
         lastError = `Gemini API error (${resp.status}) [${model}]: ${errText.slice(0, 220)}`;
+        console.error(`[Crease AI] ${lastError}`);
 
         // If thinkingConfig isn't supported on this model variant, retry without it once
         if (resp.status === 400 && generationConfig.thinkingConfig) {

@@ -625,6 +625,23 @@ STEP 48: PLAYER INTELLIGENCE & SCOUTING PLATFORM (/PLAYERS OVERHAUL)
   Adaptability & Log, Compare side-by-side, AI Scouting Report) + dual URL/localStorage persistence.
 - Preserved legacy GET /api/players and PlayersDashboard.tsx untouched for backward compatibility.
 
+STEP 49: PROMPT 01A — PLAYER INTELLIGENCE QUALITY AUDIT & DEFECT FIXES
+- Fixed AI cache-key case mismatch (|intel -> |INTEL matching upsert_scouting_report_cache),
+  stopped caching fallback reports on Gemini outage, ignored stale provider='engine' cache rows,
+  and surfaced honest aiStatus ("live" | "fallback") badge in PlayerIntelligenceHub.
+- Fixed Player Comparison silent format substitution by enforcing strictFormat=true and scoping
+  all single-format metrics, DNA, phases, and heatmap coherently to effectiveFormat; added
+  Sample (Mat / Bat Balls) row and Format Mismatch alert.
+- Aligned Rotation Index fallback formula with SQL view: (nonBndBalls - dots) / nonBndBalls
+  (verified exact match on V Kohli ODI=0.538, T20, JJ Bumrah ODI, RA Jadeja TEST).
+- Added 'retired not out' to NOT_OUT_KINDS across batting, splits, dismissals, and entry points;
+  added timed out / handled the ball / retired not out and penalty extras subtraction to
+  sync_cricsheet.py and sync_cricsheet_deliveries.py.
+- Added explicit "Modeled Zones" badge & "Actual vs Modeled" disclaimer in WagonWheelPanel.tsx.
+- Added server-side console.error logging in sqlSafety.ts to diagnose live Gemini failure status
+  observed across /api/player-intelligence, /api/scout, and /api/ask-crease on Vercel.
+- Saved full audit report to Implementation_Summaries/Prompt_01A_Quality_Audit_Summary.md.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

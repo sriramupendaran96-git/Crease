@@ -307,12 +307,14 @@ export function PlayerIntelligenceHub({
 
   const [profile, setProfile] = useState<PlayerProfile | null>(null);
   const [compareProfile, setCompareProfile] = useState<PlayerProfile | null>(null);
+  const [compareError, setCompareError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [compareLoading, setCompareLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [aiReport, setAiReport] = useState<AiBriefing | null>(null);
   const [aiCached, setAiCached] = useState(false);
+  const [aiStatus, setAiStatus] = useState<"live" | "fallback" | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
 
   // Restore state from URL query params -> fallback localStorage
@@ -393,16 +395,20 @@ export function PlayerIntelligenceHub({
 
   const loadProfile = useCallback(async (name: string, fmtVal: string, isCompare = false) => {
     if (!name) return;
-    if (isCompare) setCompareLoading(true);
-    else {
+    if (isCompare) {
+      setCompareLoading(true);
+      setCompareError(null);
+    } else {
       setLoading(true);
       setError(null);
       setAiReport(null);
+      setAiStatus(null);
     }
 
     try {
+      const strictQs = isCompare ? "&strictFormat=true" : "";
       const res = await fetch(
-        `/api/player-intelligence?mode=profile&player=${encodeURIComponent(name)}&format=${encodeURIComponent(fmtVal)}`
+        `/api/player-intelligence?mode=profile&player=${encodeURIComponent(name)}&format=${encodeURIComponent(fmtVal)}${strictQs}`
       );
       const json = await res.json();
       if (!res.ok) {
@@ -411,6 +417,7 @@ export function PlayerIntelligenceHub({
           setProfile(null);
         } else {
           setCompareProfile(null);
+          setCompareError(json.error || `No ${fmtVal} data available for ${name}.`);
         }
         return;
       }
@@ -418,6 +425,7 @@ export function PlayerIntelligenceHub({
       else setProfile(json as PlayerProfile);
     } catch {
       if (!isCompare) setError("Network error while loading player profile.");
+      else setCompareError("Network error while loading comparison player.");
     } finally {
       if (isCompare) setCompareLoading(false);
       else setLoading(false);
@@ -430,11 +438,12 @@ export function PlayerIntelligenceHub({
     }
   }, [hydrated, selectedPlayer, format, loadProfile]);
 
+  // Always compare Player B strictly in Player A's effectiveFormat (apples-to-apples!)
   useEffect(() => {
-    if (hydrated && comparePlayer && section === "compare") {
-      void loadProfile(comparePlayer, format, true);
+    if (hydrated && comparePlayer && section === "compare" && profile?.effectiveFormat) {
+      void loadProfile(comparePlayer, profile.effectiveFormat, true);
     }
-  }, [hydrated, comparePlayer, format, section, loadProfile]);
+  }, [hydrated, comparePlayer, section, profile?.effectiveFormat, loadProfile]);
 
   const generateAiReport = async (force = false) => {
     if (!profile || aiLoading) return;
@@ -463,6 +472,7 @@ export function PlayerIntelligenceHub({
       if (res.ok && json.report) {
         setAiReport(json.report as AiBriefing);
         setAiCached(Boolean(json.cached));
+        setAiStatus(json.aiStatus === "live" ? "live" : "fallback");
       }
     } finally {
       setAiLoading(false);
@@ -1115,6 +1125,13 @@ export function PlayerIntelligenceHub({
                     <div className="skeleton-shimmer h-6 w-1/3 rounded-md" />
                     <div className="skeleton-shimmer mt-4 h-48 w-full rounded-xl" />
                   </div>
+                ) : compareError ? (
+                  <div className="flex items-center gap-3 rounded-[20px] border border-[#D97706]/35 bg-[#D97706]/10 p-6 text-[13.5px] text-[#D97706] dark:text-[#FBBF24]">
+                    <AlertTriangle className="h-5 w-5 shrink-0" />
+                    <span>
+                      <strong>Format mismatch prevented:</strong> {compareError} Try switching the format selector above to compare in a shared format.
+                    </span>
+                  </div>
                 ) : compareProfile ? (
                   <div className="grid gap-5 lg:grid-cols-12">
                     <div className="rounded-[20px] border border-[var(--card-border)] bg-[var(--card)] p-6 lg:col-span-5">
@@ -1148,20 +1165,21 @@ export function PlayerIntelligenceHub({
                           </thead>
                           <tbody className="divide-y divide-[var(--card-border)]/50 font-mono tabular-nums">
                             {[
-                              { label: "DNA Rating", a: profile.dna.overallRating, b: compareProfile.dna.overallRating, hi: true },
-                              { label: "Runs", a: profile.batting.runs, b: compareProfile.batting.runs, hi: true },
-                              { label: "Average", a: profile.batting.average, b: compareProfile.batting.average, hi: true },
-                              { label: "Strike Rate", a: profile.batting.strikeRate, b: compareProfile.batting.strikeRate, hi: true },
-                              { label: "BPD", a: profile.batting.bpd, b: compareProfile.batting.bpd, hi: true },
-                              { label: "BPB (lower=faster)", a: profile.batting.bpb, b: compareProfile.batting.bpb, hi: false },
-                              { label: "Rotation Index", a: profile.batting.rotationIndex, b: compareProfile.batting.rotationIndex, hi: true },
-                              { label: "Powerplay SR", a: profile.batting.ppSr, b: compareProfile.batting.ppSr, hi: true },
-                              { label: "Death SR", a: profile.batting.deathSr, b: compareProfile.batting.deathSr, hi: true },
-                              { label: "Wickets", a: profile.bowling?.wickets ?? null, b: compareProfile.bowling?.wickets ?? null, hi: true },
-                              { label: "Economy (lower=better)", a: profile.bowling?.economy ?? null, b: compareProfile.bowling?.economy ?? null, hi: false },
+                              { label: "Sample (Mat / Bat Balls)", a: `${profile.batting.matches}m / ${profile.batting.balls}b`, b: `${compareProfile.batting.matches}m / ${compareProfile.batting.balls}b`, hi: true, numeric: false },
+                              { label: "DNA Rating", a: profile.dna.overallRating, b: compareProfile.dna.overallRating, hi: true, numeric: true },
+                              { label: "Runs", a: profile.batting.runs, b: compareProfile.batting.runs, hi: true, numeric: true },
+                              { label: "Average", a: profile.batting.average, b: compareProfile.batting.average, hi: true, numeric: true },
+                              { label: "Strike Rate", a: profile.batting.strikeRate, b: compareProfile.batting.strikeRate, hi: true, numeric: true },
+                              { label: "BPD", a: profile.batting.bpd, b: compareProfile.batting.bpd, hi: true, numeric: true },
+                              { label: "BPB (lower=faster)", a: profile.batting.bpb, b: compareProfile.batting.bpb, hi: false, numeric: true },
+                              { label: "Rotation Index", a: profile.batting.rotationIndex, b: compareProfile.batting.rotationIndex, hi: true, numeric: true },
+                              { label: "Powerplay SR", a: profile.batting.ppSr, b: compareProfile.batting.ppSr, hi: true, numeric: true },
+                              { label: "Death SR", a: profile.batting.deathSr, b: compareProfile.batting.deathSr, hi: true, numeric: true },
+                              { label: "Wickets", a: profile.bowling?.wickets ?? null, b: compareProfile.bowling?.wickets ?? null, hi: true, numeric: true },
+                              { label: "Economy (lower=better)", a: profile.bowling?.economy ?? null, b: compareProfile.bowling?.economy ?? null, hi: false, numeric: true },
                             ].map((row) => {
-                              const aNum = row.a !== null ? Number(row.a) : null;
-                              const bNum = row.b !== null ? Number(row.b) : null;
+                              const aNum = row.numeric && row.a !== null ? Number(row.a) : null;
+                              const bNum = row.numeric && row.b !== null ? Number(row.b) : null;
                               const aWins =
                                 aNum !== null && bNum !== null && (row.hi ? aNum > bNum : aNum < bNum);
                               const bWins =
@@ -1216,7 +1234,12 @@ export function PlayerIntelligenceHub({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    {aiCached && (
+                    {aiStatus === "fallback" && (
+                      <span className="rounded-lg border border-[#D97706]/35 bg-[#D97706]/10 px-2.5 py-1 font-mono text-[10px] text-[#D97706] dark:text-[#FBBF24]">
+                        Structured Fallback
+                      </span>
+                    )}
+                    {aiCached && aiStatus === "live" && (
                       <span className="rounded-lg border border-[var(--card-border)] bg-[var(--bg)] px-2.5 py-1 font-mono text-[10px] text-[var(--text-faint)]">
                         Cached Briefing
                       </span>

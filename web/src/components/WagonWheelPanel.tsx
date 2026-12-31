@@ -197,8 +197,11 @@ export function WagonWheelPanel({
         {/* Header */}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0E7490] dark:text-cyan-400">
-              Interactive Wagon Wheel
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0E7490] dark:text-cyan-400">
+              <span>Interactive Wagon Wheel</span>
+              <span className="rounded-md border border-[#D97706]/35 bg-[#D97706]/12 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold tracking-[0.06em] text-[#D97706] dark:text-[#FBBF24]">
+                Modeled Zones
+              </span>
             </div>
             <h2 className="mt-0.5 font-display text-[20px] font-bold tracking-[-0.02em] text-[#11182C] dark:text-cyan-50">
               {activePlayer.player}{" "}
@@ -474,9 +477,11 @@ export function WagonWheelPanel({
                 <span className="h-2.5 w-2.5 rounded-full bg-[#f43f5e]" /> Wicket
               </span>
             </div>
-            <p className="text-[11px] leading-relaxed text-[#64748B] dark:text-slate-200/50">
-              Boundary (4s, 6s), dot, ball, and dismissal counts reflect live match records. Shot
-              directions are distributed consistently across scoring zones for visual exploration.
+            <p className="text-[11px] leading-relaxed text-[#64748B] dark:text-slate-200/55">
+              <strong>Actual vs Modeled:</strong> 4s, 6s, dots, balls, and dismissal counts reflect
+              real match records. Shot directions on the wheel are{" "}
+              <strong>modeled across zones</strong> for visual exploration — not real ball-tracking
+              coordinates.
             </p>
           </div>
         </div>

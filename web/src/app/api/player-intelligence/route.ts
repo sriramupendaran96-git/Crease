@@ -90,6 +90,13 @@ async function safeSelect<T>(
   }
 }
 
+const NOT_OUT_KINDS = new Set(["", "not out", "retired hurt", "retired not out"]);
+
+function isOutDismissal(kind: string | null | undefined): boolean {
+  const dk = (kind || "").trim().toLowerCase();
+  return !NOT_OUT_KINDS.has(dk);
+}
+
 function summarizeBatting(rows: RawInning[], viewRow: RawBatMetric | null): BattingSummary {
   const matchesSet = new Set<string>();
   let innings = 0;
@@ -134,8 +141,7 @@ function summarizeBatting(rows: RawInning[], viewRow: RawBatMetric | null): Batt
     else if (rr >= 50) fifties += 1;
     else if (rr >= 30) thirties += 1;
 
-    const dk = (r.dismissal_kind || "").trim().toLowerCase();
-    if (!dk || dk === "not out" || dk === "retired hurt") {
+    if (!isOutDismissal(r.dismissal_kind)) {
       notOuts += 1;
     } else {
       dismissals += 1;
@@ -173,7 +179,7 @@ function summarizeBatting(rows: RawInning[], viewRow: RawBatMetric | null): Batt
     boundaryRunPct: runs > 0 ? Number(((bndRuns / runs) * 100).toFixed(1)) : null,
     rotationIndex:
       viewRow?.rotation_index ??
-      (nonBndBalls > 0 ? Number(((runs - bndRuns) / nonBndBalls).toFixed(3)) : null),
+      (nonBndBalls > 0 ? Number(((nonBndBalls - dots) / nonBndBalls).toFixed(3)) : null),
     ppBalls,
     ppRuns,
     ppSr,
@@ -238,8 +244,7 @@ function buildSplits(rows: RawInning[], by: "team" | "league") {
     cur.matchIds.add(r.match_id);
     cur.runs += r.bat_runs || 0;
     cur.balls += r.bat_balls || 0;
-    const dk = (r.dismissal_kind || "").trim().toLowerCase();
-    if (dk && dk !== "not out" && dk !== "retired hurt") cur.dismissals += 1;
+    if (isOutDismissal(r.dismissal_kind)) cur.dismissals += 1;
     cur.fours += r.fours || 0;
     cur.sixes += r.sixes || 0;
     cur.bowlBalls += r.bowl_balls || 0;
@@ -436,31 +441,38 @@ export async function GET(request: NextRequest) {
     overRowsAll.forEach((r) => fmtSet.add((r.format || "T20").toUpperCase()));
     const availableFormats = Array.from(fmtSet).sort();
 
-    // Determine effective format for scoped metrics & DNA
+    // Determine effective format for coherent single-format metrics & DNA
+    const strictFormat = searchParams.get("strictFormat") === "true";
     let effectiveFormat = formatParam;
+
+    if (strictFormat && formatParam !== "ALL" && !availableFormats.includes(formatParam)) {
+      return NextResponse.json(
+        {
+          error: `${player} has no ${formatParam} matches in the current dataset.`,
+          unavailableFormat: true,
+          availableFormats,
+        },
+        { status: 404 }
+      );
+    }
+
     if (effectiveFormat === "ALL" || !availableFormats.includes(effectiveFormat)) {
       if (availableFormats.includes("T20")) effectiveFormat = "T20";
       else if (availableFormats.includes("ODI")) effectiveFormat = "ODI";
       else effectiveFormat = availableFormats[0] || "T20";
     }
 
-    const scopedInnings =
-      formatParam === "ALL"
-        ? allInnings
-        : allInnings.filter((r) => (r.match_type || "T20").toUpperCase() === effectiveFormat);
+    // Scope ALL single-format profile metrics, DNA, phases, and heatmap coherently to effectiveFormat
+    const scopedInnings = allInnings.filter(
+      (r) => (r.match_type || "T20").toUpperCase() === effectiveFormat
+    );
 
     const viewBat =
       batMetricsAll.find((b) => (b.format || "").toUpperCase() === effectiveFormat) || null;
-    const batting = summarizeBatting(
-      formatParam === "ALL" ? scopedInnings : allInnings.filter((r) => (r.match_type || "").toUpperCase() === effectiveFormat),
-      formatParam === "ALL" ? null : viewBat
-    );
+    const batting = summarizeBatting(scopedInnings, viewBat);
 
-    // Bowling summary & over heatmap
-    const bowlInns =
-      formatParam === "ALL"
-        ? allInnings
-        : allInnings.filter((r) => (r.match_type || "").toUpperCase() === effectiveFormat);
+    // Bowling summary & over heatmap (coherently scoped to effectiveFormat)
+    const bowlInns = scopedInnings;
     const overScoped = overRowsAll.filter(
       (r) => (r.format || "").toUpperCase() === effectiveFormat
     );
@@ -581,7 +593,7 @@ export async function GET(request: NextRequest) {
 
     for (const r of scopedInnings) {
       const k = (r.dismissal_kind || "").trim().toLowerCase();
-      if (!k || k === "not out" || k === "retired hurt") continue;
+      if (!isOutDismissal(k)) continue;
       rawDismissalMap.set(k, (rawDismissalMap.get(k) || 0) + 1);
       if (k.includes("caught")) dismissalCounts.Caught += 1;
       else if (k.includes("bowled") || k.includes("lbw")) dismissalCounts["Bowled / LBW"] += 1;
@@ -622,18 +634,15 @@ export async function GET(request: NextRequest) {
       };
     });
 
-    // Entry-point buckets
-    const entryScoped =
-      formatParam === "ALL"
-        ? entryAll
-        : entryAll.filter((e) => (e.format || "").toUpperCase() === effectiveFormat);
+    // Entry-point buckets (coherently scoped to effectiveFormat)
+    const entryScoped = entryAll.filter(
+      (e) => (e.format || "").toUpperCase() === effectiveFormat
+    );
     const eMap = new Map<string, { inns: number; runs: number; balls: number; outs: number }>();
     const collapse = { inns: 0, runs: 0, balls: 0, outs: 0 };
     for (const e of entryScoped) {
       const cur = eMap.get(e.entry_bucket) || { inns: 0, runs: 0, balls: 0, outs: 0 };
-      const isOut = Boolean(
-        e.dismissal_kind && !["not out", "retired hurt"].includes(e.dismissal_kind.toLowerCase())
-      );
+      const isOut = isOutDismissal(e.dismissal_kind);
       cur.inns += 1;
       cur.runs += e.bat_runs || 0;
       cur.balls += e.bat_balls || 0;
@@ -708,11 +717,11 @@ export async function GET(request: NextRequest) {
       },
       matchups: {
         vsBowlers: matchupsBat
-          .filter((m) => formatParam === "ALL" || m.format === effectiveFormat)
+          .filter((m) => m.format === effectiveFormat)
           .slice(0, 10)
           .map((m) => fmtMatchup(m, "bowler")),
         vsBatters: matchupsBowl
-          .filter((m) => formatParam === "ALL" || m.format === effectiveFormat)
+          .filter((m) => m.format === effectiveFormat)
           .slice(0, 10)
           .map((m) => fmtMatchup(m, "batter")),
       },
@@ -765,26 +774,35 @@ export async function POST(request: NextRequest) {
     .update(JSON.stringify({ player, format, profileSummary }))
     .digest("hex");
 
-  const cacheKey = `${player}|${format}|intel`;
+  // Cache key MUST match upsert_scouting_report_cache uppercasing (PLAYER|FORMAT|INTEL)
+  const fmtUpper = format.toUpperCase();
+  const cacheKey = `${player}|${fmtUpper}|INTEL`;
 
   if (!force) {
     const cached = await safeSelect<{
       data_hash: string;
+      provider: string;
       report_json: Record<string, unknown>;
       updated_at: string;
     }>(
       supabase
         .from("scouting_report_cache")
-        .select("data_hash,report_json,updated_at")
+        .select("data_hash,provider,report_json,updated_at")
         .eq("cache_key", cacheKey)
         .limit(1)
     );
-    if (cached[0] && cached[0].data_hash === dataHash && cached[0].report_json) {
+    if (
+      cached[0] &&
+      cached[0].data_hash === dataHash &&
+      cached[0].provider !== "engine" &&
+      cached[0].report_json
+    ) {
       return NextResponse.json({
         player,
-        format,
+        format: fmtUpper,
         cached: true,
         cachedAt: cached[0].updated_at,
+        aiStatus: "live",
         engine: "crease-ai",
         report: cached[0].report_json,
       });
@@ -808,20 +826,22 @@ STRICT RULES:
 
   const llm = await callLlmFast({
     systemPrompt,
-    userPrompt: JSON.stringify({ player, format, data: profileSummary }),
+    userPrompt: JSON.stringify({ player, format: fmtUpper, data: profileSummary }),
     temperature: 0.25,
     maxOutputTokens: 680,
-    timeoutMs: 6500,
+    timeoutMs: 8000,
     jsonMode: true,
   });
 
   let report: Record<string, unknown> | null = null;
+  let aiStatus: "live" | "fallback" = "fallback";
   if (llm.ok) {
     const cleaned = llm.text.replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
     try {
       const parsed = JSON.parse(cleaned);
       if (parsed && parsed.executiveSummary && Array.isArray(parsed.matchupDirectives)) {
         report = parsed;
+        aiStatus = "live";
       }
     } catch {
       report = null;
@@ -830,7 +850,7 @@ STRICT RULES:
 
   if (!report) {
     report = {
-      headline: `${player} — ${format} Tactical Briefing`,
+      headline: `${player} — ${fmtUpper} Tactical Briefing`,
       confidence: "moderate",
       executiveSummary:
         "Generated from live performance splits and DNA metrics. Use the phase and matchup tabs to target peak threat windows and pressure zones.",
@@ -849,24 +869,27 @@ STRICT RULES:
     };
   }
 
-  // Persist quietly in cache if table exists (non-blocking)
-  try {
-    await supabase.rpc("upsert_scouting_report_cache", {
-      p_player: player,
-      p_format: `${format}|intel`,
-      p_data_hash: dataHash,
-      p_provider: llm.ok ? llm.provider : "engine",
-      p_report_json: report,
-      p_balls: Number((profileSummary?.batting as { balls?: number } | undefined)?.balls || 0),
-    });
-  } catch {
-    // Non-blocking cache write
+  // Only cache REAL AI reports — never pollute cache with fallback text during transient outages
+  if (aiStatus === "live" && llm.ok) {
+    try {
+      await supabase.rpc("upsert_scouting_report_cache", {
+        p_player: player,
+        p_format: `${fmtUpper}|INTEL`,
+        p_data_hash: dataHash,
+        p_provider: llm.provider,
+        p_report_json: report,
+        p_balls: Number((profileSummary?.batting as { balls?: number } | undefined)?.balls || 0),
+      });
+    } catch (err) {
+      console.error("[Crease AI] scouting_report_cache write failed:", err);
+    }
   }
 
   return NextResponse.json({
     player,
-    format,
+    format: fmtUpper,
     cached: false,
+    aiStatus,
     engine: "crease-ai",
     report,
   });

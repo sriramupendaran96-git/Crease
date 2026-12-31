@@ -173,10 +173,11 @@ def parse_match_json(match_id: str, league: str, payload: dict) -> tuple[dict, l
                 noballs = int(extras.get("noballs") or 0)
                 byes = int(extras.get("byes") or 0)
                 legbyes = int(extras.get("legbyes") or 0)
+                penalty = int(extras.get("penalty") or 0)
 
                 is_legal_for_team = (wides == 0 and noballs == 0)
                 is_ball_faced = (wides == 0)
-                bowler_conceded = tot_r - byes - legbyes
+                bowler_conceded = tot_r - byes - legbyes - penalty
 
                 total_runs += tot_r
                 extras_total += ext_r
@@ -248,7 +249,15 @@ def parse_match_json(match_id: str, league: str, payload: dict) -> tuple[dict, l
                         ob["dismissal"] = f"st {fielders[0]} b {bowler}"
                     else:
                         ob["dismissal"] = kind
-                    if kind not in ("run out", "retired hurt", "retired out", "obstructing the field"):
+                    if kind not in (
+                        "run out",
+                        "retired hurt",
+                        "retired not out",
+                        "retired out",
+                        "obstructing the field",
+                        "timed out",
+                        "handled the ball",
+                    ):
                         bw["wickets"] += 1
 
             for bname, lballs in over_legal_by_bowler.items():

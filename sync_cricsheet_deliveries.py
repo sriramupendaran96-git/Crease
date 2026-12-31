@@ -14,7 +14,15 @@ from dotenv import load_dotenv
 load_dotenv()
 
 CRICSHEET_BASE = "https://cricsheet.org/downloads"
-NON_BOWLER_WICKETS = {"run out", "retired hurt", "retired out", "obstructing the field"}
+NON_BOWLER_WICKETS = {
+    "run out",
+    "retired hurt",
+    "retired not out",
+    "retired out",
+    "obstructing the field",
+    "timed out",
+    "handled the ball",
+}
 
 
 def init_supabase():
@@ -123,12 +131,13 @@ def parse_match_deliveries(
                 noballs = int(extras.get("noballs") or 0)
                 byes = int(extras.get("byes") or 0)
                 legbyes = int(extras.get("legbyes") or 0)
+                penalty = int(extras.get("penalty") or 0)
 
                 is_wide = wides > 0
                 is_noball = noballs > 0
                 is_legal_for_batter = not is_wide
                 is_legal_for_bowler = not is_wide and not is_noball
-                bowler_conceded = total_runs - byes - legbyes
+                bowler_conceded = total_runs - byes - legbyes - penalty
 
                 # Record batter entry state on first ball seen
                 if batter not in batter_state:
