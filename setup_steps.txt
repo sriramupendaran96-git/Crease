@@ -468,6 +468,14 @@ STEP 35: FIXED STADIUM DAY/NIGHT BACKDROP ACROSS ALL ROUTES
   .stadium-photo-layer (0.72 day / 0.78 night) and lighter .stadium-veil-layer in globals.css
   so /stadium-day.jpg and /stadium-night.jpg render reliably on every route and theme toggle.
 
+STEP 36: UNIVERSAL CRICKET Q&A, TEAM ALIASES & HEAD-TO-HEAD STRUGGLE LOOKUPS
+- Added TEAM_ALIASES resolver (RCB, CSK, MI, KKR, SRH, RR, PBKS, DC, LSG, GT, IND, AUS, etc.),
+  automatic year (e.g. 2026) and league (IPL/WPL/BBL/...) detection in /api/scout/route.ts.
+- Added live cricsheet_matches head-to-head aggregation (teamHeadToHead) answering
+  "Which team did RCB struggle against most in 2026?" in both Gemini and zero-key fallback mode.
+- Upgraded Gemini system prompt in /api/scout to answer ANY cricket question (DB stats first,
+  general cricket knowledge clearly labeled when outside the current DB slice).
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

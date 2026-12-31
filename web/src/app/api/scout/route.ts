@@ -230,6 +230,48 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ error: "Unsupported mode" }, { status: 400 });
 }
 
+const TEAM_ALIASES: Record<string, string[]> = {
+  rcb: ["Royal Challengers Bengaluru", "Royal Challengers Bangalore"],
+  csk: ["Chennai Super Kings"],
+  mi: ["Mumbai Indians"],
+  kkr: ["Kolkata Knight Riders"],
+  srh: ["Sunrisers Hyderabad"],
+  rr: ["Rajasthan Royals"],
+  pbks: ["Punjab Kings"],
+  kxip: ["Punjab Kings", "Kings XI Punjab"],
+  dc: ["Delhi Capitals"],
+  lsg: ["Lucknow Super Giants"],
+  gt: ["Gujarat Titans"],
+  gg: ["Gujarat Giants"],
+  upw: ["UP Warriorz"],
+  ind: ["India"],
+  aus: ["Australia"],
+  eng: ["England"],
+  sa: ["South Africa"],
+  nz: ["New Zealand"],
+  pak: ["Pakistan"],
+  sl: ["Sri Lanka"],
+  wi: ["West Indies"],
+  ban: ["Bangladesh"],
+  afg: ["Afghanistan"],
+  zim: ["Zimbabwe"],
+  ire: ["Ireland"],
+};
+
+function resolveTeamAliases(qLower: string, knownTeams: string[]): string[] {
+  const hits = new Set<string>();
+  for (const t of knownTeams) {
+    if (qLower.includes(t.toLowerCase())) hits.add(t);
+  }
+  for (const [alias, fullNames] of Object.entries(TEAM_ALIASES)) {
+    const re = new RegExp(`\\b${alias}\\b`, "i");
+    if (re.test(qLower)) {
+      for (const fn of fullNames) hits.add(fn);
+    }
+  }
+  return Array.from(hits);
+}
+
 export async function POST(request: NextRequest) {
   const supabase = createBrowserSupabaseClient();
   if (!supabase) {
@@ -246,14 +288,20 @@ export async function POST(request: NextRequest) {
 
   const qLower = question.toLowerCase();
 
-  // Detect format directly from the question text before falling back to the UI dropdown
+  // Detect format, year, and league directly from the question text
   const format = /\btests?\b/.test(qLower)
     ? "TEST"
     : /\bodis?\b|one[- ]day/.test(qLower)
     ? "ODI"
-    : /\bt20s?\b|it20/.test(qLower)
+    : /\b(t20s?|it20|ipl|wpl|bbl|psl|cpl|sat|ilt|hnd|sma|rcb|csk|kkr|srh|pbks|lsg|dc|gt)\b/.test(qLower)
     ? "T20"
     : dropdownFormat;
+
+  const yearMatch = qLower.match(/\b(20[0-2]\d)\b/);
+  const targetYear = yearMatch ? yearMatch[1] : null;
+  const leagueHint = (["ipl", "wpl", "bbl", "psl", "cpl", "sat", "ilt", "hnd", "sma"] as const).find(
+    (lg) => new RegExp(`\\b${lg}\\b`).test(qLower)
+  );
 
   // Pull compact pre-calculated context from all 4 Supabase views
   const [playersRes, teamsRes, venueStatsRes, venueBiasRes] = await Promise.all([
@@ -272,7 +320,7 @@ export async function POST(request: NextRequest) {
         .select("*")
         .eq("format", format)
         .order("innings", { ascending: false })
-        .limit(40)
+        .limit(60)
     ),
     safeSelect<VenueBowlerTypeStat>(
       supabase
@@ -297,12 +345,18 @@ export async function POST(request: NextRequest) {
   const venueStats = venueStatsRes.rows;
   const venueBias = venueBiasRes.rows;
 
-  // Match entities mentioned inside the question
+  // Match entities (supporting aliases like RCB, CSK, MI, IND, AUS, etc.)
+  const resolvedTeamNames = resolveTeamAliases(
+    qLower,
+    teams.map((t) => t.team)
+  );
   const matchedPlayers = players.filter((p) => {
     const tokens = p.player.toLowerCase().split(/\s+/).filter((t) => t.length >= 4);
     return qLower.includes(p.player.toLowerCase()) || tokens.some((t) => qLower.includes(t));
   });
-  const matchedTeams = teams.filter((t) => qLower.includes(t.team.toLowerCase()));
+  const matchedTeams = teams.filter((t) =>
+    resolvedTeamNames.some((n) => n.toLowerCase() === t.team.toLowerCase())
+  );
   const matchedVenues = Array.from(
     new Set(
       venueStats
@@ -317,11 +371,97 @@ export async function POST(request: NextRequest) {
     )
   );
 
-  // If Gemini / OpenAI key is configured, let the LLM answer strictly from retrieved view data
+  // Pull real head-to-head match results from cricsheet_matches when a team/year is mentioned
+  interface TeamMatchRecord {
+    team: string;
+    totalMatches: number;
+    wins: number;
+    losses: number;
+    opponents: Array<{
+      opponent: string;
+      league: string;
+      played: number;
+      wins: number;
+      losses: number;
+      results: string[];
+    }>;
+  }
+
+  let teamHeadToHead: TeamMatchRecord | null = null;
+  const primaryTeamName = matchedTeams[0]?.team || resolvedTeamNames[0] || null;
+  if (primaryTeamName) {
+    let mReq = supabase
+      .from("cricsheet_matches")
+      .select("match_date,league,team_1,team_2,winner,result_text")
+      .or(`team_1.eq.${primaryTeamName},team_2.eq.${primaryTeamName}`)
+      .order("match_date", { ascending: false })
+      .limit(200);
+    if (targetYear) {
+      mReq = mReq.gte("match_date", `${targetYear}-01-01`).lte("match_date", `${targetYear}-12-31`);
+    }
+    if (leagueHint) {
+      mReq = mReq.eq("league", leagueHint);
+    }
+
+    const mRes = await safeSelect<{
+      match_date: string;
+      league: string;
+      team_1: string;
+      team_2: string;
+      winner: string | null;
+      result_text: string | null;
+    }>(mReq);
+
+    if (mRes.rows.length > 0) {
+      const oppMap = new Map<
+        string,
+        { opponent: string; league: string; played: number; wins: number; losses: number; results: string[] }
+      >();
+      let wins = 0;
+      let losses = 0;
+      for (const r of mRes.rows) {
+        const opp = r.team_1 === primaryTeamName ? r.team_2 : r.team_1;
+        const key = `${opp}|${r.league}`;
+        const cur = oppMap.get(key) || {
+          opponent: opp,
+          league: r.league.toUpperCase(),
+          played: 0,
+          wins: 0,
+          losses: 0,
+          results: [],
+        };
+        cur.played += 1;
+        if (r.winner === primaryTeamName) {
+          cur.wins += 1;
+          wins += 1;
+        } else if (r.winner) {
+          cur.losses += 1;
+          losses += 1;
+        }
+        if (r.result_text) cur.results.push(`${r.match_date}: ${r.result_text}`);
+        oppMap.set(key, cur);
+      }
+      const opponents = Array.from(oppMap.values()).sort(
+        (a, b) => b.losses - a.losses || a.wins / Math.max(a.played, 1) - b.wins / Math.max(b.played, 1)
+      );
+      teamHeadToHead = {
+        team: primaryTeamName,
+        totalMatches: mRes.rows.length,
+        wins,
+        losses,
+        opponents,
+      };
+    }
+  }
+
+  // Feed rich Supabase data into Gemini with universal cricket Q&A instructions
   const llmContext = {
     format,
+    targetYear,
+    leagueHint,
     matchedPlayers: matchedPlayers.slice(0, 6),
     matchedTeams: matchedTeams.slice(0, 4),
+    teamHeadToHead,
     teamStandingsByScoring: teams.slice(0, 12),
     strugglingTeams: [...teams]
       .filter((t) => t.mid_rpo !== null && t.innings >= 2)
@@ -340,24 +480,56 @@ export async function POST(request: NextRequest) {
   };
 
   const llm = await synthesizeWithLLM(
-    "You are Crease Pulse AI Scout. Answer BOTH player-specific AND broad strategic/team questions (strengths, weaknesses, struggling teams, pacing patterns, venues) concisely in plain English (3–5 sentences). Use ONLY exact numbers in the JSON context. Never invent stats.",
-    `Question: ${question}\n\nPre-calculated Supabase View Data:\n${JSON.stringify(llmContext)}`
+    `You are Crease Analytics AI Scout — a knowledgeable, concise cricket analyst powered by Gemini and live Supabase data.
+RULES:
+1. You can answer ANY cricket-related question: live DB stats, head-to-head match results, team struggles/strengths, player analysis, tactics, pitch conditions, rules, records, or cricket history.
+2. FIRST check the provided Supabase JSON context (especially teamHeadToHead for "which opponent did team X struggle against", matchedPlayers, matchedTeams, matchedVenueStats, and leaderboards). Whenever relevant numbers exist in the JSON, cite those EXACT numbers accurately.
+3. Keep answers concise (3–5 clear sentences). Note IPL vs WPL clearly if both appear in teamHeadToHead.
+4. If the question falls outside the provided Supabase JSON slice, answer accurately from your general cricket knowledge and briefly note "(from general cricket knowledge)" so you never fabricate DB records.`,
+    `Question: ${question}\n\nLive Supabase Context:\n${JSON.stringify(llmContext)}`
   );
 
   const metrics: MetricChip[] = [];
   const sources: string[] = [];
 
   if (llm) {
+    if (teamHeadToHead) sources.push("cricsheet_matches");
     if (matchedPlayers.length) sources.push("player_batting_metrics");
     if (matchedTeams.length) sources.push("team_phase_shift_metrics");
     if (matchedVenues.length) sources.push("venue_bowler_type_stats");
     if (venueBias.length) sources.push("venue_bias_index");
-    if (sources.length === 0) sources.push("player_batting_metrics", "team_phase_shift_metrics");
+    if (sources.length === 0) sources.push("gemini_cricket_knowledge");
     return NextResponse.json({ answer: llm.text, sources, metrics, engine: llm.provider });
   }
 
-  // Built-in deterministic Q&A engine grounded directly on the 4 views + team-filtered innings
+  // Built-in deterministic Q&A engine (runs if Gemini/OpenAI are temporarily unavailable)
   let answer = "";
+
+  const asksAgainstOrStruggle = /\b(struggl|lost|lose|loss|losses|tough|hardest|beat|defeat|worst|opponent|against|vs)\b/.test(qLower);
+
+  // Instant exact answer for "Which team did RCB struggle against in 2026?"
+  if (teamHeadToHead && asksAgainstOrStruggle) {
+    const lossOpps = teamHeadToHead.opponents.filter((o) => o.losses > 0);
+    sources.push("cricsheet_matches");
+    const scopeLabel = [leagueHint?.toUpperCase(), targetYear].filter(Boolean).join(" ") || format;
+    if (lossOpps.length > 0) {
+      answer =
+        `${teamHeadToHead.team} (${scopeLabel}: ${teamHeadToHead.wins}W–${teamHeadToHead.losses}L across ${teamHeadToHead.totalMatches} matches in your DB) ` +
+        `lost to: ${lossOpps
+          .map(
+            (o) =>
+              `${o.opponent} (${o.league}: ${o.losses}L/${o.wins}W — ${o.results[0] || ""})`
+          )
+          .join(" • ")}.`;
+      lossOpps.slice(0, 3).forEach((o) =>
+        metrics.push({ label: `${o.opponent} (${o.league})`, value: `${o.losses}L · ${o.wins}W` })
+      );
+    } else {
+      answer = `${teamHeadToHead.team} went undefeated (${teamHeadToHead.wins}W–0L) across ${teamHeadToHead.totalMatches} ${scopeLabel} matches in your database.`;
+      metrics.push({ label: "Record", value: `${teamHeadToHead.wins}W–0L` });
+    }
+    return NextResponse.json({ answer, sources, metrics, engine: "engine" });
+  }
 
   const asksForBatter = /\b(batters?|batsman|batsmen|batting|run[- ]?scorer|most runs|top runs|highest runs)\b/.test(qLower);
   const asksForBowler = /\b(bowlers?|bowling|wicket[- ]?taker|most wickets|top wickets|econ(?:omy)?)\b/.test(qLower);
