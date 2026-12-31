@@ -157,3 +157,15 @@ After pushing to GitHub and waiting for Vercel to deploy:
 8. **Check Phases & Momentum Tab:** Verify the SVG cumulative worm chart renders with red wicket dots and factual Turning Points cards appear (with zero fake win probability).
 9. **Check Scorecard Tab:** Confirm the **Innings Total Reconciliation Strip** shows `OK` on every innings (`Team Total = Batter Runs + Extras`) and full batting/bowling tables scroll cleanly on mobile.
 10. **Test Persistence & AI:** Refresh (`F5`) — confirm the same match and tab remain open. Click **Generate Match Brief** (expect `Live AI` or `Structured Fallback`) and click **Ask AI** to test the drawer.
+
+---
+
+## Post-Audit Fixes Addendum (2026-12-31)
+
+Following the Independent Match Intelligence Integrity Audit (full report in `Prompt_04_Audit_Report.md`), all genuine P1/P2/P3 defects were fixed and verified (`TSC_EXIT_CODE=0`, `BUILD_EXIT_CODE=0`):
+
+- **Eliminated `TEST` historical row truncation (`api/match-intelligence/route.ts`):** Chunked `histRecentRows` into parallel groups of `4` players (`< 1,000` rows/chunk). Verified `tests:1223870` (`AUS vs IND MCG 2020`): `1,000 → 1,979 / 1,979` rows (`max_chunk = 680`); `tests:1426558` (`MCG 2024`): `1,000 → 1,728 / 1,728` rows (`max_chunk = 450`).
+- **Partial final overs excluded from `Dot-pressure squeeze` (`matchEngine.ts`):** Built `partialFinalOvers` map so `292` partial final T20 overs cannot falsely extend pressure streaks.
+- **Full 4-innings Test `WormSvg` + `Inn X · ` labels (`MatchIntelligenceHub.tsx`, `matchEngine.ts`):** Plots all `4` Test innings in distinct colors and prefixes turning points with the innings number when `> 2` innings or `TEST`.
+- **Honest recent-form label (`MatchIntelligenceHub.tsx`):** Relabeled `Last 5 Runs` → **`Last 5 Inns (newest→)`**.
+- **Verified full DB reconciliation:** `1,548 / 1,548` innings exact match on runs/extras, `over_progression` runs/wickets, and legal balls; `10`-match scorecard cross-check = `0` mismatches. Status: **READY FOR DEPLOYMENT** (not yet pushed).

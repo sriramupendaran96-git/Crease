@@ -210,7 +210,7 @@ function WormSvg({
 }: {
   overDeltas: Array<{ inning: number; team: string; points: OverDeltaPoint[] }>;
 }) {
-  const series = overDeltas.slice(0, 2).filter((s) => s.points.length > 0);
+  const series = overDeltas.slice(0, 4).filter((s) => s.points.length > 0);
   if (series.length === 0) return null;
 
   const width = 760;
@@ -227,7 +227,7 @@ function WormSvg({
 
   const x = (ov: number) => padL + (ov / maxOver) * innerW;
   const y = (rn: number) => padT + innerH - (rn / maxRuns) * innerH;
-  const colors = ["#22D3EE", "#FBBF24"];
+  const colors = ["#22D3EE", "#FBBF24", "#FB7185", "#A78BFA"];
 
   return (
     <div className="w-full overflow-x-auto">
@@ -1038,7 +1038,7 @@ export function MatchIntelligenceHub({
                           <th className="px-2 py-2 text-right">Dot%</th>
                           <th className="px-2 py-2 text-right bg-[#0E7490]/5 dark:bg-cyan-400/5">Idx Avg</th>
                           <th className="px-2 py-2 text-right bg-[#0E7490]/5 dark:bg-cyan-400/5">Idx SR</th>
-                          <th className="py-2 pl-2 text-right bg-[#0E7490]/5 dark:bg-cyan-400/5">Last 5 Runs</th>
+                          <th className="py-2 pl-2 text-right bg-[#0E7490]/5 dark:bg-cyan-400/5">Last 5 Inns (newest→)</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#EBF0F7] dark:divide-white/[0.06]">

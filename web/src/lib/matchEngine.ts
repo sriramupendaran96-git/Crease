@@ -265,15 +265,19 @@ export function buildOverDeltas(
 export function detectTurningPoints(
   fmt: string,
   overDeltas: Array<{ inning: number; team: string; points: OverDeltaPoint[] }>,
-  teams: TeamMatchComparison[]
+  teams: TeamMatchComparison[],
+  partialFinalOvers?: Map<number, boolean>
 ): TurningPointEvent[] {
   const events: TurningPointEvent[] = [];
   const burstThreshold = fmt === "TEST" ? 12 : fmt === "ODI" ? 14 : 16;
   const quietMax = fmt === "TEST" ? 1 : 3;
+  const showInnTag = fmt === "TEST" || overDeltas.length > 2;
 
   for (const inn of overDeltas) {
     const pts = inn.points;
     if (pts.length === 0) continue;
+    const isFinalPartial = Boolean(partialFinalOvers?.get(inn.inning));
+    const innPrefix = showInnTag ? `Inn ${inn.inning} · ` : "";
 
     // 1) Major scoring burst overs (top 2 bursts per innings above threshold)
     const bursts = [...pts]
@@ -285,7 +289,7 @@ export function detectTurningPoints(
         type: "scoring_burst",
         inning: inn.inning,
         team: inn.team,
-        overRange: `Over ${b.over}`,
+        overRange: `${innPrefix}Over ${b.over}`,
         title: `Scoring burst (${b.overRuns} runs)`,
         detail: `${inn.team} added ${b.overRuns} runs in over ${b.over}${b.overWickets > 0 ? ` (${b.overWickets} wkt)` : ""}.`,
         severity: b.overRuns >= burstThreshold + 4 ? "high" : "medium",
@@ -299,7 +303,7 @@ export function detectTurningPoints(
           type: "wicket_cluster",
           inning: inn.inning,
           team: inn.team,
-          overRange: `Over ${p.over}`,
+          overRange: `${innPrefix}Over ${p.over}`,
           title: `Wicket cluster (${p.overWickets} wkts)`,
           detail: `${inn.team} lost ${p.overWickets} wickets in over ${p.over} for ${p.overRuns} runs.`,
           severity: p.overWickets >= 3 ? "high" : "medium",
@@ -307,13 +311,14 @@ export function detectTurningPoints(
       }
     }
 
-    // 3) Sustained pressure spells (3+ consecutive quiet overs with <= quietMax runs)
+    // 3) Sustained pressure spells (3+ consecutive COMPLETED quiet overs with <= quietMax runs)
+    const completeLen = isFinalPartial ? Math.max(0, pts.length - 1) : pts.length;
     let runStart = -1;
     let runSum = 0;
     let runWkts = 0;
     let emittedPressure = false;
-    for (let i = 0; i <= pts.length; i++) {
-      const quiet = i < pts.length && pts[i].overRuns <= quietMax;
+    for (let i = 0; i <= completeLen; i++) {
+      const quiet = i < completeLen && pts[i].overRuns <= quietMax;
       if (quiet) {
         if (runStart === -1) {
           runStart = i;
@@ -329,7 +334,7 @@ export function detectTurningPoints(
             type: "pressure_spell",
             inning: inn.inning,
             team: inn.team,
-            overRange: `Overs ${pts[runStart].over}–${pts[i - 1].over}`,
+            overRange: `${innPrefix}Overs ${pts[runStart].over}–${pts[i - 1].over}`,
             title: `Dot-pressure squeeze (${len} overs)`,
             detail: `${inn.team} scored only ${runSum} runs across ${len} consecutive overs (${runWkts} wkt${runWkts === 1 ? "" : "s"}).`,
             severity: len >= 4 || runWkts >= 1 ? "high" : "medium",

@@ -176,50 +176,60 @@ async function buildFullMatchPayload(matchId: string) {
     matchupRaw.push(...rows);
   }
 
-  // Fetch indexed historical stats (batting metrics + recent match logs) for participating players
-  const [histBatMetrics, histRecentRows] = await Promise.all([
-    allPlayers.length > 0
-      ? safeSelect<{
-          player: string;
-          format: string;
-          matches_played: number;
-          runs: number;
-          balls: number;
-          average: number | null;
-          strike_rate: number | null;
-          bpd: number | null;
-          bpb: number | null;
-          dot_ball_pct: number | null;
-        }>(
-          supabase
-            .from("player_batting_metrics")
-            .select("player,format,matches_played,runs,balls,average,strike_rate,bpd,bpb,dot_ball_pct")
-            .eq("format", fmt)
-            .in("player", allPlayers)
-        )
-      : Promise.resolve([]),
-    allPlayers.length > 0
-      ? safeSelect<{
-          player: string;
-          match_id: string;
-          match_date: string | null;
-          bat_runs: number;
-          bat_balls: number;
-          bowl_balls: number;
-          bowl_runs: number;
-          bowl_wickets: number;
-          dismissal_kind: string | null;
-        }>(
+  // Fetch indexed historical stats (batting metrics + recent match logs) chunked by 4 players (< 1000 rows/chunk even for 22-player Tests!)
+  const histBatMetrics: Array<{
+    player: string;
+    format: string;
+    matches_played: number;
+    runs: number;
+    balls: number;
+    average: number | null;
+    strike_rate: number | null;
+    bpd: number | null;
+    bpb: number | null;
+    dot_ball_pct: number | null;
+  }> = [];
+  const histRecentRows: Array<{
+    player: string;
+    match_id: string;
+    match_date: string | null;
+    bat_runs: number;
+    bat_balls: number;
+    bowl_balls: number;
+    bowl_runs: number;
+    bowl_wickets: number;
+    dismissal_kind: string | null;
+  }> = [];
+
+  if (allPlayers.length > 0) {
+    const batPromise = safeSelect<(typeof histBatMetrics)[number]>(
+      supabase
+        .from("player_batting_metrics")
+        .select("player,format,matches_played,runs,balls,average,strike_rate,bpd,bpb,dot_ball_pct")
+        .eq("format", fmt)
+        .in("player", allPlayers)
+    );
+    const chunkPromises = [];
+    for (let i = 0; i < allPlayers.length; i += 4) {
+      const pChunk = allPlayers.slice(i, i + 4);
+      chunkPromises.push(
+        safeSelect<(typeof histRecentRows)[number]>(
           supabase
             .from("cricsheet_player_innings")
-            .select("player,match_id,match_date,bat_runs,bat_balls,bowl_balls,bowl_runs,bowl_wickets,dismissal_kind")
+            .select(
+              "player,match_id,match_date,bat_runs,bat_balls,bowl_balls,bowl_runs,bowl_wickets,dismissal_kind"
+            )
             .eq("match_type", fmt)
-            .in("player", allPlayers)
+            .in("player", pChunk)
             .order("match_date", { ascending: false })
             .limit(1000)
         )
-      : Promise.resolve([]),
-  ]);
+      );
+    }
+    const [bRes, ...chunkResults] = await Promise.all([batPromise, ...chunkPromises]);
+    histBatMetrics.push(...bRes);
+    for (const cr of chunkResults) histRecentRows.push(...cr);
+  }
 
   const histBatMap = new Map(histBatMetrics.map((m) => [m.player, m]));
 
@@ -460,7 +470,14 @@ async function buildFullMatchPayload(matchId: string) {
     teamHistoryMap,
   });
   const overDeltas = buildOverDeltas(match);
-  const turningPoints = detectTurningPoints(fmt, overDeltas, teams);
+  const partialOversMap = new Map<number, boolean>();
+  for (const inn of Array.isArray(match.innings_summary) ? match.innings_summary : []) {
+    const ov = inn.overs !== undefined && inn.overs !== null ? Number(inn.overs) : null;
+    if (ov !== null && Number.isFinite(ov) && ov !== Math.floor(ov)) {
+      partialOversMap.set(Number(inn.inning ?? 0), true);
+    }
+  }
+  const turningPoints = detectTurningPoints(fmt, overDeltas, teams, partialOversMap);
   const reconciliation = buildReconciliation(match, matchPI);
   const assessment = buildMatchAssessment({
     match,

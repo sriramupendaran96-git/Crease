@@ -730,6 +730,20 @@ STEP 54: MODULE 04 — MATCH INTELLIGENCE CENTRE (/matches)
   innings totals and over_progression final totals).
 - Saved standalone summary to Implementation_Summaries/Prompt_04_Match_Intelligence_Summary.md.
 
+STEP 55: PROMPT 04 AUDIT FIXES — CHUNKED TEST HISTORY, PARTIAL OVERS & 4-INN WORM
+- Verified 1,548/1,548 innings exact parity (0 mismatches on runs+extras, over_progression
+  runs/wkts, and legal bowl balls) + 10-match scorecard cross-check (0 mismatches).
+- Fixed P1 histRecentRows .limit(1000) truncation in api/match-intelligence/route.ts by
+  chunking into parallel 4-player groups (tests:1223870: 1,000 -> 1,979/1,979 rows,
+  max_chunk=680; tests:1426558: 1,000 -> 1,728/1,728 rows, max_chunk=450).
+- Fixed P2 partial final-over pressure streaks in matchEngine.ts (partialFinalOvers map).
+- Fixed P2 Test WormSvg (plots all 4 innings instead of slice(0,2)) and added "Inn X · "
+  turning-point prefix for Test / >2-innings matches.
+- Fixed P3 label in MatchIntelligenceHub.tsx ("Last 5 Runs" -> "Last 5 Inns (newest->)").
+- Verified TSC_EXIT_CODE=0, BUILD_EXIT_CODE=0. Not pushed automatically.
+- Saved full report to Prompt_04_Audit_Report.md (workspace root) and updated
+  Implementation_Summaries/Prompt_04_Match_Intelligence_Summary.md.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
