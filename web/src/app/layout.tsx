@@ -5,6 +5,7 @@ import { TelemetryProvider } from "@/components/TelemetryProvider";
 import { LiveTelemetryBar } from "@/components/LiveTelemetryBar";
 import { CommandPalette } from "@/components/CommandPalette";
 import { PitchlineBackdrop } from "@/components/PitchlineBackdrop";
+import { AskAiDrawer } from "@/components/AskAiDrawer";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -64,6 +65,7 @@ export default function RootLayout({
             <LiveTelemetryBar />
             {children}
             <CommandPalette />
+            <AskAiDrawer />
           </TelemetryProvider>
         </div>
       </body>

@@ -1,12 +1,10 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
   Database,
-  MessageSquare,
-  Send,
   Shield,
   Sparkles,
   Swords,
@@ -15,9 +13,9 @@ import {
 } from "lucide-react";
 import { AppNavbar } from "./AppNavbar";
 import { WagonWheelPanel } from "./WagonWheelPanel";
+import { useTelemetry } from "./TelemetryProvider";
 import type {
   MatchupReport,
-  MetricChip,
   PlayerBattingMetric,
   PlayerScoutingReport,
   TeamPhaseShiftMetric,
@@ -39,33 +37,14 @@ interface OptionsPayload {
   };
 }
 
-interface ChatMessage {
-  role: "user" | "assistant";
-  text: string;
-  sources?: string[];
-  metrics?: MetricChip[];
-  engine?: string;
-  model?: string;
-  durationMs?: number;
-  sql?: string;
-  rows?: Record<string, unknown>[];
-}
-
-const STARTER_QUESTIONS = [
-  "Who rotates strike best in T20?",
-  "Fastest boundary hitters by BPB in T20",
-  "Hardest batters to dismiss by BPD",
-  "Pace vs spin at Adelaide Oval",
-  "Strongest death-overs finishing teams",
-];
-
 function fmtVal(n: number | null | undefined, digits = 1, suffix = ""): string {
   if (n === null || n === undefined || Number.isNaN(Number(n))) return "—";
   return `${Number(n).toFixed(digits)}${suffix}`;
 }
 
 export function ScoutDashboard() {
-  const [tab, setTab] = useState<"player" | "matchup" | "chat">("player");
+  const { setAiDrawerOpen } = useTelemetry();
+  const [tab, setTab] = useState<"player" | "matchup">("player");
   const [options, setOptions] = useState<OptionsPayload | null>(null);
   const [format, setFormat] = useState("T20");
   const [loadingOpts, setLoadingOpts] = useState(true);
@@ -127,18 +106,6 @@ export function ScoutDashboard() {
   } | null>(null);
   const [matchupLoading, setMatchupLoading] = useState(false);
 
-  // Chat state
-  const [chatMode, setChatMode] = useState<"scout" | "sql">("scout");
-  const [chatInput, setChatInput] = useState("");
-  const [chatLoading, setChatLoading] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      role: "assistant",
-      text: "Ask me anything about players, teams, venues, phase pacing, matchups, or match results across T20, ODI, and Test cricket.",
-      engine: "crease-ai",
-    },
-  ]);
-
   const loadOptions = useCallback(async () => {
     setLoadingOpts(true);
     try {
@@ -160,13 +127,17 @@ export function ScoutDashboard() {
     }
   }, [format, selectedPlayer, teamA, teamB, venue]);
 
-  // Read optional ?player=... deep link from Command Palette
+  // Read optional ?player=... or ?tab=matchup deep links
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const p = new URLSearchParams(window.location.search).get("player");
+    const params = new URLSearchParams(window.location.search);
+    const p = params.get("player");
     if (p) {
       setSelectedPlayer(p);
       setPlayerQuery(p);
+    }
+    if (params.get("tab") === "matchup") {
+      setTab("matchup");
     }
   }, []);
 
@@ -226,78 +197,6 @@ export function ScoutDashboard() {
       loadMatchup();
     }
   }, [tab, teamA, teamB, venue, format, loadMatchup]);
-
-  const sendQuestion = async (q: string) => {
-    const trimmed = q.trim();
-    if (!trimmed || chatLoading) return;
-    setChatInput("");
-    setMessages((prev) => [...prev, { role: "user", text: trimmed }]);
-    setChatLoading(true);
-    try {
-      if (chatMode === "sql") {
-        const res = await fetch("/api/ask-crease", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question: trimmed }),
-        });
-        const json = await res.json();
-        if (!res.ok) {
-          setMessages((prev) => [
-            ...prev,
-            {
-              role: "assistant",
-              text: "Unable to complete that query right now. Please try rephrasing.",
-              engine: "crease-ai",
-            },
-          ]);
-        } else {
-          setMessages((prev) => [
-            ...prev,
-            {
-              role: "assistant",
-              text: `Returned ${json.rowCount} matching result(s).`,
-              rows: Array.isArray(json.rows) ? json.rows : [],
-              engine: "crease-ai",
-            },
-          ]);
-        }
-        return;
-      }
-
-      const res = await fetch("/api/scout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: trimmed, format }),
-      });
-      const json = await res.json();
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          text: json.answer || json.error || "Unable to generate answer.",
-          sources: json.sources,
-          metrics: json.metrics,
-          engine: json.engine,
-          model: json.model,
-          durationMs: json.durationMs,
-          sql: json.sql,
-          rows: Array.isArray(json.rows) ? json.rows : undefined,
-        },
-      ]);
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", text: "Request failed. Please try again." },
-      ]);
-    } finally {
-      setChatLoading(false);
-    }
-  };
-
-  const handleChatSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    sendQuestion(chatInput);
-  };
 
   useEffect(() => {
     const q = playerQuery.trim();
@@ -379,7 +278,6 @@ export function ScoutDashboard() {
             {[
               { id: "player" as const, label: "Scouting Report", icon: UserCheck },
               { id: "matchup" as const, label: "Tactical Matchup", icon: Swords },
-              { id: "chat" as const, label: "Tactical Chat", icon: MessageSquare },
             ].map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
@@ -399,6 +297,14 @@ export function ScoutDashboard() {
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={() => setAiDrawerOpen(true)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-[9px] px-3.5 text-[12px] font-medium text-[#B45309] transition hover:bg-[#B45309]/10 dark:text-[#F59E0B]"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Ask AI</span>
+            </button>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -959,174 +865,7 @@ export function ScoutDashboard() {
           </div>
         )}
 
-        {/* TAB 3: TACTICAL CHAT */}
-        {tab === "chat" && (
-          <div className="rounded-[16px] border border-[var(--card-border)] bg-[var(--card)] p-5">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-1 rounded-[10px] border border-[var(--card-border)] bg-[var(--bg)] p-1">
-                <button
-                  type="button"
-                  onClick={() => setChatMode("scout")}
-                  className={`rounded-[7px] px-3 py-1 text-[11.5px] font-medium transition ${
-                    chatMode === "scout"
-                      ? "bg-[#B45309]/15 text-[#F59E0B]"
-                      : "text-[var(--text-muted)] hover:text-[var(--text)]"
-                  }`}
-                >
-                  Quick Scout
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setChatMode("sql")}
-                  className={`rounded-[7px] px-3 py-1 text-[11.5px] font-medium transition ${
-                    chatMode === "sql"
-                      ? "bg-gradient-to-r from-[#B45309] to-[#F59E0B] text-white"
-                      : "text-[var(--text-muted)] hover:text-[var(--text)]"
-                  }`}
-                >
-                  Deep Query
-                </button>
-              </div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--text-faint)]">
-                {chatMode === "sql" ? "Structured Table Mode" : "Natural Language Mode"}
-              </span>
-            </div>
-
-            <div className="mb-4 flex flex-wrap gap-2">
-              {STARTER_QUESTIONS.map((sq) => (
-                <button
-                  key={sq}
-                  type="button"
-                  onClick={() => sendQuestion(sq)}
-                  className="rounded-full border border-[var(--card-border)] bg-[var(--bg)]/60 px-3 py-1.5 text-[11.5px] text-[var(--text-muted)] transition hover:border-[#B45309]/50 hover:text-[var(--text)]"
-                >
-                  {sq}
-                </button>
-              ))}
-            </div>
-
-            <div className="max-h-[420px] space-y-3 overflow-y-auto pr-1">
-              {messages.map((msg, i) => (
-                <div
-                  key={i}
-                  className={`rounded-[14px] p-4 text-[13.5px] leading-relaxed ${
-                    msg.role === "user"
-                      ? "ml-auto max-w-[80%] border border-[#B45309]/30 bg-[#B45309]/12 text-[var(--text)]"
-                      : "max-w-[90%] border border-[var(--card-border)] bg-[var(--bg)]/70 text-[var(--text)]/90"
-                  }`}
-                >
-                  <p>{msg.text}</p>
-                  {msg.rows && msg.rows.length > 0 && chatMode === "scout" && (
-                    <details className="mt-2.5 rounded-[10px] border border-[var(--card-border)] bg-[var(--card)]/70 px-3 py-1.5">
-                      <summary className="cursor-pointer select-none font-mono text-[10px] uppercase tracking-[0.08em] text-[#B45309] hover:opacity-85 dark:text-[#F59E0B]">
-                        View Breakdown ({msg.rows.length} rows)
-                      </summary>
-                      <div className="mt-2 overflow-x-auto rounded-[8px] border border-[var(--card-border)] bg-[var(--bg)]/60">
-                        <table className="w-full text-left text-[11px]">
-                          <thead className="border-b border-[var(--card-border)] font-mono text-[9.5px] uppercase tracking-[0.08em] text-[var(--text-faint)]">
-                            <tr>
-                              {Object.keys(msg.rows[0]).map((col) => (
-                                <th key={col} className="whitespace-nowrap px-2.5 py-1.5">
-                                  {col}
-                                </th>
-                              ))}
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-[var(--card-border)]/50">
-                            {msg.rows.slice(0, 10).map((row, rIdx) => (
-                              <tr key={rIdx}>
-                                {Object.keys(msg.rows![0]).map((col) => (
-                                  <td key={col} className="whitespace-nowrap px-2.5 py-1 tabular-nums">
-                                    {row[col] === null || row[col] === undefined
-                                      ? "—"
-                                      : String(row[col])}
-                                  </td>
-                                ))}
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </details>
-                  )}
-                  {msg.rows && msg.rows.length > 0 && chatMode === "sql" && (
-                    <div className="mt-2.5 overflow-x-auto rounded-[10px] border border-[var(--card-border)] bg-[var(--card)]">
-                      <table className="w-full text-left text-[11.5px]">
-                        <thead className="border-b border-[var(--card-border)] font-mono text-[9.5px] uppercase tracking-[0.08em] text-[var(--text-faint)]">
-                          <tr>
-                            {Object.keys(msg.rows[0]).map((col) => (
-                              <th key={col} className="whitespace-nowrap px-3 py-2">
-                                {col}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[var(--card-border)]/50">
-                          {msg.rows.slice(0, 20).map((row, rIdx) => (
-                            <tr key={rIdx}>
-                              {Object.keys(msg.rows![0]).map((col) => (
-                                <td key={col} className="whitespace-nowrap px-3 py-1.5 tabular-nums">
-                                  {row[col] === null || row[col] === undefined
-                                    ? "—"
-                                    : String(row[col])}
-                                </td>
-                              ))}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                  {msg.metrics && msg.metrics.length > 0 && (
-                    <div className="mt-2.5 flex flex-wrap gap-2">
-                      {msg.metrics.map((chip) => (
-                        <span
-                          key={chip.label}
-                          className="rounded-[8px] border border-[var(--card-border)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10.5px]"
-                        >
-                          <span className="text-[var(--text-faint)]">{chip.label}: </span>
-                          <span className="text-[#F59E0B]">{chip.value}</span>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  {msg.durationMs ? (
-                    <div className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[var(--text-faint)]">
-                      Answered in {(msg.durationMs / 1000).toFixed(1)}s
-                    </div>
-                  ) : null}
-                </div>
-              ))}
-              {chatLoading && (
-                <div className="max-w-[65%] rounded-[14px] border border-[#B45309]/25 bg-[var(--bg)]/70 p-3.5 text-[12.5px] text-[#B45309] dark:border-[#F59E0B]/25 dark:text-[#F59E0B]">
-                  <span className="inline-flex items-center gap-2">
-                    <Sparkles className="h-3.5 w-3.5 animate-pulse" />
-                    Analyzing match data...
-                  </span>
-                </div>
-              )}
-            </div>
-
-            <form onSubmit={handleChatSubmit} className="mt-4 flex gap-2">
-              <input
-                type="text"
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-                placeholder={`Ask a ${format} scouting or matchup question...`}
-                className="flex-1 rounded-[12px] border border-[var(--card-border)] bg-[var(--bg)] px-4 py-2.5 text-[13px] text-[var(--text)] outline-none placeholder:text-[var(--text-faint)] focus:border-[#B45309]"
-              />
-              <button
-                type="submit"
-                disabled={chatLoading || !chatInput.trim()}
-                className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#B45309] to-[#F59E0B] px-5 py-2.5 text-[12.5px] font-medium text-white transition hover:opacity-90 disabled:opacity-50"
-              >
-                <Send className="h-3.5 w-3.5" />
-                Ask
-              </button>
-            </form>
-          </div>
-        )}
-      </main>
+        </main>
     </div>
   );
 }

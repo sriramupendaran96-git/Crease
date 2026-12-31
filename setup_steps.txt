@@ -552,6 +552,21 @@ STEP 42: BROADCAST SLATE, BURNT COPPER & WARM IVORY PALETTE
 - Retained Day/Night stadium backdrops, Crease Analytics brand name, and white stumps + gold/copper
   bails crest.
 
+STEP 43: GLOBAL "ASK AI" FLOATING FAB & SLIDE-OVER DRAWER
+- Created d:\Crease\web\src\components\AskAiDrawer.tsx with:
+  * Fixed bottom-right "Ask AI" Floating Action Button (FAB) with Sparkles icon and copper glow.
+  * Smooth slide-over drawer (right edge, z-[70], subtle backdrop preserving charts/tables underneath).
+  * Generous padding (px-6/8, py-5/6), accessible typography (14.5px / 1.68 line-height),
+    format selector (T20/ODI/TEST), Quick Scout vs Deep Query modes, tactical shortcuts, and
+    collapsible breakdown tables.
+  * Shimmering skeleton loaders (.skeleton-shimmer in globals.css) shown immediately on submit.
+  * Automatic 1x retry on transient network / 429 / 5xx errors plus "Click to Retry" manual button.
+  * Global Cmd+J / Ctrl+J toggle and Escape close shortcuts.
+- Extended TelemetryProvider.tsx with global drawer state and mounted <AskAiDrawer /> in
+  layout.tsx so Ask AI works across every route (/, /lab, /players, /venues, /analysis, /scout).
+- Removed the inline Tactical Chat tab/box from ScoutDashboard.tsx and replaced the tab item
+  with an "Ask AI" drawer trigger plus ?tab=matchup deep-link support.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

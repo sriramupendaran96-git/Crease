@@ -33,6 +33,11 @@ interface TelemetryContextValue {
   setActiveMatchId: (id: number) => void;
   paletteOpen: boolean;
   setPaletteOpen: (open: boolean) => void;
+  aiDrawerOpen: boolean;
+  setAiDrawerOpen: (open: boolean) => void;
+  pendingAiPrompt: string | null;
+  openAiWithPrompt: (prompt?: string) => void;
+  clearPendingAiPrompt: () => void;
   loading: boolean;
 }
 
@@ -43,6 +48,11 @@ const TelemetryContext = createContext<TelemetryContextValue>({
   setActiveMatchId: () => {},
   paletteOpen: false,
   setPaletteOpen: () => {},
+  aiDrawerOpen: false,
+  setAiDrawerOpen: () => {},
+  pendingAiPrompt: null,
+  openAiWithPrompt: () => {},
+  clearPendingAiPrompt: () => {},
   loading: true,
 });
 
@@ -79,6 +89,8 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
   const [matches, setMatches] = useState<TelemetryMatch[]>([]);
   const [activeMatchId, setActiveMatchIdState] = useState<number | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
+  const [pendingAiPrompt, setPendingAiPrompt] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -128,14 +140,18 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Global Cmd+K / Ctrl+K shortcut across ALL routes
+  // Global Cmd+K / Ctrl+K (Search) and Cmd+J / Ctrl+J (Ask AI Drawer) shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setPaletteOpen((prev) => !prev);
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") {
+        e.preventDefault();
+        setAiDrawerOpen((prev) => !prev);
       } else if (e.key === "Escape") {
         setPaletteOpen(false);
+        setAiDrawerOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -144,6 +160,17 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
 
   const setActiveMatchId = useCallback((id: number) => {
     setActiveMatchIdState(id);
+  }, []);
+
+  const openAiWithPrompt = useCallback((prompt?: string) => {
+    if (prompt && prompt.trim()) {
+      setPendingAiPrompt(prompt.trim());
+    }
+    setAiDrawerOpen(true);
+  }, []);
+
+  const clearPendingAiPrompt = useCallback(() => {
+    setPendingAiPrompt(null);
   }, []);
 
   const activeMatch = useMemo(() => {
@@ -159,9 +186,25 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
       setActiveMatchId,
       paletteOpen,
       setPaletteOpen,
+      aiDrawerOpen,
+      setAiDrawerOpen,
+      pendingAiPrompt,
+      openAiWithPrompt,
+      clearPendingAiPrompt,
       loading,
     }),
-    [matches, activeMatchId, activeMatch, setActiveMatchId, paletteOpen, loading]
+    [
+      matches,
+      activeMatchId,
+      activeMatch,
+      setActiveMatchId,
+      paletteOpen,
+      aiDrawerOpen,
+      pendingAiPrompt,
+      openAiWithPrompt,
+      clearPendingAiPrompt,
+      loading,
+    ]
   );
 
   return <TelemetryContext.Provider value={value}>{children}</TelemetryContext.Provider>;
