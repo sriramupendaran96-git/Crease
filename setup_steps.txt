@@ -865,7 +865,28 @@ STEP 62: CINEMATIC NETFLIX/YOUTUBE-STYLE BRAND INTRO ANIMATION
 - Rebuilt web/src/components/CreaseBrandLoader.tsx with strictly ONLY the logo and
   CREASE. Analytics wordmark (~2.45s splash w/ zoom-through exit & click/key skip;
   continuous ambient shockwave + shimmer loop on app/loading.tsx route transitions).
-- Running TypeScript and production build verification.
+- Verified TSC_EXIT=0 and BUILD_EXIT=0 (Next.js 15.5.31, all 23 routes green).
+
+STEP 63: DEDUPLICATED HISTORICAL BACKFILL (ALL IPL + INDIA INTERNATIONALS)
+- Audited Supabase DB size (47.35 MB / 500 MB before backfill) & confirmed 0 duplicates
+  across player_innings, matchups, bowler_overs, entry_points, and live matches.
+- Upgraded sync_cricsheet.py with --skip-existing and global in-memory deduplication by
+  match_id and player-inning id.
+- Backfilled ALL historical IPL (1,218 new matches, 32,956 player-inning rows; 25 skipped)
+  and ALL India internationals: t20s (+360m / 9,639 rows), odis (+550m / 15,904 rows),
+  tests (+111m / 6,162 rows) = 2,239 new matches & 64,661 new player-inning rows.
+- Ran sync_cricsheet_deliveries.py across ipl,t20s,odis,tests (2,705/2,705 matches):
+  upserted matchups=72,189, entry_points=47,778, bowler_overs=60,730.
+- Final live DB totals: 95.43 MB / 500 MB (19.1% used, ~404.6 MB free!); 2,914 matches,
+  87,772 player innings, 80,380 matchups, 50,924 entry points, 63,068 bowler overs,
+  ZERO logical duplicates across all 4 analytical tables.
+- Exact MS Dhoni & SR Tendulkar cross-table parity verified (innings == matchups to the
+  single run & ball across ODI/T20/TEST):
+  * MS Dhoni: ODI 10,100r/11,681b, T20 7,023r/5,224b (IPL 5,439 + T20I 1,584), TEST 4,721r/8,003b
+  * SR Tendulkar: ODI 6,433r/7,414b, T20 2,344r/1,960b, TEST 6,416r/11,867b
+- Raised /api/advanced-analytics maxRows (65k player innings / 20k bowler overs) and
+  added retired-legend aliases to /api/crease-ai/route.ts.
+- Verified CREASE_AI_TEST_EXIT=0 (37/37 PASS), TSC_EXIT=0, and BUILD_EXIT=0.
 
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)

@@ -194,7 +194,7 @@ export async function GET(request: NextRequest) {
     const startDate = yearFrom ? `${yearFrom}-01-01` : null;
     const endDate = yearTo ? `${yearTo}-12-31` : null;
 
-    // Fetch exact, untruncated datasets in parallel
+    // Fetch exact, untruncated datasets in parallel (60k cap covers 25 years of history)
     const [piRes, matchRes, ovRes, styleRes] = await Promise.all([
       fetchAllPaginated<RawPlayerInning & Record<string, unknown>>({
         supabase,
@@ -209,7 +209,7 @@ export async function GET(request: NextRequest) {
           if (endDate) fq = fq.lte("match_date", endDate);
           return fq;
         },
-        maxRows: 20000,
+        maxRows: 65000,
       }),
       fetchAllPaginated<RawAdvMatch & Record<string, unknown>>({
         supabase,
@@ -235,7 +235,7 @@ export async function GET(request: NextRequest) {
             orderCol: "id",
             dedupKey: "id",
             applyFilters: (q) => q.eq("format", format).gte("over_number", format === "ODI" ? 41 : 16),
-            maxRows: 10000,
+            maxRows: 20000,
           }),
       fetchAllPaginated<{ player: string; bowler_type: string } & Record<string, unknown>>({
         supabase,

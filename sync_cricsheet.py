@@ -426,11 +426,34 @@ def parse_match_json(match_id: str, league: str, payload: dict) -> tuple[dict, l
     return match_row, player_rows
 
 
+def fetch_existing_match_ids(supabase, league: str) -> set[str]:
+    existing: set[str] = set()
+    offset = 0
+    while True:
+        res = (
+            supabase.table("cricsheet_matches")
+            .select("match_id")
+            .eq("league", league)
+            .range(offset, offset + 999)
+            .execute()
+        )
+        rows = res.data or []
+        for r in rows:
+            mid = r.get("match_id")
+            if mid:
+                existing.add(mid)
+        if len(rows) < 1000:
+            break
+        offset += 1000
+    return existing
+
+
 def load_league_zip(
     league: str,
     limit: int,
     since_date: date | None,
     teams_filter: set[str] | None = None,
+    skip_ids: set[str] | None = None,
 ) -> tuple[list[dict], list[dict]]:
     url = f"{CRICSHEET_BASE}/{league}_json.zip"
     resp = requests.get(url, timeout=90)
@@ -438,15 +461,24 @@ def load_league_zip(
 
     matches_out: list[dict] = []
     players_out: list[dict] = []
+    seen_match_ids: set[str] = set()
+    seen_player_ids: set[str] = set()
+    skipped_existing = 0
 
     with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
         json_names = [n for n in zf.namelist() if n.endswith(".json")]
-        # Sort newest first by zip entry timestamp / numeric match ID (higher ID = newer on Cricsheet)
+        # Sort newest first by numeric match ID (higher ID = newer on Cricsheet)
         json_names.sort(key=lambda n: int(os.path.splitext(os.path.basename(n))[0]) if os.path.splitext(os.path.basename(n))[0].isdigit() else 0, reverse=True)
 
         for name in json_names:
             if limit > 0 and len(matches_out) >= limit:
                 break
+            match_id = f"{league}:{os.path.splitext(os.path.basename(name))[0]}"
+            if match_id in seen_match_ids:
+                continue
+            if skip_ids and match_id in skip_ids:
+                skipped_existing += 1
+                continue
             raw = json.loads(zf.read(name).decode("utf-8"))
             info = raw.get("info") or {}
             if teams_filter:
@@ -460,11 +492,16 @@ def load_league_zip(
                         continue
                 except ValueError:
                     pass
-            match_id = f"{league}:{os.path.splitext(os.path.basename(name))[0]}"
             m_row, p_rows = parse_match_json(match_id, league, raw)
+            seen_match_ids.add(match_id)
             matches_out.append(m_row)
-            players_out.extend(p_rows)
+            for pr in p_rows:
+                if pr["id"] not in seen_player_ids:
+                    seen_player_ids.add(pr["id"])
+                    players_out.append(pr)
 
+    if skipped_existing:
+        print(f"[{league}] Skipped {skipped_existing} already-indexed match(es) (deduplicated).")
     return matches_out, players_out
 
 
@@ -500,6 +537,11 @@ def main() -> None:
         help="Optional comma-separated exact team filter (e.g., --team India or --team 'India,Australia').",
     )
     parser.add_argument(
+        "--skip-existing",
+        action="store_true",
+        help="Skip matches already present in cricsheet_matches (deduplicated incremental backfill).",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Download and parse matches without writing to Supabase.",
@@ -518,21 +560,32 @@ def main() -> None:
         else None
     )
 
+    client = None if args.dry_run else init_supabase()
     all_matches: list[dict] = []
     all_players: list[dict] = []
 
     for lg in leagues:
         try:
+            skip_ids = fetch_existing_match_ids(client, lg) if (args.skip_existing and client) else None
             m_rows, p_rows = load_league_zip(
-                lg, args.limit_per_league, since_date, teams_filter=teams_filter
+                lg,
+                args.limit_per_league,
+                since_date,
+                teams_filter=teams_filter,
+                skip_ids=skip_ids,
             )
-            print(f"[{lg}] Parsed {len(m_rows)} match(es), {len(p_rows)} player-inning row(s).")
+            print(f"[{lg}] Parsed {len(m_rows)} new match(es), {len(p_rows)} player-inning row(s).")
             all_matches.extend(m_rows)
             all_players.extend(p_rows)
         except Exception as exc:
             print(f"[{lg}] Warning: {exc}", file=sys.stderr)
 
-    print(f"Total parsed: {len(all_matches)} matches, {len(all_players)} player-inning rows.")
+    # Global deduplication across the run
+    dedup_matches = {m["match_id"]: m for m in all_matches}
+    dedup_players = {p["id"]: p for p in all_players}
+    all_matches = list(dedup_matches.values())
+    all_players = list(dedup_players.values())
+    print(f"Total unique parsed: {len(all_matches)} matches, {len(all_players)} player-inning rows.")
 
     if args.dry_run:
         for m in all_matches[:5]:
@@ -546,7 +599,6 @@ def main() -> None:
             )
         return
 
-    client = init_supabase()
     batch_upsert(client, "cricsheet_matches", all_matches, chunk_size=50)
     batch_upsert(client, "cricsheet_player_innings", all_players, chunk_size=250)
     print("Upserted Cricsheet historical analytics into Supabase cleanly.")

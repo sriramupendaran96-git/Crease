@@ -59,6 +59,19 @@ const PLAYER_ALIASES: Record<string, string> = {
   "jos buttler": "JC Buttler",
   "kane williamson": "KS Williamson",
   "rashid khan": "Rashid Khan",
+  "ms dhoni": "MS Dhoni",
+  "mahendra singh dhoni": "MS Dhoni",
+  "sachin tendulkar": "SR Tendulkar",
+  "suresh raina": "SK Raina",
+  "virender sehwag": "V Sehwag",
+  "rahul dravid": "R Dravid",
+  "yuvraj singh": "Yuvraj Singh",
+  "sourav ganguly": "SC Ganguly",
+  "zaheer khan": "Z Khan",
+  "harbhajan singh": "Harbhajan Singh",
+  "ab de villiers": "AB de Villiers",
+  "chris gayle": "CH Gayle",
+  "lasith malinga": "SL Malinga",
 };
 
 function fmt(v: number | null | undefined, suffix = ""): string {
