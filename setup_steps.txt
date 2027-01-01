@@ -969,6 +969,20 @@ STEP 66: PROMPT 07B — READ-ONLY STATISTICAL EVIDENCE & RELEASE READINESS AUDIT
 - Report saved: Prompt_07B_Final_Release_Readiness_Audit.md.
 - Verdict: READY TO PUSH WITH DOCUMENTED LIMITATIONS. NOT committed/pushed.
 
+STEP 67: DISTINCT INTER-MODULE TRANSITION ANIMATIONS (KEEPING INITIAL SPLASH)
+- Preserved the initial Netflix/YouTube-style CreaseBrandLoader splash in layout.tsx
+  100% untouched.
+- Replaced the route-level loading splash (web/src/app/loading.tsx) with a distinct
+  broadcast transition curtain (web/src/components/ModuleTransitionLoader.tsx):
+  ball-tracking pitch-arc SVG sweep, pulsing phase markers, top accent rail, and
+  dynamic destination module readout (MOD 01..07 / LAB / PACING / HUB).
+- Added web/src/app/template.tsx with 10 distinct GPU-composited per-module entrance
+  signatures and 2px accent sweep beams (globals.css), using `backwards` fill mode
+  and `transform/filter/clip-path: none` endings so AppNavbar sticky behavior remains
+  intact. Full prefers-reduced-motion support enabled.
+- Verified: TSC_EXIT=0, BUILD_EXIT=0 (Next.js 15.5.31, all 31 routes green, 103 kB
+  shared JS unchanged). Ready to commit & push as a separate UI polish commit.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
