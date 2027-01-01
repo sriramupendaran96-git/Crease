@@ -814,6 +814,47 @@ STEP 59: BRANDED LANDING & CONTINUOUS LOOP ANIMATION (LOGO + CREASE ANALYTICS ON
   web/src/components/AppNavbar.tsx.
 - Verified TSC_EXIT=0 and BUILD_EXIT=0. Ready to push to GitHub.
 
+STEP 60: MODULE 06 — ADVANCED CRICKET PERFORMANCE & TACTICAL INTELLIGENCE (/analytics)
+- Created web/src/lib/advancedAnalyticsEngine.ts (pure deterministic engine: 0-100 Batting
+  & Bowling Consistency Indices w/ CV/SD/Median/Duck%/SR-SD/Econ-CV/1+w%/Dot%/Trends,
+  Opposition splits w/ low-sample flags, Team Tactical phase-wise batting & mirrored
+  opponent bowling + bat-1st vs chase + shortened/super-over guards, separated Player
+  Contribution & Impact before 50/50 heuristic Combined Score, and Rule-Based Tactical
+  Insights with full provenance fields).
+- Created web/src/app/api/advanced-analytics/route.ts (GET endpoint, zero DB writes, zero
+  raw SQL, strict param validation, parallel fetchAllPaginated() ordered by unique id /
+  match_id with exact head-count verification & deduplication).
+- Created web/src/components/AdvancedAnalyticsHub.tsx & web/src/app/analytics/page.tsx
+  (6-tab glassmorphic dashboard matching Midnight Indigo/Cyan/Gold theme: Overview,
+  Consistency w/ SVG Volatility Scatter, Opposition heatmap, Team Tactics 2-team phase
+  comparator, Contribution & Impact, and Tactical Insights) + URL/localStorage filters.
+- Wired /analytics into AppNavbar.tsx and CommandPalette.tsx. Kept Modules 01-05 untouched.
+- Verified: test-advanced-analytics.mjs 9/9 PASS (ADV_TEST_EXIT=0), test-crease-ai.mjs
+  37/37 PASS (CREASE_AI_TEST_EXIT=0), live Supabase pagination COMPLETE=True (T20 10,231,
+  ODI 4,358, TEST 7,859, 0 dupes), UI zero-leak scan PASS, TSC_EXIT=0, BUILD_EXIT=0.
+- Saved 10-section summary + manual test checklist to
+  Implementation_Summaries/Prompt_06_Advanced_Analytics_Summary.md. Not pushed.
+
+STEP 61: PROMPT 06A — MODULE 06 INDEPENDENT INTEGRITY AUDIT & FIXES
+- Audited live Supabase counts, player-opponent cross-checks (12 samples), Super Overs,
+  ties/draws/NR, shortened matches, bbl:1493271 contribution isolation, API pagination,
+  UI state persistence, accessibility, and Modules 01-05 regression boundaries.
+- Fixed F-06A-01 (P0): Excluded 17 real T20 Super Over rows (t20s:1442989, t20s:1496937,
+  sat:1494261) via isRegularInning() across all player-level engine functions & route.ts,
+  reporting superOverRowsExcluded in API & UI integrity pill.
+- Fixed F-06A-02..05 (P1): Applied filterPlayer to deathBowlers + format-wide scope
+  label; persisted all 12 filters + format-switch reset + Reset Filters button; paginated
+  player_bowling_styles; fixed all-zero srStability (0 not 50); added small-sample
+  insight warnings; added tiesOrNoResult, Strongest/Weakest qualifying opposition cards,
+  grouped Bat 1st vs Chasing Win% bars, and Bat-Run Share% (excl. extras) clarification.
+- Fixed F-06A-06 (P2): Added Retry button on error banner & keyboard/click support on
+  VolatilityScatter dots.
+- Verified: test-advanced-analytics.mjs 16/16 PASS (ADV_TEST_EXIT=0), test-crease-ai.mjs
+  37/37 PASS (CREASE_AI_TEST_EXIT=0), TSC_EXIT=0, BUILD_EXIT=0 (/analytics 13.6 kB),
+  zero leaks, Modules 01-05 untouched. Verdict: READY AFTER MANUAL SMOKE TEST.
+- Saved full audit report to Prompt_06A_Audit_Report.md and updated
+  Implementation_Summaries/Prompt_06_Advanced_Analytics_Summary.md. Not committed/pushed.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

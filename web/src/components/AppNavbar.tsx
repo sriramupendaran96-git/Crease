@@ -11,6 +11,7 @@ import {
   Search,
   Sparkles,
   Swords,
+  Target,
   Trophy,
   Users,
 } from "lucide-react";
@@ -28,6 +29,7 @@ const NAV_ITEMS = [
   { href: "/", label: "Overview", icon: Radio },
   { href: "/matches", label: "Matches", icon: Trophy },
   { href: "/lab", label: "Lab", icon: FlaskConical },
+  { href: "/analytics", label: "Analytics", icon: Target },
   { href: "/players", label: "Players", icon: Users },
   { href: "/matchups", label: "Matchups", icon: Swords },
   { href: "/venues", label: "Venues", icon: MapPin },

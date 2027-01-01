@@ -28,6 +28,7 @@ const STATIC_NAV: PaletteItem[] = [
   { id: "nav-home", group: "Navigate", label: "Match Center", sub: "Playable hero & live fixtures", href: "/" },
   { id: "nav-matches", group: "Navigate", label: "Match Intelligence", sub: "Historical matches, teams, players, matchups & momentum", href: "/matches" },
   { id: "nav-lab", group: "Navigate", label: "Analytics Lab", sub: "BPD/BPB, Impact, Matchups & Heatmap", href: "/lab" },
+  { id: "nav-analytics", group: "Navigate", label: "Advanced Analytics", sub: "Consistency, opposition splits, team tactics & contribution", href: "/analytics" },
   { id: "nav-analysis", group: "Navigate", label: "Pacing & Teams", sub: "Phase run rates & over progression", href: "/analysis" },
   { id: "nav-players", group: "Navigate", label: "Player Index", sub: "Full searchable batting & bowling stats", href: "/players" },
   { id: "nav-matchups", group: "Navigate", label: "Matchups Engine", sub: "Batter vs bowler, pace vs spin & situations", href: "/matchups" },
