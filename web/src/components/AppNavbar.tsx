@@ -12,6 +12,7 @@ import {
   Sparkles,
   Swords,
   Target,
+  TrendingUp,
   Trophy,
   Users,
 } from "lucide-react";
@@ -33,6 +34,7 @@ const NAV_ITEMS = [
   { href: "/players", label: "Players", icon: Users },
   { href: "/matchups", label: "Matchups", icon: Swords },
   { href: "/venues", label: "Venues", icon: MapPin },
+  { href: "/predictions", label: "Predict", icon: TrendingUp },
   { href: "/analysis", label: "Pacing", icon: BarChart3 },
   { href: "/scout", label: "Scout", icon: Sparkles },
 ];

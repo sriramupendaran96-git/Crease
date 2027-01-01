@@ -888,6 +888,87 @@ STEP 63: DEDUPLICATED HISTORICAL BACKFILL (ALL IPL + INDIA INTERNATIONALS)
   added retired-legend aliases to /api/crease-ai/route.ts.
 - Verified CREASE_AI_TEST_EXIT=0 (37/37 PASS), TSC_EXIT=0, and BUILD_EXIT=0.
 
+STEP 64: MODULE 07 — CREASE PREDICT (/predictions, LOCAL ONLY — NOT PUSHED)
+- Built read-only predictive & simulation engine in new isolated files (ZERO edits to
+  Modules 01-06, ZERO DB schema changes/writes, ZERO external/paid APIs, ZERO LLM calls):
+  * web/src/lib/cricketPrediction/ (10 modules: types, probabilityCalibration w/ L2
+    Platt scaling + LogLoss/Brier/ECE, featureEngineering w/ strict match_date < cutoff
+    guard & Super Over isolation, predictionEngine, scorePrediction, chaseProbability,
+    playerProjection, matchSimulator w/ seeded Mulberry32 LOI ball-by-ball + separate
+    TEST session-innings model, historicalValidation 70/30 rolling-window backtester,
+    dataLoader w/ 5-min TTL cache & safe input sanitizers).
+  * 6 API routes under web/src/app/api/cricket-predictions/ (meta, match, score, chase,
+    player, simulate) — all 167 B, strictly validated, zero vendor/DB/SQL leaks.
+  * UI workspace web/src/app/predictions/page.tsx (10.3 kB) + 9 components under
+    web/src/components/predictions/ (Match, Score, Chase, Player, Simulator, Validation).
+- Live chronological 70/30 out-of-sample backtest results (real Supabase data):
+  * T20 (1,966 total, test 100): Acc 48.5% vs 52.5% baseline, LogLoss 0.6756,
+    Brier 0.2432, ECE 0.0552, Score MAE 26.7/RMSE 36.5, Chase 77.8%, Sim avg 170.7 vs
+    175.0 (SD 18.7 vs 43.0 — under-dispersed), 28.3s incl. fetch.
+  * ODI (695 total, test 100): Acc 63.9% vs 51.5% (+12.4pp), LogLoss 0.6277,
+    Brier 0.2195, ECE 0.0569, Score MAE 58.8/RMSE 73.8, Chase 76.3%, Sim avg 278.0 vs
+    260.7 (SD 29.5 vs 76.6 — under-dispersed), 41.6s incl. fetch.
+  * TEST (253 total, test 76): Acc 60.7% vs 52.5% (+8.2pp), LogLoss 0.7007,
+    Brier 0.2496, ECE 0.1065, Score MAE 110.0/RMSE 130.2, Sim avg 301.9 vs 316.3
+    (SD 143.5 vs 134.4), 13.0s incl. fetch.
+- Tests & Build: test-cricket-predictions.mjs 15/15 PASS (MOD7_TEST_EXIT=0),
+  test-advanced-analytics.mjs 16/16 PASS, test-crease-ai.mjs 37/37 PASS,
+  TSC_EXIT=0, BUILD_EXIT=0 (Next.js 15.5.31, all 30 routes green), UI leak scan 0 hits.
+- Docs saved: Prompt_07_Implementation_Report.md &
+  Implementation_Summaries/Prompt_07_Cricket_Prediction_Summary.md.
+- Verdict: READY FOR MODULE 07A AUDIT & TUNING — DO NOT DEPLOY YET (cold-start
+  meta runtime 28-42s vs maxDuration=25, LOI sim under-dispersion, T20 Elo tuning).
+- NOT committed, NOT pushed to GitHub, NOT deployed to Vercel.
+
+STEP 65: MODULE 07A — INDEPENDENT AUDIT, ELO, HIERARCHICAL SIM & API SPEEDUPS
+- Completed full line-by-line audit of Module 07 (Crease Predict) on live Supabase
+  data (2,914 matches) and fixed 8 confirmed defects (ZERO edits to Modules 01-06):
+  * Added format-isolated chronological Elo (eloEngine.ts: T20/TEST K=16, ODI K=24,
+    verified franchise renames RCB/DC/PBKS/RPSG, provisional boost <10m, half-K
+    draw/tie updates, same-day isolation). T20 walk-forward (670m): 48.5% -> 56.3%
+    (CI [52.2-59.9%], vs 52.1% base; LL 0.6612, BS 0.2351, ECE 0.0448; T20I 70.4%
+    vs IPL 51.9%). ODI Hybrid 50/50 (236m): 66.9% (LL 0.6199, BS 0.2147, ECE 0.0361).
+    TEST Elo (71m): 59.2% (LL 0.6692, BS 0.2388).
+  * Fixed Platt team_1 intercept overfitting via symmetric b=0 temperature scaling.
+  * Upgraded matchSimulator.ts to hierarchical phase-specific LOI ball-by-ball
+    (log-normal pitch/wicket factors, AR(1) over momentum, exact wides/noballs vs
+    byes split, thinning correction): T20 SD 18.7 -> 30.1-30.9, ODI SD 29.5 -> 57.8-60.6
+    (W1 26.2 -> 12.36), TEST per-innings normalized (296.1/140.4 vs hist 310.0/134.9).
+  * Rewrote historicalValidation.ts to O(N) incremental walk-forward (590ms T20 /
+    307ms ODI / 10ms TEST CPU incl. 1k sims!), split slim metadata + TTL cache +
+    in-flight dedup + GET /api/cricket-predictions/validation. Live HTTP: meta 0.8-1.8s,
+    val cold 1.6-4.0s / warm 17ms, match 23-61ms, sim 1k 348ms, concurrent dedup 16ms.
+  * Fixed implicit shortened-innings detection, chase overs-notation bug, player
+    3.6-overs bug, Empirical Bayes oppFactor shrinkage (k=5), separate bat/bowl conf.
+  * Added minimal /predictions links to AppNavbar.tsx (+2) & CommandPalette.tsx (+3)
+    after statistical audit passed.
+- Verified: 92/92 automated tests PASS (Mod 07 15/15, Mod 07A 24/24, Mod 06 16/16,
+  Mod 05 37/37), TSC_EXIT=0, BUILD_EXIT=0 (31 routes, /predictions 11.6 kB),
+  UI/API leak scans CLEAN, interactive desktop & mobile browser smoke test 9/9 PASS.
+- Docs saved: Prompt_07A_Independent_Audit_Report.md &
+  Implementation_Summaries/Prompt_07A_Audit_Summary.md.
+- Verdict: READY FOR MANUAL SMOKE TEST. NOT committed, pushed, or deployed.
+
+STEP 66: PROMPT 07B — READ-ONLY STATISTICAL EVIDENCE & RELEASE READINESS AUDIT
+- Strictly read-only (ZERO source or DB changes). Independently verified:
+  * Paired 95% bootstrap deltas vs coin-flip (0.50, LL 0.6931 / BS 0.2500):
+    T20 Elo (n=670): dLL -0.0320 [-0.0484,-0.0166], dBS -0.0149 [-0.0225,-0.0076] (SIG).
+    ODI Elo (n=236): dLL -0.0687 [-0.1127,-0.0239], dBS -0.0338 [-0.0534,-0.0136] (SIG);
+      prod Hybrid 50/50 even lower (LL 0.6199 / BS 0.2147 / ECE 0.0361).
+    TEST Elo (n=71): dLL -0.0239 [-0.0861,+0.0417], dBS -0.0112 [-0.0410,+0.0204],
+      Wilson Acc [47.5%,69.8%] (NOT sig at alpha=0.05; 3 noisy bins -> ECE 0.1216).
+  * Reconciled uncalibrated modelComparison table vs Platt-scaled matchModel KPIs.
+  * ODI sim KS audit: train->test era shift p=0.0312; IND vs AUS sim vs test KS=0.220
+    (p=2.2e-9, W1=22.21) due to strong-bowling matchup offset & heavy modern tails.
+  * TEST labeling: ScorePrediction & ValidationPanel are single-innings; flagged minor
+    P2 label note in SimulationScorecard.tsx ("Score Distribution" lacks "(2-Inn Total)").
+  * Exact git diff confirmed zero unintended changes to Modules 01-06 (AppNavbar +2,
+    CommandPalette +3, setup_steps.txt only).
+  * Re-executed cleanly: 92/92 tests PASS (15+24+16+37), TSC=0, BUILD_EXIT=0 (12.6s,
+    31 routes green).
+- Report saved: Prompt_07B_Final_Release_Readiness_Audit.md.
+- Verdict: READY TO PUSH WITH DOCUMENTED LIMITATIONS. NOT committed/pushed.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
