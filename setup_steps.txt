@@ -855,6 +855,18 @@ STEP 61: PROMPT 06A — MODULE 06 INDEPENDENT INTEGRITY AUDIT & FIXES
 - Saved full audit report to Prompt_06A_Audit_Report.md and updated
   Implementation_Summaries/Prompt_06_Advanced_Analytics_Summary.md. Not committed/pushed.
 
+STEP 62: CINEMATIC NETFLIX/YOUTUBE-STYLE BRAND INTRO ANIMATION
+- Upgraded web/src/app/globals.css with GPU-accelerated theatrical intro keyframes:
+  cinemaFloodlight, cinemaBeamSlice, cinemaShockwave, cinemaLogoPunch, cinemaWordUnfold
+  (clip-path + tracking compression), cinemaSubReveal, cinemaArcDraw, cinemaStumpRise,
+  cinemaBallDrop, and cinemaZoomExit (all disabled cleanly under prefers-reduced-motion).
+- Added optional `hero` prop to web/src/components/CreaseLogo.tsx for live SVG self-draw
+  of the Warm Gold telemetry arc, spring-up ascending stumps, and crimson ball drop.
+- Rebuilt web/src/components/CreaseBrandLoader.tsx with strictly ONLY the logo and
+  CREASE. Analytics wordmark (~2.45s splash w/ zoom-through exit & click/key skip;
+  continuous ambient shockwave + shimmer loop on app/loading.tsx route transitions).
+- Running TypeScript and production build verification.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------

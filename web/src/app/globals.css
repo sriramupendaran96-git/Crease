@@ -492,6 +492,229 @@ button:not(:disabled):focus-visible svg {
   animation: brandStumpBeat 2.2s ease-in-out infinite;
 }
 
+/* =========================================================
+   Cinematic Netflix / YouTube-Style Brand Intro Sequence
+   ========================================================= */
+@keyframes cinemaFloodlight {
+  0% {
+    opacity: 0;
+    transform: scale(0.7) rotate(-10deg);
+  }
+  40% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0.55;
+    transform: scale(1.18) rotate(8deg);
+  }
+}
+
+@keyframes cinemaBeamSlice {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+    filter: blur(2px);
+  }
+  28% {
+    opacity: 1;
+    transform: scaleX(1);
+    filter: blur(0px);
+  }
+  65% {
+    opacity: 0.85;
+    transform: scaleX(1.35);
+    filter: blur(1px);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1.9);
+    filter: blur(5px);
+  }
+}
+
+@keyframes cinemaShockwave {
+  0% {
+    opacity: 0;
+    transform: scale(0.32);
+  }
+  22% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.85);
+  }
+}
+
+@keyframes cinemaLogoPunch {
+  0% {
+    opacity: 0;
+    transform: scale(0.24) translateY(18px) rotate(-14deg);
+    filter: blur(10px) drop-shadow(0 0 0 rgba(34, 211, 238, 0));
+  }
+  52% {
+    opacity: 1;
+    transform: scale(1.14) translateY(-4px) rotate(2deg);
+    filter: blur(0px) drop-shadow(0 0 42px rgba(34, 211, 238, 0.92));
+  }
+  74% {
+    transform: scale(0.96) translateY(1px) rotate(-0.8deg);
+    filter: blur(0px) drop-shadow(0 0 28px rgba(34, 211, 238, 0.65));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0) rotate(0deg);
+    filter: blur(0px) drop-shadow(0 0 24px rgba(34, 211, 238, 0.55));
+  }
+}
+
+@keyframes cinemaWordUnfold {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    letter-spacing: 0.34em;
+    transform: translateX(-16px) scale(0.95);
+    filter: blur(6px);
+  }
+  65% {
+    opacity: 1;
+    clip-path: inset(0 0% 0 0);
+    letter-spacing: 0.03em;
+    transform: translateX(0) scale(1.03);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0% 0 0);
+    letter-spacing: 0.055em;
+    transform: translateX(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes cinemaSubReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+    letter-spacing: 0.55em;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: 0.36em;
+  }
+}
+
+@keyframes cinemaArcDraw {
+  0% {
+    stroke-dashoffset: 60;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes cinemaStumpRise {
+  0% {
+    transform: scaleY(0.05);
+    opacity: 0.2;
+  }
+  65% {
+    transform: scaleY(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes cinemaBallDrop {
+  0% {
+    opacity: 0;
+    transform: scale(0.1) translateY(-10px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.24) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes cinemaZoomExit {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.42);
+    filter: blur(6px);
+  }
+}
+
+.cinema-floodlight {
+  animation: cinemaFloodlight 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.cinema-beam {
+  animation: cinemaBeamSlice 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cinema-shockwave {
+  animation: cinemaShockwave 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.25s infinite;
+}
+
+.cinema-shockwave-once {
+  animation: cinemaShockwave 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards;
+}
+
+.cinema-logo-hero {
+  animation:
+    cinemaLogoPunch 820ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both,
+    brandLogoFloatHero 2.2s ease-in-out 1000ms infinite;
+}
+
+.cinema-word-unfold {
+  animation: cinemaWordUnfold 760ms cubic-bezier(0.16, 1, 0.3, 1) 560ms both;
+}
+
+.cinema-sub-reveal {
+  animation: cinemaSubReveal 680ms cubic-bezier(0.16, 1, 0.3, 1) 820ms both;
+}
+
+.cinema-arc-draw {
+  stroke-dasharray: 60;
+  animation: cinemaArcDraw 720ms cubic-bezier(0.16, 1, 0.3, 1) 460ms both;
+}
+
+.cinema-stump-rise {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation:
+    cinemaStumpRise 620ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    brandStumpBeat 2.2s ease-in-out 980ms infinite;
+}
+
+.cinema-ball-drop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cinemaBallDrop 580ms cubic-bezier(0.16, 1, 0.3, 1) 560ms both;
+}
+
+.cinema-zoom-exit {
+  animation: cinemaZoomExit 480ms cubic-bezier(0.55, 0, 1, 0.45) forwards;
+}
+
 .animate-draw-path,
 .animate-draw-line {
   stroke-dasharray: 1600;
@@ -542,10 +765,23 @@ button:not(:disabled):focus-visible svg {
   .crease-wordmark-enter,
   .crease-wordmark-shimmer,
   .crease-dot-loop,
-  .crease-stump-loop {
+  .crease-stump-loop,
+  .cinema-floodlight,
+  .cinema-beam,
+  .cinema-shockwave,
+  .cinema-shockwave-once,
+  .cinema-logo-hero,
+  .cinema-word-unfold,
+  .cinema-sub-reveal,
+  .cinema-arc-draw,
+  .cinema-stump-rise,
+  .cinema-ball-drop,
+  .cinema-zoom-exit {
     animation: none !important;
     transform: none !important;
     opacity: 1 !important;
+    clip-path: none !important;
+    filter: none !important;
   }
   .crease-wordmark-shimmer {
     color: var(--text) !important;
