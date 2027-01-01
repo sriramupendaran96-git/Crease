@@ -982,6 +982,8 @@ STEP 67: DISTINCT INTER-MODULE TRANSITION ANIMATIONS (KEEPING INITIAL SPLASH)
   intact. Full prefers-reduced-motion support enabled.
 - Verified: TSC_EXIT=0, BUILD_EXIT=0 (Next.js 15.5.31, all 31 routes green, 103 kB
   shared JS unchanged). Ready to commit & push as a separate UI polish commit.
+- Speed tune: Halved inter-module transition durations (entrances 190-220ms, beam
+  260ms, curtain fade 100ms, pitch-arc sweep 550-600ms, pulse 580ms, label 160ms).
 
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)

@@ -91,7 +91,7 @@ export function ModuleTransitionLoader() {
           {/* Travelling tracer dot */}
           <circle r="4" fill={mod.accent} className="mod-arc-dot">
             <animateMotion
-              dur="1.05s"
+              dur="0.55s"
               repeatCount="indefinite"
               path="M 16 44 Q 130 -6 244 44"
             />
@@ -105,7 +105,7 @@ export function ModuleTransitionLoader() {
               r="3"
               fill={idx === 1 ? mod.accent : "currentColor"}
               className="mod-phase-pulse text-[#0E7490] dark:text-[#22D3EE]"
-              style={{ animationDelay: `${idx * 160}ms` }}
+              style={{ animationDelay: `${idx * 90}ms` }}
             />
           ))}
         </svg>
