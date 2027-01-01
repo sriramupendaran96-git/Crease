@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  Compass,
   FlaskConical,
   MapPin,
   Radio,
@@ -35,6 +36,7 @@ const NAV_ITEMS = [
   { href: "/matchups", label: "Matchups", icon: Swords },
   { href: "/venues", label: "Venues", icon: MapPin },
   { href: "/predictions", label: "Predict", icon: TrendingUp },
+  { href: "/strategy", label: "Strategy", icon: Compass },
   { href: "/analysis", label: "Pacing", icon: BarChart3 },
   { href: "/scout", label: "Scout", icon: Sparkles },
 ];

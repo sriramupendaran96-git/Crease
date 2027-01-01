@@ -985,6 +985,118 @@ STEP 67: DISTINCT INTER-MODULE TRANSITION ANIMATIONS (KEEPING INITIAL SPLASH)
 - Speed tune: Halved inter-module transition durations (entrances 190-220ms, beam
   260ms, curtain fade 100ms, pitch-arc sweep 550-600ms, pulse 580ms, label 160ms).
 
+STEP 68: MODULE 08 — CREASE STRATEGY (/strategy, LOCAL ONLY — NOT PUSHED)
+- Built read-only deterministic Team Strategy & Tactical Intelligence workspace in
+  isolated new files (ZERO edits to Modules 01-07 logic, ZERO DB schema/write changes):
+  * web/src/lib/cricketStrategy/ (11 modules: types, confidenceEngine,
+    historicalBenchmarks, playerRoleAnalysis, teamComposition, battingOrderOptimizer,
+    bowlingAllocation w/ lookahead feasibility guard, matchupAnalysis, scenarioSimulator
+    reusing Mod 07, tacticalRecommendations, dataLoader w/ parallel lite squad fetch
+    + TTL cache + in-flight dedup).
+  * 7 API routes under web/src/app/api/cricket-strategy/ (meta, team-composition,
+    batting-order, bowling-allocation, matchup, scenario, report) — all 203 B.
+  * UI workspace web/src/app/strategy/page.tsx (11.4 kB) + 9 components under
+    web/src/components/strategy/ (6 tabs + Ask Crease AI Mod 05 drawer hook).
+  * Minimal nav additions: AppNavbar.tsx (+2) & CommandPalette.tsx (+3).
+- Caught & fixed during verification:
+  * Greedy 5-bowler T20 consecutive-over death trap (18/20 -> exact 20/20 valid!).
+  * meta/route.ts sequential full-width fetch timeout (HTTP 500 -> 3.1s cold / 15ms warm!).
+  * MatchupAnalysis.tsx default batter/bowler collision (DB Sharma vs DB Sharma).
+  * Documented P1 Men/Women gender mixing under team="India" & P2 Scenario Hist Ref
+    label clarity for Module 08A independent audit.
+- Verified: 116/116 automated tests PASS (Mod 08 24/24, Mod 07 15/15, Mod 07A 24/24,
+  Mod 06 16/16, Mod 05 37/37), TSC=0, BUILD_EXIT=0 (39 routes), live HTTP benchmark
+  (all 7 routes 200, bad inputs 400), browser smoke test 9/9 PASS (desktop + mobile).
+- Docs saved: Prompt_08_Implementation_Report.md &
+  Implementation_Summaries/Prompt_08_Strategy_Summary.md.
+- Status: READY FOR INDEPENDENT AUDIT (prioritize P1 gender isolation in 08A).
+- NOT committed, NOT pushed to GitHub, NOT deployed to Vercel.
+
+STEP 69: PROMPT 08A — MODULE 08 INDEPENDENT TACTICAL INTEGRITY AUDIT & FIXES
+- Independently audited Module 08 source code, sync_cricsheet_deliveries.py, and live
+  read-only Supabase data (2,914 matches, 87,772 innings, 50,924 entry points,
+  63,068 bowler overs, 80,380 matchups, 139 bowling styles; 37 mixed-gender teams).
+- Fixed 13 confirmed defects strictly within authorized Module 08 paths (ZERO edits to
+  Modules 01-07 logic, ZERO DB writes/schema changes, ZERO commits/pushes):
+  * F-08A-01 (P1): Verified gender isolation via cached loadMatchGenderIndex(format),
+    strict pre-cap match_id-chunked loading, gender cache keys, 5 API routes, and
+    visible Men's | Women's UI selector (live India T20 overlap = 0 []).
+  * F-08A-02 (P1): Aligned scenario comparisons onto identical Projected Final Total =
+    Current Score + Remaining Runs basis across all 4 presets; fixed options.sort()
+    mutation & strict .0-.5 overs / active-innings validation.
+  * F-08A-03 / F-08A-05 (P1/P2): Fixed validateLoiAllocation() completeness check
+    (=== oversLimit), implemented ICC Clause 13.9.2 reduced-overs quota (12ov T20:
+    max 2 bowlers x 3, rest x 2), and added exact canCompleteLoiSchedule() feasibility
+    guard returning infeasible=true, ruleValid=false, allocation=[] when impossible.
+  * F-08A-04..13 (P2/P3): Fixed Alternative XI duplicate bug (!used.has), removed
+    missing-data par defaults, excluded Super Overs from entry_points + empirical-Bayes
+    shrinkage + chunk size 10->2, calibrated TEST perBallSd 0.95->1.10 (empirical
+    1.089), added DataScopeMeta truncation banners, fixed empty Weaknesses panel
+    ("No major composition weaknesses flagged"), relabeled approx 95% SR range &
+    "balls faced", and disclosed upstream pre-aggregated Super Over caveat.
+- Created web/scripts/test-cricket-strategy-audit.mjs (40 independent categories).
+- Verified: 156/156 tests PASS (Mod 08 24/24, Mod 08A 40/40, Mod 07 15/15, Mod 07A
+  24/24, Mod 06 16/16, Mod 05 37/37), TSC=0, BUILD_EXIT=0 (28.3s, 39 routes green,
+  /strategy 12.9 kB), SSR HTTP 200 (zero secret leaks), and 27 live HTTP API checks
+  (meta T20 3.25s cold / 17ms warm male, 292ms / 16ms female; bad inputs HTTP 400).
+- Browser subagent smoke test NOT executed (429 RESOURCE_EXHAUSTED quota error).
+- Docs saved: Prompt_08A_Independent_Audit_Report.md &
+  Implementation_Summaries/Prompt_08A_Audit_Summary.md.
+- Verdict: READY FOR MANUAL SMOKE TEST. NOT committed, pushed, or deployed.
+
+STEP 70: PROMPT 08B — INDEPENDENT INTERACTIVE UI SMOKE TEST & DEFECT REMEDIATION
+- Executed full interactive browser QA (Desktop 1280x800, Tablet 768x1024, Mobile
+  390x844) + live API matrix (Suites A-L) on local prod build (localhost:3096/strategy).
+- Caught & fixed 3 real defects strictly inside authorized Module 08 paths:
+  * D-08B-01 (P1): StrategyHub.tsx Batting Order retained 11 stale Men's players
+    when switching Men's -> Women's (both T20 squads had 45 players so key stayed
+    identical during reload). Fixed via reqIdRef, metaMatchesSelection, squadSig key,
+    and {!loading && ...} mount gate. Re-verified live: 11/11 Women's, 0 male, 0 fallback.
+  * D-08B-02 (P2): Format switch reset Women's back to Men's via reactive useEffect.
+    Replaced with explicit handleFormatChange() preserving genderScope. Re-verified
+    live across T20 -> ODI (120/134m) -> TEST (10/10m).
+  * D-08B-03 (P2): Unshrunk TEST bowler ranking placed 4-spell debutant MJ Suthar
+    ahead of R Ashwin (532w) and JJ Bumrah (241w). Added empirical-Bayes shrinkage
+    (k=8 spells / k=6 inns) in teamComposition.ts. Verified live (final_step_84.png):
+    #1 R Ashwin, #2 JJ Bumrah, #3 PP Ojha, #4 RA Jadeja, #5 V Sehwag.
+- Documented 2 minor P3 notes (out-of-scope AskAiDrawer.tsx fixed FAB mid-scroll
+  overlap, cold boot meta double match read 8.3s cold / 16-17ms warm; added pb-28).
+- Added regression tests #41 and #42 to web/scripts/test-cricket-strategy-audit.mjs.
+- Re-verified: 158/158 tests PASS (Mod 08 24/24, Mod 08A+08B 42/42, Mod 07 15/15,
+  Mod 07A 24/24, Mod 06 16/16, Mod 05 37/37), TSC=0, BUILD_EXIT=0 (19.7s, 39 routes,
+  /strategy 13.2 kB), 0px horizontal overflow at 1280/768/390, temp servers stopped.
+- Docs saved: Prompt_08B_Independent_UI_Smoke_Test_Report.md &
+  Implementation_Summaries/Prompt_08B_Smoke_Test_Summary.md.
+- Verdict: READY WITH DOCUMENTED P2/P3 ISSUES. NOT committed, pushed, or deployed.
+
+STEP 71: PROMPT 08C — INDEPENDENT FINAL RELEASE READINESS AUDIT & SIGN-OFF
+- Completed strictly read-only final audit of Module 08 (Crease Strategy) across Git
+  boundaries, 08A/08B fixes, cricket rules, statistical formulas, API security,
+  performance, documentation traceability, and full test/build re-execution.
+- Git boundary clean: 3 tracked modified (setup_steps.txt, AppNavbar.tsx +2,
+  CommandPalette.tsx +3) + 36 untracked Module 08 files. ZERO edits to Modules
+  01-07 or AskAiDrawer.tsx. ZERO secrets, process.env reads, raw SQL, or DB writes.
+- Verified 08A & 08B fixes intact (gender isolation overlap=0, same-basis scenario
+  totals, ICC Clause 13.9.2 quotas + exact feasibility, reqIdRef/metaMatchesSelection
+  stale-squad guard, format-switch gender preservation, empirical-Bayes k=8/k=6
+  ranking shrinkage).
+- Logged 3 new non-blocking findings: F-08C-01 (P2 loadMatchupsForBatters 5-batter
+  chunk cap vs Kohli/Rohit 437-467 rows), F-08C-02 (P3 batterPhaseRef missing
+  isRegularInningNum), F-08C-03 (P3 lenient format/year coercion); retained P3 notes
+  D-08B-04 (AskAiDrawer FAB overlap) and D-08B-05 (cold meta 3.3-8.4s / 16-17ms warm).
+- Independently re-executed all 6 suites + tsc + build:
+  * test-cricket-strategy.mjs: 24/24 PASS (exit 0, 1874ms)
+  * test-cricket-strategy-audit.mjs: 42/42 PASS (exit 0, 3426ms)
+  * test-cricket-predictions.mjs: 15/15 PASS (exit 0, 18256ms)
+  * test-cricket-predictions-audit.mjs: 24/24 PASS (exit 0, 2363ms)
+  * test-advanced-analytics.mjs: 16/16 PASS (exit 0, 1536ms)
+  * test-crease-ai.mjs: 37/37 PASS (exit 0, 928ms)
+  * Combined: 158/158 PASS | tsc --noEmit: exit 0 (10994ms) | next build: exit 0 (74461ms)
+- Docs saved: Prompt_08C_Independent_Final_Release_Audit_Report.md &
+  Implementation_Summaries/Prompt_08C_Release_Audit_Summary.md.
+- Verdict: APPROVED WITH DOCUMENTED NON-BLOCKING ISSUES (safe for local Git commit).
+- NOT committed, NOT pushed to GitHub, NOT deployed to Vercel.
+
 ------------------------------------------------
 SECURITY RULES (KEEP THESE ALWAYS)
 ------------------------------------------------
